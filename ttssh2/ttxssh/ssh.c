@@ -9958,7 +9958,7 @@ static BOOL SSH2_scp_fromremote(PTInstVar pvar, Channel_t *c, unsigned char *dat
 		return FALSE;
 
 	if (c->scp.state == SCP_INIT) {
-		if (data[0] == '\01' || data[1] == '\02') {  // error
+		if (data[0] == '\01' || data[0] == '\02') {  // error
 			return FALSE;
 		}
 
@@ -10084,6 +10084,11 @@ reply:
 // cf. response()#scp.c
 static void SSH2_scp_response(PTInstVar pvar, Channel_t *c, unsigned char *data, unsigned int buflen)
 {
+	if (buflen == 0) {
+		// 長さ 0 の CHANNEL_DATA は RFC 4254 上は正しいパケット、何もしない
+		return;
+	}
+
 	if (c->scp.dir == FROMREMOTE) {
 		if (SSH2_scp_fromremote(pvar, c, data, buflen) == FALSE)
 			goto error;
@@ -10100,7 +10105,7 @@ static void SSH2_scp_response(PTInstVar pvar, Channel_t *c, unsigned char *data,
 error:
 	{  // error
 		char msg[2048];
-		unsigned int max;
+		unsigned int max, len;
 		int offset, resp;
 
 		resp = data[0];
@@ -10113,10 +10118,8 @@ error:
 			offset = 0;
 		}
 
-		if (buflen > sizeof(msg) - 1)
-			max = sizeof(msg) - 1;
-		else
-			max = buflen - offset;
+		len = (buflen > (unsigned int)offset) ? buflen - offset : 0;// データ長
+		max = (len > sizeof(msg) - 1) ? sizeof(msg) - 1 : len;		// コピー長(最大 バッファ長-1)
 		memcpy(msg, &data[offset], max);
 		msg[max] = '\0';
 
