@@ -10839,8 +10839,16 @@ static BOOL SSH_agent_response(PTInstVar pvar, Channel_t *c, int local_channel_n
 		agent_request_len = &fc->agent_request_len;
 	}
 
-	if (buffer_len(agent_msg) == 0) {
-		req_len = get_uint32_MSBfirst(data);
+	// 受信データを蓄積する。分割された CHANNEL_DATA は agent_msg 上で結合する。
+	if (buffer_put(agent_msg, data, buflen) != 0)
+		goto error;
+
+	if (*agent_request_len == 0) {
+		// 要求の長さフィールド (4 バイト) がそろうまで待つ
+		if (buffer_len(agent_msg) < 4) {
+			return TRUE;
+		}
+		req_len = get_uint32_MSBfirst(buffer_ptr(agent_msg));
 		if (req_len > AGENT_MAX_MSGLEN - 4) {
 			logprintf(LOG_LEVEL_NOTICE,
 				"%s: Agent Forwarding Error: server request is too large. size=%u, allowd max=%u.",
@@ -10861,21 +10869,13 @@ static BOOL SSH_agent_response(PTInstVar pvar, Channel_t *c, int local_channel_n
 		}
 
 		*agent_request_len = req_len + 4;
+	}
 
-		if (*agent_request_len > buflen) {
-			if (buffer_put(agent_msg, data, buflen) != 0)
-				goto error;
-			return TRUE;
-		}
+	// 要求全体がそろうまで待つ
+	if (*agent_request_len > buffer_len(agent_msg)) {
+		return TRUE;
 	}
-	else {
-		if (buffer_put(agent_msg, data, buflen) != 0)
-			goto error;
-		if (*agent_request_len > buffer_len(agent_msg)) {
-			return TRUE;
-		}
-		data = buffer_ptr(agent_msg);
-	}
+	data = buffer_ptr(agent_msg);
 
 	putty_agent_query_synchronous(data, *agent_request_len, (void **)&response, &resplen);
 	if (response == NULL || resplen < 5) {
@@ -10894,6 +10894,7 @@ static BOOL SSH_agent_response(PTInstVar pvar, Channel_t *c, int local_channel_n
 
 	// 使い終わったバッファをクリア
 	buffer_clear(agent_msg);
+	*agent_request_len = 0;
 	return TRUE;
 
 error:
@@ -10911,5 +10912,6 @@ error:
 
 	// 使い終わったバッファをクリア
 	buffer_clear(agent_msg);
+	*agent_request_len = 0;
 	return TRUE;
 }
