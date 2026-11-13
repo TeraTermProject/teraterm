@@ -1013,7 +1013,7 @@ MSG_KEYFILES_PASSPHRASE_ERROR=Le fichier de clé spécifié ne peut pas être d�
 MSG_KEYFILES_CRYPTOLIB_ERROR=Erreur de la librairie de cryptage.\nLa clé enregistrée est peut-être invalide.
 
 ; pkt.c
-MSG_PKT_OVERSIZED_ERROR=Paquet surdimensionné reçu du serveur, la connexion va être fermée.
+MSG_PKT_INVALID_LENGTH_ERROR=Received packet with invalid length (%u) from server; connection will close.
 
 ; ssh.c
 MSG_SSH_INVALID_COMPDATA_ERROR=Données compressées invalides dans le paquet reçu.
