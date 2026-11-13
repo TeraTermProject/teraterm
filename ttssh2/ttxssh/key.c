@@ -436,8 +436,8 @@ int ssh_ecdsa_verify(EC_KEY *key, ssh_keytype keytype,
 	}
 
 	ECDSA_SIG_set0(sig, r, s);
-	if ((ret = buffer_get_bignum2(b, r)) != 0 ||
-	    (ret = buffer_get_bignum2(b, s)) != 0) {
+	if ((ret = buffer_get_bignum2(b, &r)) != 0 ||
+	    (ret = buffer_get_bignum2(b, &s)) != 0) {
 		goto error;
 	}
 
@@ -1400,8 +1400,8 @@ Key *key_from_blob(char *data, int blen)
 			goto error;
 		}
 
-		if (buffer_get_bignum2(b, e) != 0 ||
-		    buffer_get_bignum2(b, n) != 0) {
+		if (buffer_get_bignum2(b, &e) != 0 ||
+		    buffer_get_bignum2(b, &n) != 0) {
 			goto error;
 		}
 
@@ -1427,10 +1427,10 @@ Key *key_from_blob(char *data, int blen)
 			goto error;
 		}
 
-		if (buffer_get_bignum2(b, p) != 0 ||
-		    buffer_get_bignum2(b, dsa_q) != 0 ||
-		    buffer_get_bignum2(b, g) != 0 ||
-		    buffer_get_bignum2(b, pub_key) != 0) {
+		if (buffer_get_bignum2(b, &p) != 0 ||
+		    buffer_get_bignum2(b, &dsa_q) != 0 ||
+		    buffer_get_bignum2(b, &g) != 0 ||
+		    buffer_get_bignum2(b, &pub_key) != 0) {
 			goto error;
 		}
 
@@ -1999,12 +1999,12 @@ Key *key_private_deserialize(buffer_t *blob)
 			RSA_get0_factors(k->rsa, &p, &q);
 			RSA_get0_crt_params(k->rsa, &dmp1, &dmq1, &iqmp);
 
-			if (buffer_get_bignum2(blob, n) != 0 ||
-			    buffer_get_bignum2(blob, e) != 0 ||
-			    buffer_get_bignum2(blob, d) != 0 ||
-			    buffer_get_bignum2(blob, iqmp) != 0 ||
-			    buffer_get_bignum2(blob, p) != 0 ||
-			    buffer_get_bignum2(blob, q) != 0) {
+			if (buffer_get_bignum2(blob, &n) != 0 ||
+			    buffer_get_bignum2(blob, &e) != 0 ||
+			    buffer_get_bignum2(blob, &d) != 0 ||
+			    buffer_get_bignum2(blob, &iqmp) != 0 ||
+			    buffer_get_bignum2(blob, &p) != 0 ||
+			    buffer_get_bignum2(blob, &q) != 0) {
 				goto error;
 			}
 
@@ -2016,11 +2016,11 @@ Key *key_private_deserialize(buffer_t *blob)
 			DSA_get0_pqg(k->dsa, &p, &q, &g);
 			DSA_get0_key(k->dsa, &pub_key, &priv_key);
 
-			if (buffer_get_bignum2(blob, p) != 0 ||
-			    buffer_get_bignum2(blob, q) != 0 ||
-			    buffer_get_bignum2(blob, g) != 0 ||
-			    buffer_get_bignum2(blob, pub_key) != 0 ||
-			    buffer_get_bignum2(blob, priv_key) != 0) {
+			if (buffer_get_bignum2(blob, &p) != 0 ||
+			    buffer_get_bignum2(blob, &q) != 0 ||
+			    buffer_get_bignum2(blob, &g) != 0 ||
+			    buffer_get_bignum2(blob, &pub_key) != 0 ||
+			    buffer_get_bignum2(blob, &priv_key) != 0) {
 				goto error;
 			}
 
@@ -2052,7 +2052,7 @@ Key *key_private_deserialize(buffer_t *blob)
 				goto ecdsa_error;
 
 			if (buffer_get_ec(blob, q, EC_KEY_get0_group(k->ecdsa)) != 0 ||
-			    buffer_get_bignum2(blob, exponent) != 0)
+			    buffer_get_bignum2(blob, &exponent) != 0)
 				goto ecdsa_error;
 			if (EC_KEY_set_public_key(k->ecdsa, q) != 1)
 				goto ecdsa_error;

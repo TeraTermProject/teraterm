@@ -52,6 +52,9 @@
 /* buffer_t.buf の拡張時に追加で確保する量 (32KB) */
 #define BUFFER_INCREASE_MARGIN (32*1024)
 
+// from OpenSSH 10.4p1 sshbuf.h
+#define BUFFER_MAX_BIGNUM (16384 / 8)		   /* Max bignum *bytes* */
+
 struct buffer {
 	char *buf;      /* バッファの先頭ポインタ。realloc()により変動する。*/
 	size_t offset;  /* 現在の読み出し位置/書き込み位置 */
@@ -561,57 +564,109 @@ error:
 }
 
 // for SSH2
+
+// from OpenSSH 10.4p1 sshbuf-getput-crypto.c
+int buffer_get_bignum2(buffer_t *buf, BIGNUM **valp)
+{
+	BIGNUM *v;
+	const u_char *d;
+	size_t len;
+	int r;
+
+	if (valp != NULL)
+		*valp = NULL;
+	if ((r = buffer_get_bignum2_bytes_direct(buf, &d, &len)) != 0)
+		return r;
+	if (valp != NULL) {
+		if ((v = BN_new()) == NULL || BN_bin2bn(d, len, v) == NULL) {
+			BN_clear_free(v);
+			return SSH_ERR_ALLOC_FAIL;
+		}
+		*valp = v;
+	}
+	return 0;
+}
+
+// from OpenSSH 10.4p1 sshbuf-getput-crypto.c
 int buffer_put_bignum2(buffer_t *buf, const BIGNUM *v)
 {
-	unsigned int bytes;
-	unsigned char *d;
-	int oi;
-	unsigned int hasnohigh = 0;
-	int r = 0;
+	u_char d[BUFFER_MAX_BIGNUM + 1];
+	int len = BN_num_bytes(v), prepend = 0, r;
 
-	bytes = BN_num_bytes(v) + 1; /* extra padding byte */
-	d = malloc(bytes);
-	if (d == NULL) {
-		*d = 0;
-		return SSH_ERR_ALLOC_FAIL;
+	if (len < 0 || len > BUFFER_MAX_BIGNUM)
+		return SSH_ERR_INVALID_ARGUMENT;
+	*d = '\0';
+	if (BN_bn2bin(v, d + 1) != len)
+		return SSH_ERR_INTERNAL_ERROR; /* Shouldn't happen */
+	/* If MSB is set, prepend a \0 */
+	if (len > 0 && (d[1] & 0x80) != 0)
+		prepend = 1;
+	if ((r = buffer_put_string(buf, d + 1 - prepend, len + prepend)) < 0) {
+		SecureZeroMemory(d, sizeof(d));
+		return r;
 	}
-
-	d[0] = '\0';
-	/* Get the value of in binary */
-	oi = BN_bn2bin(v, d+1);
-	hasnohigh = (d[1] & 0x80) ? 0 : 1;
-	if ((r = buffer_put_string(buf, (char *)(d + hasnohigh), bytes - hasnohigh)) != 0)
-		goto error;
-	//memset(buf, 0, bytes);
-
-error:
-	free(d);
-	return r;
+	SecureZeroMemory(d, sizeof(d));
+	return 0;
 }
 
-static void buffer_get_bignum2_internal(char **data, BIGNUM *value)
+// from OpenSSH 10.4p1 sshbuf-getput-basic.c
+int buffer_get_bignum2_bytes_direct(buffer_t *buf, const u_char **valp, size_t *lenp)
 {
-	char *buf = *data;
-	int len;
+	const u_char *d;
+	size_t len, olen;
+	int r;
 
-	len = get_uint32_MSBfirst(buf);
-	buf += 4;
-	BN_bin2bn((unsigned char *)buf, len, value);
-	buf += len;
-
-	*data = buf;
+	if ((r = buffer_peek_string_direct(buf, &d, &olen)) < 0)
+		return r;
+	len = olen;
+	/* Refuse negative (MSB set) bignums */
+	if ((len != 0 && (*d & 0x80) != 0))
+		return SSH_ERR_BIGNUM_IS_NEGATIVE;
+	/* Refuse overlong bignums, allow prepended \0 to avoid MSB set */
+	if (len > BUFFER_MAX_BIGNUM + 1 || (len == BUFFER_MAX_BIGNUM + 1 && *d != 0))
+		return SSH_ERR_BIGNUM_TOO_LARGE;
+	/* Trim leading zeros */
+	while (len > 0 && *d == 0x00) {
+		d++;
+		len--;
+	}
+	if (valp != NULL)
+		*valp = d;
+	if (lenp != NULL)
+		*lenp = len;
+	if (buffer_consume(buf, olen + 4) != 0) {
+		/* Shouldn't happen */
+		logprintf(LOG_LEVEL_ERROR, "%s: SSH_ERR_INTERNAL_ERROR", __FUNCTION__);
+		return SSH_ERR_INTERNAL_ERROR;
+	}
+	return 0;
 }
 
-int buffer_get_bignum2(buffer_t *buf, BIGNUM *v)
+// from OpenSSH 10.4p1 sshbuf-getput-basic.c
+int buffer_put_bignum2_bytes(buffer_t *buf, const void *v, size_t len)
 {
-	char *data, *olddata;
-	size_t off;
+	u_char *d;
+	const u_char *s = (const u_char *)v;
+	int r, prepend;
 
-	data = olddata = buffer_tail_ptr(buf);
-	buffer_get_bignum2_internal(&data, v);
-	off = data - olddata;
-	buf->offset += off;
+	if (len > BUFFER_SIZE_MAX - 5)
+		return SSH_ERR_NO_BUFFER_SPACE;
 
+	/* Skip leading zero bytes */
+	for (; len > 0 && *s == 0; len--, s++);
+	/*
+	 * If most significant bit is set then prepend a zero byte to
+	 * avoid interpretation as a negative number.
+	 */
+	prepend = len > 0 && (s[0] & 0x80) != 0;
+	if ((r = buffer_reserve(buf, len + 4 + prepend, &d)) != 0) {
+		return r;
+	}
+	POKE_U32(d, len + prepend);
+	if (prepend)
+		d[4] = 0;
+	if (len != 0)
+		memcpy(d + 4 + prepend, s, len);
 	return 0;
 }
 
@@ -643,34 +698,6 @@ int buffer_get_bignum_SECSH(buffer_t *buf, BIGNUM *v)
 
 	buf->offset += bytes;
 
-	return 0;
-}
-
-int buffer_put_bignum2_bytes(buffer_t *buf, const void *v, size_t len)
-{
-	u_char *d;
-	const u_char *s = (const u_char *)v;
-	int prepend, r;
-
-	if (len > BUFFER_SIZE_MAX - 5)
-		return SSH_ERR_NO_BUFFER_SPACE;
-
-	/* Skip leading zero bytes */
-	for (; len > 0 && *s == 0; len--, s++)
-		;
-	/*
-	 * If most significant bit is set then prepend a zero byte to
-	 * avoid interpretation as a negative number.
-	 */
-	prepend = len > 0 && (s[0] & 0x80) != 0;
-
-	if ((r = buffer_reserve(buf, len + 4 + prepend, &d)) != 0) {
-		return r;
-	}
-	POKE_U32(d, len + prepend);
-	if (prepend)
-		d[4] = 0;
-	memcpy(d + 4 + prepend, s, len);
 	return 0;
 }
 
