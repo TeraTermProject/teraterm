@@ -82,8 +82,9 @@ int buffer_peek_string_direct(buffer_t *buf, const u_char **valp, size_t *lenp);
 
 int buffer_put_bignum1(buffer_t *buf, const BIGNUM *v);
 
-int buffer_get_bignum2(buffer_t *buf, BIGNUM *v);
+int buffer_get_bignum2(buffer_t *buf, BIGNUM **v);
 int buffer_put_bignum2(buffer_t *buf, const BIGNUM *v);
+int buffer_get_bignum2_bytes_direct(buffer_t *buf, const u_char **valp, size_t *lenp);
 int buffer_put_bignum2_bytes(buffer_t *buf, const void *v, size_t len);
 
 int buffer_get_bignum_SECSH(buffer_t *buf, BIGNUM *v);
