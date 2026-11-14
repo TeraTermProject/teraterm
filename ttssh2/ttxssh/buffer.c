@@ -54,6 +54,7 @@
 
 // from OpenSSH 10.4p1 sshbuf.h
 #define BUFFER_MAX_BIGNUM (16384 / 8)		   /* Max bignum *bytes* */
+#define BUFFER_MAX_ECPOINT ((528 * 2 / 8) + 1) /* Max EC point *bytes* */
 
 struct buffer {
 	char *buf;      /* バッファの先頭ポインタ。realloc()により変動する。*/
@@ -701,59 +702,58 @@ int buffer_get_bignum_SECSH(buffer_t *buf, BIGNUM *v)
 	return 0;
 }
 
+// from OpenSSH 10.4p1 sshbuf-getput-crypto.c
+static int get_ec(const u_char *d, size_t len, EC_POINT *v, const EC_GROUP *g)
+{
+	/* Refuse overlong bignums */
+	if (len == 0 || len > BUFFER_MAX_ECPOINT)
+		return SSH_ERR_ECPOINT_TOO_LARGE;
+	/* Only handle uncompressed points */
+	if (*d != POINT_CONVERSION_UNCOMPRESSED)
+		return SSH_ERR_INVALID_FORMAT;
+	if (v != NULL && EC_POINT_oct2point(g, v, d, len, NULL) != 1)
+		return SSH_ERR_INVALID_FORMAT; /* XXX assumption */
+	return 0;
+}
+
+// from OpenSSH 10.4p1 sshbuf-getput-crypto.c
+int buffer_get_ec(buffer_t *buf, EC_POINT *v, const EC_GROUP *g)
+{
+	const u_char *d;
+	size_t len;
+	int r;
+
+	if ((r = buffer_peek_string_direct(buf, &d, &len)) < 0)
+		return r;
+	if ((r = get_ec(d, len, v, g)) != 0)
+		return r;
+	/* Skip string */
+	if (buffer_get_string_direct(buf, NULL, NULL) != 0) {
+		/* Shouldn't happen */
+		logprintf(LOG_LEVEL_ERROR, "%s: SSH_ERR_INTERNAL_ERROR", __FUNCTION__);
+		return SSH_ERR_INTERNAL_ERROR;
+	}
+	return 0;
+}
+
+// from OpenSSH 10.4p1 sshbuf-getput-crypto.c
 int buffer_put_ec(buffer_t *buf, const EC_POINT *v, const EC_GROUP *g)
 {
-	unsigned char *d = NULL;
+	u_char d[BUFFER_MAX_ECPOINT];
 	size_t len;
-	int r = 0;
+	int ret;
 
-	/* Determine length */
-	len = EC_POINT_point2oct(g, v, POINT_CONVERSION_UNCOMPRESSED,
-	    NULL, 0, NULL);
-	/* Convert */
-	d = malloc(len);
-	if (d == NULL) {
-		*d = 0;
-		return SSH_ERR_ALLOC_FAIL;
+	if ((len = EC_POINT_point2oct(g, v, POINT_CONVERSION_UNCOMPRESSED,
+	    NULL, 0, NULL)) > BUFFER_MAX_ECPOINT) {
+		return BUFFER_MAX_ECPOINT;
 	}
 	if (EC_POINT_point2oct(g, v, POINT_CONVERSION_UNCOMPRESSED,
 	    d, len, NULL) != len) {
-		return SSH_ERR_INTERNAL_ERROR;
-		goto error;
+		return SSH_ERR_INTERNAL_ERROR; /* Shouldn't happen */
 	}
-	/* Append */
-	if ((r = buffer_put_string(buf, (char *)d, len)) != 0)
-		goto error;
-
-error:
-	free(d);
-	return r;
-}
-
-static void buffer_get_ec_internal(char **data, EC_POINT *v, const EC_GROUP *g)
-{
-	char *buf = *data;
-	size_t len;
-
-	len = get_uint32_MSBfirst(buf);
-	buf += 4;
-	EC_POINT_oct2point(g, v, (unsigned char*)buf, len, NULL);
-	buf += len;
-
-	*data = buf;
-}
-
-int buffer_get_ec(buffer_t *buf, EC_POINT *v, const EC_GROUP *g)
-{
-	char *data, *olddata;
-	size_t off;
-
-	data = olddata = buffer_tail_ptr(buf);
-	buffer_get_ec_internal(&data, v, g);
-	off = data - olddata;
-	buf->offset += off;
-
-	return 0;
+	ret = buffer_put_string(buf, d, len);
+	SecureZeroMemory(d, len);
+	return ret;
 }
 
 void buffer_dump(FILE *fp, buffer_t *buf)
