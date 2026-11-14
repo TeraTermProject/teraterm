@@ -658,32 +658,25 @@ int buffer_put_bignum2_bytes(buffer_t *buf, const void *v, size_t len)
 
 int buffer_get_bignum_SECSH(buffer_t *buf, BIGNUM *v)
 {
-	char *d;
-	unsigned int bits, bytes;
-	int r;
+	const u_char *d = (const u_char *)buffer_tail_ptr(buf);
+	u_int32_t len_bits;
+	size_t len_bytes;
 
-	if ((r = buffer_get_int(buf, &bits)) != 0) {
-		return r;
+	/* Length in bits */
+	if (buffer_remain_len(buf) < 4)
+		return SSH_ERR_MESSAGE_INCOMPLETE;
+	len_bits = PEEK_U32(d);
+	if (len_bits > BUFFER_MAX_BIGNUM * 8)
+		return SSH_ERR_BIGNUM_TOO_LARGE;
+	len_bytes = (len_bits + 7) >> 3;
+	if (buffer_remain_len(buf) < 4 + len_bytes)
+		return SSH_ERR_MESSAGE_INCOMPLETE;
+	if (v != NULL && BN_bin2bn(d + 4, (int)len_bytes, v) == NULL)
+		return SSH_ERR_ALLOC_FAIL;
+	if (buffer_consume(buf, 4 + len_bytes) != 0) {
+		logprintf(LOG_LEVEL_ERROR, "%s: SSH_ERR_INTERNAL_ERROR", __FUNCTION__);
+		return SSH_ERR_INTERNAL_ERROR;
 	}
-	bytes = (bits + 7) / 8;
-
-	if ((buf->len - buf->offset) < bytes) {
-		return SSH_ERR_NO_BUFFER_SPACE;
-	}
-	d = buf->buf + buf->offset;
-	if ((*d & 0x80) != 0) {
-		char *tmp = (char *)malloc(bytes + 1);
-		tmp[0] = '\0';
-		memcpy(tmp + 1, d, bytes);
-		BN_bin2bn((unsigned char*)tmp, bytes + 1, v);
-		free(tmp);
-	}
-	else {
-		BN_bin2bn((unsigned char*)d, bytes, v);
-	}
-
-	buf->offset += bytes;
-
 	return 0;
 }
 
