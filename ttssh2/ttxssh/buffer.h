@@ -80,7 +80,7 @@ int buffer_get_string_direct(buffer_t *buf, const u_char **valp, size_t *lenp);
 /* Another variant: "peeks" into the buffer without modifying it */
 int buffer_peek_string_direct(buffer_t *buf, const u_char **valp, size_t *lenp);
 
-int buffer_put_bignum1(buffer_t *buf, const BIGNUM *v);
+int buffer_put_bignum1(buffer_t *buf, BIGNUM *v);
 
 int buffer_get_bignum2(buffer_t *buf, BIGNUM **v);
 int buffer_put_bignum2(buffer_t *buf, const BIGNUM *v);

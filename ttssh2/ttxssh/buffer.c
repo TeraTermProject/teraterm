@@ -526,42 +526,27 @@ int buffer_overflow_verify(buffer_t *buf, size_t len)
 }
 
 // for SSH1
-int buffer_put_bignum1(buffer_t *buf, const BIGNUM *v)
+
+// from OpenSSH 7.5p1 sshbuf-getput-crypto.c
+int buffer_put_bignum1(buffer_t *buf, BIGNUM *v)
 {
-	unsigned int bits, bin_size;
-	unsigned char *d;
-	int oi;
-	char msg[2];
-	int r = 0;
+	int r, len_bits = BN_num_bits(v);
+	size_t len_bytes = (len_bits + 7) / 8;
+	u_char d[BUFFER_MAX_BIGNUM], *dp;
 
-	bits = BN_num_bits(v);
-	bin_size = (bits + 7) / 8;
-	d = malloc(bin_size);
-	if (d == NULL) {
-		*d = 0;
-		return SSH_ERR_ALLOC_FAIL;
+	if (len_bits < 0 || len_bytes > BUFFER_MAX_BIGNUM)
+		return SSH_ERR_INVALID_ARGUMENT;
+	if (BN_bn2bin(v, d) != (int)len_bytes)
+		return SSH_ERR_INTERNAL_ERROR; /* Shouldn't happen */
+	if ((r = buffer_reserve(buf, len_bytes + 2, &dp)) < 0) {
+		SecureZeroMemory(d, sizeof(d));
+		return r;
 	}
-
-	d[0] = '\0';
-	/* Get the value of in binary */
-	oi = BN_bn2bin(v, d);
-	if (oi != bin_size) {
-		r = SSH_ERR_INTERNAL_ERROR;
-		goto error;
-	}
-
-	/* Store the number of bits in the buffer in two bytes, msb first. */
-	set_ushort16_MSBfirst(msg, bits);
-	if ((r = buffer_put(buf, msg, 2)) != 0)
-		goto error;
-
-	/* Store the binary data. */
-	if ((r = buffer_put(buf, (char *)d, oi)) != 0)
-		goto error;
-
-error:
-	free(d);
-	return r;
+	POKE_U16(dp, len_bits);
+	if (len_bytes != 0)
+		memcpy(dp + 2, d, len_bytes);
+	SecureZeroMemory(d, sizeof(d));
+	return 0;
 }
 
 // for SSH2
