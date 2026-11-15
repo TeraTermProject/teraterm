@@ -254,64 +254,6 @@ int buffer_get_char(buffer_t *buf, u_char *valp)
 	return 0;
 }
 
-// NOTE: You should free the return pointer if it's unused.
-static char *buffer_get_string_internal(char **data_ptr, int *buflen_ptr)
-{
-	char *data = *data_ptr;
-	char *ptr;
-	unsigned int buflen;
-
-	buflen = get_uint32_MSBfirst(data);
-	data += 4;
-	// buflen == 0の場合でも、'\0'分は確保し、data_ptrを進め、リターンする。
-//	if (buflen <= 0)
-//		return NULL;
-
-	ptr = malloc(buflen + 1);
-	if (ptr == NULL) {
-		logprintf(LOG_LEVEL_ERROR, "%s: malloc failed.", __FUNCTION__);
-		if (buflen_ptr != NULL)
-			*buflen_ptr = 0;
-		return NULL;
-	}
-	memcpy(ptr, data, buflen);
-	ptr[buflen] = '\0'; // null-terminate
-	data += buflen;
-
-	*data_ptr = data;
-	if (buflen_ptr != NULL)
-		*buflen_ptr = buflen;
-
-	return(ptr);
-}
-
-// NOTE: You should free the return pointer if it's unused.
-void *buffer_get_string_(buffer_t *buf, int *lenp)
-{
-	char *data, *olddata;
-	void *ret = NULL;
-	size_t off;
-	int len, datalen;
-
-	// Check size
-	len = buffer_remain_len(buf);
-	if (len < 4)
-		goto error;
-
-	data = olddata = buffer_tail_ptr(buf);
-	datalen = get_uint32_MSBfirst(data);
-	if (len - 4 < datalen)
-		goto error;
-
-	ret = buffer_get_string_internal(&data, lenp);
-	off = data - olddata;
-	buf->offset += off;
-
-error:;
-	return (ret);
-}
-
-
 // from OpenSSH 10.4p1 sshbuf-getput-basic.c
 int buffer_get_string(buffer_t *buf, u_char **valp, size_t *lenp)
 {
