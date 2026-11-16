@@ -558,6 +558,13 @@ static void BPCheckPacket(PBPVar bv)
     return;
   }
 
+  /* シーケンス番号(PktIn[0])とパケット種別(PktIn[1])が必要 */
+  if (bv->PktInCount < 2)
+  {
+    BPSendNAK(bv);
+    return;
+  }
+
   /* Sequence number */
   if ((bv->PktNum+1) % 10 + 0x30 != bv->PktIn[0])
   {
