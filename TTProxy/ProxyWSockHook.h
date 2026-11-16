@@ -1378,7 +1378,10 @@ private:
         int len;
         unsigned char auth_method;
         int auth_result;
-        unsigned char buf[256];
+        /*
+         *   接続応答(ATYP以降) DOMAINNAME:255, PORT:2                                      = 257
+         */
+        unsigned char buf[257];
         unsigned char* ptr = buf;
         char uimsg[MAX_UIMSG];
         *ptr++ = SOCKS5_VERSION;
@@ -1533,7 +1536,14 @@ private:
             /* recv name and port */
             if (recieveFromSocket(s, buf, 1) == SOCKET_ERROR)
                 return SOCKET_ERROR;
-            if (recieveFromSocket(s, buf, buf[0] + 2) == SOCKET_ERROR)
+            /* LEN:1 は受信済み(buf[0])
+               残りは DOMAINNAME:255, PORT:2 = 257バイト(仕様上の最大) */
+            len = buf[0] + 2;  // +2 はポート
+            if (len > (int) sizeof(buf)) {
+                WSASetLastError(WSAECONNREFUSED);
+                return SOCKET_ERROR;
+            }
+            if (recieveFromSocket(s, buf, len) == SOCKET_ERROR)
                 return SOCKET_ERROR;
             break;
         case SOCKS5_ATYP_IPv6:
