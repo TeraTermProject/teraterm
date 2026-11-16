@@ -1440,11 +1440,24 @@ private:
         unsigned char auth_method;
         int auth_result;
         /*
+         *   認証要求(RFC1929)  VER:1, ULEN:1, UNAME:255, PLEN:1, PASSWD:255, 終端'\0':1    = 514
+         *                      (終端'\0'は strcpy_s が書き込むもので、送信はしない)
+         *   接続要求           VER:1, CMD:1, RSV:1, ATYP:1, LEN:1, DOMAINNAME:255, PORT:2  = 262
          *   接続応答(ATYP以降) DOMAINNAME:255, PORT:2                                      = 257
          */
-        unsigned char buf[257];
+        unsigned char buf[514];
         unsigned char* ptr = buf;
         char uimsg[MAX_UIMSG];
+        /* ユーザ名、パスワードの長さは 1 バイトで表すため 255 バイトまで */
+        if ((proxy.user != NULL && proxy.user.length() > 255) ||
+            (proxy.pass != NULL && proxy.pass.length() > 255)) {
+            char tmp[MAX_UIMSG + 48];
+
+            UTIL_get_lang_msg("MSG_PROXY_BAD_REQUEST", uimsg, sizeof(uimsg),
+                              "Proxy prevent this connection!");
+            _snprintf_s(tmp, sizeof(tmp), _TRUNCATE, "%s(SOCKS5:user name or password too long)", uimsg);
+            return setError(s, tmp);
+        }
         *ptr++ = SOCKS5_VERSION;
         if (proxy.user != NULL && proxy.pass != NULL) {
             *ptr++ = 2; // support 2 auth methods : SOCKS5_AUTH_NOAUTH, SOCKS5_AUTH_USERPASS
@@ -1544,6 +1557,15 @@ private:
         else {
             *ptr++ = SOCKS5_ATYP_DOMAINNAME;
             len = strlen(realhost);
+            if (len > 255) {
+                /* ホスト名の長さは 1 バイトで表すため 255 バイトまで */
+                char tmp[MAX_UIMSG + 32];
+
+                UTIL_get_lang_msg("MSG_PROXY_BAD_REQUEST", uimsg, sizeof(uimsg),
+                                  "Proxy prevent this connection!");
+                _snprintf_s(tmp, sizeof(tmp), _TRUNCATE, "%s(SOCKS5:host name too long)", uimsg);
+                return setError(s, tmp);
+            }
             *ptr++ = len;
             memcpy(ptr, realhost, len);
             ptr += len;
