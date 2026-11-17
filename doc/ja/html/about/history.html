@@ -4483,6 +4483,17 @@
 <h3 id="ttssh_3.8.0">YYYY.MM.DD (Ver 3.8.0 not released yet)</h3>
 <ul class="history">
   <li>変更
+  <li>セキュリティ修正
+    <ul>
+      <li>
+        SSH サーバーから受信したパケット内の mpint, EC point の長さを検証せずに処理する脆弱性を修正した。
+        TTSSH2 1.00 alpha1 (UTF-8 TeraTerm Pro 2.05) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1664" target="_blank">issue #1664</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+    </ul>
+  </li>
+
+  <!--li>変更
     <ul>
       <li>
         known_hosts のホスト名の照合で、英字(ASCII)の大文字と小文字を区別しないようにした。
