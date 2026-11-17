@@ -4420,6 +4420,11 @@ SYNOPSIS:
   <li>Security fixes
     <ul>
       <li>
+        Fixed a vulnerability where received SSH2 packet lengths and padding lengths were processed without proper validation.
+        This bug was introduced in TTSSH2 1.00 alpha1 (UTF-8 TeraTerm Pro 2.05).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1663" target="_blank">issue #1663</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07_en.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+      <li>
         Fixed a stack buffer overflow vulnerability that could occur when receiving a zero-length data packet from the server during SCP file reception.
         This bug was introduced in TTSSH2 2.45 (TeraTerm Pro 4.57).
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1662" target="_blank">issue #1662</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07_en.html" target="_blank">SA_2026-12-07</a>)
