@@ -4417,6 +4417,16 @@ SYNOPSIS:
 
 <h3 id="ttssh_3.7.2">YYYY.MM.DD (Ver 3.7.2 not released yet)</h3>
 <ul class="history">
+  <li>Security fixes
+    <ul>
+      <li>
+        Fixed a stack buffer overflow vulnerability that could occur when receiving a zero-length data packet from the server during SCP file reception.
+        This bug was introduced in TTSSH2 2.45 (TeraTerm Pro 4.57).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1662" target="_blank">issue #1662</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07_en.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+    </ul>
+  </li>
+
   <!--li>Changes
     <ul>
       <li>
