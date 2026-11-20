@@ -35,6 +35,16 @@
 
 <h3 id="teraterm_5.8.0">YYYY.MM.DD (Ver 5.8.0 not released yet)</h3>
 <ul class="history">
+  <li>Security fixes
+    <ul>
+      <li>
+        Fixed an out-of-bounds write vulnerability where setting tab stops via terminal control sequences received from the connected host could write past a fixed-size array.
+        This bug has been present since at least Tera Term Pro 2.3.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1660" target="_blank">issue #1660</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07-en.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+    </ul>
+  </li>
+
   <li>Changes
     <ul>
       <li>
