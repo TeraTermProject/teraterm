@@ -48,7 +48,7 @@
 #include "sk-webauthn.h"
 
 #include <process.h>
-#include <webauthn.h>
+#include "webauthn.h"	// microsoft/webauthn の版を同梱 (MinGW / 古い SDK の webauthn.h は API version 3 まで)
 #include <openssl/ecdsa.h>
 
 #define SSH_SK_USER_VERIFICATION_REQD	0x04

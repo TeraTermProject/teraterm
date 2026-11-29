@@ -464,6 +464,7 @@
     <ClInclude Include="ttxssh-version.h" />
     <ClInclude Include="ttxssh.h" />
     <ClInclude Include="util.h" />
+    <ClInclude Include="webauthn.h" />
     <ClInclude Include="win32helper_u8.h" />
     <ClInclude Include="x11util.h" />
   </ItemGroup>

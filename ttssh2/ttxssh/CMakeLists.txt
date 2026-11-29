@@ -99,6 +99,7 @@ target_sources(
   ttxssh.rc
   util.c
   util.h
+  webauthn.h
   win32helper_u8.cpp
   win32helper_u8.h
   x11util.c
