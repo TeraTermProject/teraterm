@@ -7386,6 +7386,41 @@ err:
 	return FALSE;
 }
 
+/*
+ * ユーザ認証の試行が失敗したあとの処理
+ *   自動ログインのときはエラーを表示して終了する
+ *   そうでなければ、ユーザ名は固定して認証ダイアログを再表示する (SSH1 と同じ)
+ * サーバから SSH2_MSG_USERAUTH_FAILURE を受け取ったときのほか、
+ * 手元で署名を作れなかったとき (セキュリティキーの操作がキャンセルされたなど) にも使う
+ */
+static void ssh2_userauth_failed(PTInstVar pvar)
+{
+	if (pvar->ssh2_autologin == 1 && !pvar->auth_state.partial_success) {
+		char uimsg[MAX_UIMSG];
+		// SSH2自動ログインが有効の場合は、リトライは行わない。
+		UTIL_get_lang_msg("MSG_SSH_AUTH_FAILURE_ERROR", pvar,
+		                  "SSH2 auto-login error: user authentication failed.");
+		strncpy_s(uimsg, sizeof(uimsg), pvar->UIMsg, _TRUNCATE);
+
+		if (pvar->ssh2_authlist != NULL || strlen(pvar->ssh2_authlist) != 0) {
+			if ((pvar->auth_state.supported_types & (1 << pvar->ssh2_authmethod)) == 0) {
+				// 使用した認証メソッドはサポートされていなかった
+				UTIL_get_lang_msg("MSG_SSH_SERVER_UNSUPPORT_AUTH_METHOD_ERROR", pvar,
+				                  "\nAuthentication method is not supported by server.");
+				strncat_s(uimsg, sizeof(uimsg), pvar->UIMsg, _TRUNCATE);
+			}
+		}
+		notify_fatal_error(pvar, uimsg, TRUE);
+		return;
+	}
+
+	// 認証ダイアログは PostMessage で表示されるので、ここで再入することはない
+	AUTH_set_generic_mode(pvar);
+	AUTH_advance_to_next_cred(pvar);
+	pvar->ssh_state.status_flags &= ~STATUS_DONT_SEND_CREDENTIALS;
+	try_send_credentials(pvar);
+}
+
 // ユーザ認証パケットの構築
 BOOL do_SSH2_authrequest(PTInstVar pvar)
 {
@@ -7505,9 +7540,16 @@ BOOL do_SSH2_authrequest(PTInstVar pvar)
 
 		// 署名の作成
 		if (generate_SSH2_keysign(keypair, &signature, &siglen, buffer_ptr(signbuf), buffer_len(signbuf), keyalgo, pvar->cv->HWin, pvar->settings.SecurityKeyHint) == FALSE) {
+			// 署名を作れなかった (セキュリティキーの操作がキャンセルされた、タイムアウトしたなど)。
+			// 何も送らずに戻ると認証が先へ進まなくなるので、認証の失敗として扱う。
+			logprintf(LOG_LEVEL_ERROR, "%s: cannot sign with the %s key. Treat as an authentication failure.",
+			          __FUNCTION__, ssh_key_type(keypair->type));
 			buffer_free(blob);
 			buffer_free(signbuf);
-			goto error;
+			buffer_free(msg);
+			pvar->userauth_retry_count++;
+			ssh2_userauth_failed(pvar);
+			return TRUE;
 		}
 
 		// step3
@@ -7992,35 +8034,12 @@ static BOOL handle_SSH2_userauth_failure(PTInstVar pvar)
 		}
 	}
 
-	if (pvar->ssh2_autologin == 1 && !pvar->auth_state.partial_success) {
-		char uimsg[MAX_UIMSG];
-		// SSH2自動ログインが有効の場合は、リトライは行わない。
-		UTIL_get_lang_msg("MSG_SSH_AUTH_FAILURE_ERROR", pvar,
-		                  "SSH2 auto-login error: user authentication failed.");
-		strncpy_s(uimsg, sizeof(uimsg), pvar->UIMsg, _TRUNCATE);
-
-		if (pvar->ssh2_authlist != NULL || strlen(pvar->ssh2_authlist) != 0) {
-			if ((pvar->auth_state.supported_types & (1 << pvar->ssh2_authmethod)) == 0) {
-				// 使用した認証メソッドはサポートされていなかった
-				UTIL_get_lang_msg("MSG_SSH_SERVER_UNSUPPORT_AUTH_METHOD_ERROR", pvar,
-				                  "\nAuthentication method is not supported by server.");
-				strncat_s(uimsg, sizeof(uimsg), pvar->UIMsg, _TRUNCATE);
-			}
-		}
-		notify_fatal_error(pvar, uimsg, TRUE);
-		goto out;
-	}
-
 	// 追加認証のとき
 	// またはユーザ認証に失敗したとき
-	//   ユーザ名は固定して、パスワードの再入力(SSH1 と同じ)
 auth:
 	free(auth_method_list);
 
-	AUTH_set_generic_mode(pvar);
-	AUTH_advance_to_next_cred(pvar);
-	pvar->ssh_state.status_flags &= ~STATUS_DONT_SEND_CREDENTIALS;
-	try_send_credentials(pvar);
+	ssh2_userauth_failed(pvar);
 
 	return TRUE;
 
