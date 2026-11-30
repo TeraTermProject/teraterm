@@ -4489,33 +4489,36 @@ static int SSH_scp_transaction(PTInstVar pvar, const char *filename, const char 
 			FileDirExpandedDS = DeleteSlashW(FileDirExpanded);
 			FileDirExpandedU8 = ToU8W(FileDirExpandedDS);
 			_snprintf_s(c->scp.localfilefull, sizeof(c->scp.localfilefull), _TRUNCATE,
-			            "%s\\%s", FileDirExpandedU8, fn ? fn : filename);
+			            "%s\\%s", FileDirExpandedU8, fn ? fn + 1: filename);
 			free(FileDirExpanded);
 			free(FileDirExpandedDS);
 			free(FileDirExpandedU8);
 			ExtractFileName(c->scp.localfilefull, c->scp.localfile, sizeof(c->scp.localfile));  // file name only
-		} else if (DoesFolderExist(dest)) { // local file path is a directory.
-			char *fn;
-			wchar_t *FileDirExpanded, *FileDirExpandedDS;
-			char *FileDirExpandedU8;
+		} else {
+			wchar_t *FileDirExpanded = ToWcharU8(dest);
+			if (DoesFolderExistW(FileDirExpanded)) { // local file path is a directory.
+				char *fn;
+				wchar_t *FileDirExpandedDS;
+				char *FileDirExpandedU8;
 
-			fn = strrchr(filename, '/');
-			if (fn && fn[1] == '\0')
-				goto error;
+				fn = strrchr(filename, '/');
+				if (fn && fn[1] == '\0') {
+					free(FileDirExpanded);
+					goto error;
+				}
 
-			FileDirExpanded = ToWcharA(dest);
-			FileDirExpandedDS = DeleteSlashW(FileDirExpanded);
-			FileDirExpandedU8 = ToU8W(FileDirExpandedDS);
-			_snprintf_s(c->scp.localfilefull, sizeof(c->scp.localfilefull), _TRUNCATE,
-			            "%s\\%s", FileDirExpandedU8, fn ? fn : filename);
+				FileDirExpandedDS = DeleteSlashW(FileDirExpanded);
+				FileDirExpandedU8 = ToU8W(FileDirExpandedDS);
+				_snprintf_s(c->scp.localfilefull, sizeof(c->scp.localfilefull), _TRUNCATE,
+							"%s\\%s", FileDirExpandedU8, fn ? fn + 1: filename);
+				free(FileDirExpandedDS);
+				free(FileDirExpandedU8);
+				ExtractFileName(c->scp.localfilefull, c->scp.localfile, sizeof(c->scp.localfile));  // file name only
+			} else {
+				_snprintf_s(c->scp.localfilefull, sizeof(c->scp.localfilefull), _TRUNCATE, "%s", dest);
+				ExtractFileName(dest, c->scp.localfile, sizeof(c->scp.localfile));  // file name only
+			}
 			free(FileDirExpanded);
-			free(FileDirExpandedDS);
-			free(FileDirExpandedU8);
-			ExtractFileName(c->scp.localfilefull, c->scp.localfile, sizeof(c->scp.localfile));  // file name only
-		}
-		else {
-			_snprintf_s(c->scp.localfilefull, sizeof(c->scp.localfilefull), _TRUNCATE, "%s", dest);
-			ExtractFileName(dest, c->scp.localfile, sizeof(c->scp.localfile));  // file name only
 		}
 
 		if (accessU8(c->scp.localfilefull, 0x00) == 0) {
