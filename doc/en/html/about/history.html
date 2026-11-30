@@ -100,6 +100,10 @@
         MACRO: Added support for retrieving the dialog display state (minimize, normal state) using the <a href="../macro/command/loginfo.html">loginfo</a> command. (issue #1576)
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1576" target="_blank">issue #1576</a>)
       </li>
+      <li>
+        In printer controller mode, an error message is now displayed when the port specified by <a href="../setup/teraterm-prn.html#direct">PassThruPort</a> cannot be opened.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)
+      </li>
     </ul>
   </li>
 
@@ -119,6 +123,11 @@
         MACRO: Fixed an issue where ttpmacro.exe could crash when an invalid folder type was specified in the <a href="../macro/command/getspecialfolder.html">getspecialfolder</a> macro command.
         This bug was introduced in version 5.0.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1634" target="_blank">issue #1634</a>)
+      </li>
+      <li>
+        Fixed an issue where data received in printer controller mode (between ESC [ 5 i and ESC [ 4 i) was displayed in the VT window, recorded in the log, and passed to macros in addition to being sent to the printer.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)<br>
+        This bug was introduced in 5.0.
       </li>
     </ul>
   </li>
