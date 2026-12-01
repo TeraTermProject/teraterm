@@ -49,10 +49,6 @@
   <li>Bug fixes
     <ul>
       <li>
-        Fixed an issue where VT window background images could disappear when reconnecting to an RDP session in AWS environments after a prolonged disconnection period.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1534" target="_blank">issue #1534</a>)
-      </li>
-      <li>
         Fixed an issue where pasting with the right (or middle) mouse button cleared the current selection.
         This bug was introduced in 5.7.0.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1596" target="_blank">issue #1596</a>)<br>
@@ -60,14 +56,18 @@
         the right and middle buttons no longer start a selection.
       </li>
       <li>
+        Fixed an issue where data received in printer controller mode (between ESC [ 5 i and ESC [ 4 i) was displayed in the VT window, recorded in the log, and passed to macros in addition to being sent to the printer.
+        This bug was introduced in 5.0.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)
+      </li>
+      <li>
         MACRO: Fixed an issue where ttpmacro.exe could crash when an invalid folder type was specified in the <a href="../macro/command/getspecialfolder.html">getspecialfolder</a> macro command.
         This bug was introduced in version 5.0.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1634" target="_blank">issue #1634</a>)
       </li>
       <li>
-        Fixed an issue where data received in printer controller mode (between ESC [ 5 i and ESC [ 4 i) was displayed in the VT window, recorded in the log, and passed to macros in addition to being sent to the printer.
-        This bug was introduced in 5.0.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)<br>
+        Fixed an issue where VT window background images could disappear when reconnecting to an RDP session in AWS environments after a prolonged disconnection period.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1534" target="_blank">issue #1534</a>)
       </li>
     </ul>
   </li>

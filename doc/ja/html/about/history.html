@@ -49,10 +49,6 @@
   <li>バグ修正
     <ul>
       <li>
-        AWS 環境で、長時間切断されていた RDP セッションへ再接続した際、VT Window の背景画像が非表示になることがある不具合を修正した。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1534" target="_blank">issue #1534</a>)
-      </li>
-      <li>
         範囲選択した状態で右クリック(または中クリック)で貼り付けると、範囲選択が解除される不具合を修正した。
         5.7.0 からの不具合。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1596" target="_blank">issue #1596</a>)<br>
@@ -60,14 +56,18 @@
         右クリック,中クリックでは選択を開始しないようにした。
       </li>
       <li>
+        プリンタコントローラモード(ESC [ 5 i から ESC [ 4 i の間)で受信したデータが、プリンタへの出力に加えて VT Window への表示,ログへの記録,マクロへの出力もされる不具合を修正した。
+        5.0 からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)
+      </li>
+      <li>
         MACRO: <a href="../macro/command/getspecialfolder.html">getspecialfolder</a> マクロコマンドで、正しくないフォルダの種類を指定すると ttpmacro.exe がクラッシュする不具合を修正した。
         5.0 からの不具合。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1634" target="_blank">issue #1634</a>)
       </li>
       <li>
-        プリンタコントローラモード(ESC [ 5 i から ESC [ 4 i の間)で受信したデータが、プリンタへの出力に加えて VT Window への表示,ログへの記録,マクロへの出力もされる不具合を修正した。
-        5.0 からの不具合。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)<br>
+        AWS 環境で、長時間切断されていた RDP セッションへ再接続した際、VT Window の背景画像が非表示になることがある不具合を修正した。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1534" target="_blank">issue #1534</a>)
       </li>
     </ul>
   </li>
