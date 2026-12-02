@@ -130,6 +130,14 @@
         This bug was introduced in 5.0.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)<br>
       </li>
+      <li>
+        Fixed an issue where a folder in the log file name was ignored.
+        A folder could not be specified in <a href="../menu/setup-additional-log.html#LogDefaultName">Default log file name</a>,
+        and the folder part of a relative path specified with the <a href="../macro/command/logopen.html">logopen</a> macro command was dropped.
+        This bug was introduced in 5.0.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/241" target="_blank">issue #241</a>)<br>
+        Formats can also be used in the folder part, e.g. <code>%Y%m%d\%H%M%S.log</code>.
+      </li>
     </ul>
   </li>
 

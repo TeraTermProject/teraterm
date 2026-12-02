@@ -961,24 +961,25 @@ const wchar_t *FLogGetFilename(void)
 }
 
 /**
- *	ログファイル名用の修飾を行う,ファイル名部分のみ
+ *	ログファイル名用の修飾を行う
  *	- strftime() と同じ日付展開
- *	- 設定されたログファイルフォルダを追加
  *	- ホスト名,ポート番号展開
+ *	- 使用できない文字の置換
+ *	フォルダ部分も展開されるので "%Y%m%d\%H%M%S.log" のように指定できる
  *
- *	@param 	filename	ファイル名(パスは含まない)
+ *	@param 	filename	ファイル名(フォルダを含んでもよい,相対/絶対どちらでもok)
  *	@return	修飾済みファイル名
  */
 wchar_t *FLogGetLogFilenameBase(const wchar_t *filename)
 {
-	// ファイル名部分を抽出
-	const wchar_t *last_path_sep = wcsrchr(filename, L'\\');
-	wchar_t *format;
-	if (last_path_sep == NULL) {
-		format = _wcsdup(filename);
-	}
-	else {
-		format = _wcsdup(last_path_sep + 1);
+	wchar_t *format = _wcsdup(filename);
+
+	// '/' もパス区切りとして扱う
+	//   書式の展開結果に含まれる '/' (%D など) は後で '_' に置換される
+	for (wchar_t *p = format; *p != 0; p++) {
+		if (*p == L'/') {
+			*p = L'\\';
+		}
 	}
 
 	// strftime に使用できない文字を削除
@@ -1021,9 +1022,8 @@ wchar_t *FLogGetLogFilenameBase(const wchar_t *filename)
 	wchar_t *host = ConvertLognameW(&cv, formated);
 	free(formated);
 
-	// ファイル名に使用できない文字を置換
-	//wchar_t *replaced = replaceInvalidFileNameCharW(host, 0);	// 削除
-	wchar_t *replaced = replaceInvalidFileNameCharW(host, L'_');
+	// ファイル名に使用できない文字を置換,パス区切りはそのまま
+	wchar_t *replaced = replaceInvalidPathCharW(host, L'_');
 	free(host);
 
 	return replaced;
@@ -1044,29 +1044,14 @@ wchar_t *FLogGetLogFilenameBase(const wchar_t *filename)
  */
 wchar_t *FLogGetLogFilename(const wchar_t *log_filename)
 {
-	wchar_t *dir;
-	wchar_t *fname;
 	if (log_filename == NULL) {
-		dir = GetTermLogDir(&ts);
-		fname = _wcsdup(ts.LogDefaultNameW);
+		log_filename = ts.LogDefaultNameW;
 	}
-	else if (!IsRelativePathW(log_filename)) {
-		// 絶対パスが入力された
-		dir = ExtractDirNameW(log_filename);
-		if (dir == NULL) {
-			return NULL;
-		}
-		fname = ExtractFileNameW(log_filename);
-	}
-	else {
-		dir = GetTermLogDir(&ts);
-		fname = _wcsdup(log_filename);
-	}
+	wchar_t *formated = FLogGetLogFilenameBase(log_filename);
 
-	wchar_t *formated = FLogGetLogFilenameBase(fname);
-	free(fname);
-
+	// 相対パスならログフォルダからのパスとする
 	// 連結,正規化
+	wchar_t *dir = GetTermLogDir(&ts);
 	wchar_t *logfull = GetFullPathW(dir, formated);
 	free(formated);
 	free(dir);

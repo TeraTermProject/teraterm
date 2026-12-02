@@ -1859,6 +1859,9 @@ BOOL isInvalidFileNameCharW(const wchar_t *FName)
 	}
 
 	len = wcslen(FName);
+	if (len == 0) {
+		return FALSE;
+	}
 	for (i=0; i<len; i++) {
 		if ((FName[i] < ' ') || wcschr(invalidFileNameCharsW, FName[i])) {
 			return TRUE;
@@ -1900,6 +1903,122 @@ wchar_t *replaceInvalidFileNameCharW(const wchar_t *FName, wchar_t c)
 		}
 		else {
 			dest[j++] = FName[i];
+		}
+	}
+	dest[j] = 0;
+	return dest;
+}
+
+static BOOL IsPathSep(wchar_t c)
+{
+	return c == L'\\' || c == L'/';
+}
+
+/**
+ *	パスのルート部分の長さを返す
+ *
+ *	- "C:\" "C:"			ドライブ
+ *	- "\\server\share\"	UNC
+ *	- "\"				カレントドライブのルート
+ *	- 相対パスは 0
+ */
+static size_t GetPathRootLen(const wchar_t *path)
+{
+	size_t len = 0;
+	if (IsPathSep(path[0]) && IsPathSep(path[1])) {
+		// UNC, "\\server\share\" までをルートとする
+		int sep = 0;
+		len = 2;
+		while (path[len] != 0 && sep < 2) {
+			if (IsPathSep(path[len])) {
+				sep++;
+			}
+			len++;
+		}
+		return len;
+	}
+	if (((path[0] >= L'A' && path[0] <= L'Z') || (path[0] >= L'a' && path[0] <= L'z')) && path[1] == L':') {
+		len = 2;
+	}
+	if (IsPathSep(path[len])) {
+		len++;
+	}
+	return len;
+}
+
+/**
+ *	パスに使用できない文字が含まれているか確かめる
+ *
+ *	ルート(ドライブ名,UNC)より後ろを '\' または '/' で区切り、
+ *	フォルダ名、ファイル名をそれぞれ isInvalidFileNameCharW() で確かめる
+ *	- フォルダ名には "." と ".." が使用できる
+ *	- 空のフォルダ名、ファイル名("a\\b", "a\")は使用できない
+ *	- 空文字列は使用できない文字を含まないので FALSE
+ *
+ *	@param[in]	path	パス(相対/絶対どちらでもok)
+ *	@retval		TRUE	使用できない文字が含まれている
+ */
+BOOL isInvalidPathCharW(const wchar_t *path)
+{
+	if (path[0] == 0) {
+		return FALSE;
+	}
+
+	const wchar_t *p = path + GetPathRootLen(path);
+	for (;;) {
+		const wchar_t *sep = wcspbrk(p, L"\\/");
+		size_t len = (sep != NULL) ? (size_t)(sep - p) : wcslen(p);
+		if (len == 0) {
+			return TRUE;
+		}
+
+		wchar_t *name = (wchar_t *)malloc(sizeof(wchar_t) * (len + 1));
+		wmemcpy(name, p, len);
+		name[len] = 0;
+		BOOL is_dot_dir = (sep != NULL) && (wcscmp(name, L".") == 0 || wcscmp(name, L"..") == 0);
+		BOOL invalid = !is_dot_dir && isInvalidFileNameCharW(name);
+		free(name);
+
+		if (invalid) {
+			return TRUE;
+		}
+		if (sep == NULL) {
+			return FALSE;
+		}
+		p = sep + 1;
+	}
+}
+
+/**
+ *	パスに使用できない文字を c に置き換える
+ *
+ *	replaceInvalidFileNameCharW() と異なり、
+ *	ルート(ドライブ名,UNC)とパス区切りの '\' は置き換えない
+ *
+ *	@param[in]	path	パス(相対/絶対どちらでもok)
+ *	@param[in]	c		置き換える文字(0のとき削除する)
+ *	@return		置き換えた後のパス(不要になったらfree()すること)
+ */
+wchar_t *replaceInvalidPathCharW(const wchar_t *path, wchar_t c)
+{
+	static const wchar_t *invalidPathCharsW = L"/:*?\"<>|";	// invalidFileNameCharsW から '\' を除いたもの
+	size_t root = GetPathRootLen(path);
+	size_t len = wcslen(path);
+	wchar_t *dest = (wchar_t *)malloc(sizeof(wchar_t) * (len + 1));
+	size_t i, j;
+
+	if ((c < ' ') || wcschr(invalidFileNameCharsW, c)) {
+		c = 0;
+	}
+
+	wmemcpy(dest, path, root);
+	j = root;
+	for (i = root; i < len; i++) {
+		if ((path[i] >= ' ') && wcschr(invalidPathCharsW, path[i]) == NULL) {
+			dest[j++] = path[i];
+		}
+		else if (c) {
+			dest[j++] = c;
 		}
 	}
 	dest[j] = 0;
