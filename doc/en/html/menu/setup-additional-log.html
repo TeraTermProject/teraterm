@@ -64,6 +64,9 @@ SYNOPSIS of strftime similar format:
 	no characters if time zone is unknown
 %%      Percent sign
 </pre>
+	    A folder can be included in the file name, e.g. <code>C:\log\%Y%m%d_%H%M%S.log</code>.
+	    Formats can also be used in the folder part, e.g. <code>%Y%m%d\%H%M%S.log</code>.
+	    The folder must exist before logging starts.<br />
 	    <div id="LogFullpath">
 	      <div style="font-weight:bold;">When log file name is not a full path</div>
 	      Tera Term scans value following order. If a value found, file name is understood as a relative path from that folder.
