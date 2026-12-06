@@ -72,6 +72,7 @@
 #include "ttlib_types.h"
 #include "makeoutputstring.h"
 #include "win32helper_u8.h"
+#include "ttlib.h"
 
 #ifndef MAX
 # define MAX(a,b) (((a)>(b))?(a):(b))
@@ -8486,6 +8487,7 @@ BOOL handle_SSH2_userauth_pkok(PTInstVar pvar)
 
 struct change_password {
 	PTInstVar pvar;
+	const char *prompt;		// サーバからのメッセージ(UTF-8)
 	char passwd[PASSWD_MAXLEN];
 	char new_passwd[PASSWD_MAXLEN];
 };
@@ -8498,6 +8500,7 @@ static INT_PTR CALLBACK passwd_change_dialog(HWND dlg, UINT msg, WPARAM wParam, 
 	static struct change_password *cp;
 	char uimsg[MAX_UIMSG];
 	static PTInstVar pvar;
+	wchar_t *promptW;
 
 	switch (msg) {
 	case WM_INITDIALOG:
@@ -8523,6 +8526,15 @@ static INT_PTR CALLBACK passwd_change_dialog(HWND dlg, UINT msg, WPARAM wParam, 
 		GetDlgItemText(dlg, IDC_CONFIRM_PASSWD_LABEL, uimsg, sizeof(uimsg));
 		UTIL_get_lang_msg("DLG_PASSCHG_CONFIRMPASSWD", pvar, uimsg);
 		SetDlgItemText(dlg, IDC_CONFIRM_PASSWD_LABEL, pvar->UIMsg);
+
+		// サーバからのメッセージ(パスワードの条件など)を表示する
+		promptW = ToWcharU8(cp->prompt);
+		if (promptW != NULL) {
+			wchar_t *crlf = NormalizeLineBreakCRLF(promptW);
+			SetDlgItemTextW(dlg, IDC_PASSWD_CHANGEREQ_PROMPT, crlf);
+			free(crlf);
+			free(promptW);
+		}
 
 		SetFocus(GetDlgItem(dlg, IDC_OLD_PASSWD));
 
@@ -8581,19 +8593,6 @@ BOOL handle_SSH2_userauth_passwd_changereq(PTInstVar pvar)
 
 	logputs(LOG_LEVEL_VERBOSE, "SSH2_MSG_USERAUTH_PASSWD_CHANGEREQ was received.");
 
-	memset(&cp, 0, sizeof(cp));
-	cp.pvar = pvar;
-	ret = TTDialogBoxParam(hInst, MAKEINTRESOURCEW(IDD_SSHPASSWD_INPUT), pvar->cv->HWin, passwd_change_dialog, (LPARAM)&cp);
-
-	if (ret == -1) {
-		logprintf(LOG_LEVEL_WARNING, "%s: DialogBoxParam failed.", __FUNCTION__);
-		goto err;
-	}
-	else if (ret == 0) {
-		logprintf(LOG_LEVEL_NOTICE, "%s: dialog cancelled.", __FUNCTION__);
-		goto err;
-	}
-
 	if (get_string_from_payload(pvar, &info, &info_len, TRUE) != 1) {
 		logprintf(LOG_LEVEL_ERROR, "%s: payload corrupted. (prompt)", __FUNCTION__);
 		goto err;
@@ -8605,6 +8604,20 @@ BOOL handle_SSH2_userauth_passwd_changereq(PTInstVar pvar)
 
 	logprintf(LOG_LEVEL_VERBOSE, "%s: info=%s, lang=%s\n", __FUNCTION__,
 		NonNull(info), NonNull(lang));
+
+	memset(&cp, 0, sizeof(cp));
+	cp.pvar = pvar;
+	cp.prompt = info;
+	ret = TTDialogBoxParam(hInst, MAKEINTRESOURCEW(IDD_SSHPASSWD_INPUT), pvar->cv->HWin, passwd_change_dialog, (LPARAM)&cp);
+
+	if (ret == -1) {
+		logprintf(LOG_LEVEL_WARNING, "%s: DialogBoxParam failed.", __FUNCTION__);
+		goto err;
+	}
+	else if (ret == 0) {
+		logprintf(LOG_LEVEL_NOTICE, "%s: dialog cancelled.", __FUNCTION__);
+		goto err;
+	}
 
 	msg = buffer_init();
 	if (msg == NULL) {
