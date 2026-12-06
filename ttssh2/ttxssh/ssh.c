@@ -8528,6 +8528,9 @@ static INT_PTR CALLBACK passwd_change_dialog(HWND dlg, UINT msg, WPARAM wParam, 
 		SetDlgItemText(dlg, IDC_CONFIRM_PASSWD_LABEL, pvar->UIMsg);
 
 		// サーバからのメッセージ(パスワードの条件など)を表示する
+		// 内側の余白をなくし、上の文字と左端をそろえる
+		SendDlgItemMessage(dlg, IDC_PASSWD_CHANGEREQ_PROMPT, EM_SETMARGINS,
+		                   EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELONG(0, 0));
 		promptW = ToWcharU8(cp->prompt);
 		if (promptW != NULL) {
 			wchar_t *crlf = NormalizeLineBreakCRLF(promptW);
