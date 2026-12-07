@@ -38,6 +38,11 @@
   <li>Security fixes
     <ul>
       <li>
+        Fixed an out-of-bounds write vulnerability where setting tab stops via terminal control sequences received from the connected host could write past a fixed-size array.
+        This bug has been present since at least Tera Term Pro 2.3.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1660" target="_blank">issue #1660</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07-en.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+      <li>
         Fixed an out-of-bounds read vulnerability where receiving an abnormally short packet from the connected host during B-Plus file reception could cause memory outside the buffer to be read.
         This bug has been present since at least Tera Term Pro 2.3.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1661" target="_blank">issue #1661</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07-en.html" target="_blank">SA_2026-12-07</a>)
