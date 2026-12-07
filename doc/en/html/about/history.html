@@ -35,21 +35,6 @@
 
 <h3 id="teraterm_5.8.0">YYYY.MM.DD (Ver 5.8.0 not released yet)</h3>
 <ul class="history">
-  <li>Security fixes
-    <ul>
-      <li>
-        Fixed an out-of-bounds write vulnerability where setting tab stops via terminal control sequences received from the connected host could write past a fixed-size array.
-        This bug has been present since at least Tera Term Pro 2.3.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1660" target="_blank">issue #1660</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07-en.html" target="_blank">SA_2026-12-07</a>)
-      </li>
-      <li>
-        Fixed an out-of-bounds read vulnerability where receiving an abnormally short packet from the connected host during B-Plus file reception could cause memory outside the buffer to be read.
-        This bug has been present since at least Tera Term Pro 2.3.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1661" target="_blank">issue #1661</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07-en.html" target="_blank">SA_2026-12-07</a>)
-      </li>
-    </ul>
-  </li>
-
   <li>Changes
     <ul>
       <li>
@@ -115,6 +100,51 @@
         MACRO: Added support for retrieving the dialog display state (minimize, normal state) using the <a href="../macro/command/loginfo.html">loginfo</a> command. (issue #1576)
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1576" target="_blank">issue #1576</a>)
       </li>
+    </ul>
+  </li>
+
+  <!--li>Bug fixes
+    <ul>
+      <li>
+      </li>
+    </ul>
+  </li-->
+
+  <li>Misc
+    <ul>
+      <li>Upgraded TTSSH to <a href="#ttssh_3.8.0">3.8.0</a>.</li>
+      <li>Upgraded TTProxy to <a href="#ttproxy_1.0.0.29">1.0.0.29</a>.</li>
+      <li>
+        Removed the TTXCopyIniFile plugin from the build, as equivalent functionality is already implemented in Tera Term.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1544" target="_blank">issue #1544</a>)
+      </li>
+      <li>
+        Upgraded Inno Setup that is used for the installer to <a href="https://jrsoftware.org/files/is7-whatsnew.htm#7.1.1" target="_blank">7.1.1</a>.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1599" target="_blank">issue #1599</a>)
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="teraterm_5.7.2">2026.12.07 (Ver 5.7.2)</h3>
+<ul class="history">
+  <li>Security fixes
+    <ul>
+      <li>
+        Fixed an out-of-bounds write vulnerability where setting tab stops via terminal control sequences received from the connected host could write past a fixed-size array.
+        This bug has been present since at least Tera Term Pro 2.3.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1660" target="_blank">issue #1660</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07_en.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+      <li>
+        Fixed an out-of-bounds read vulnerability where receiving an abnormally short packet from the connected host during B-Plus file reception could cause memory outside the buffer to be read.
+        This bug has been present since at least Tera Term Pro 2.3.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1661" target="_blank">issue #1661</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07_en.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+    </ul>
+  </li>
+
+  <li>Changes
+    <ul>
       <li>
         In printer controller mode, an error message is now displayed when the port specified by <a href="../setup/teraterm-prn.html#direct">PassThruPort</a> cannot be opened.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)
@@ -125,10 +155,6 @@
   <li>Bug fixes
     <ul>
       <li>
-        Fixed an issue where VT window background images could disappear when reconnecting to an RDP session in AWS environments after a prolonged disconnection period.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1534" target="_blank">issue #1534</a>)
-      </li>
-      <li>
         Fixed an issue where pasting with the right (or middle) mouse button cleared the current selection.
         This bug was introduced in 5.7.0.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1596" target="_blank">issue #1596</a>)<br>
@@ -136,31 +162,27 @@
         the right and middle buttons no longer start a selection.
       </li>
       <li>
+        Fixed an issue where data received in printer controller mode (between ESC [ 5 i and ESC [ 4 i) was displayed in the VT window, recorded in the log, and passed to macros in addition to being sent to the printer.
+        This bug was introduced in 5.0.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)
+      </li>
+      <li>
+        Fixed an issue where VT window background images could disappear when reconnecting to an RDP session in AWS environments after a prolonged disconnection period.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1534" target="_blank">issue #1534</a>)
+      </li>
+      <li>
         MACRO: Fixed an issue where ttpmacro.exe could crash when an invalid folder type was specified in the <a href="../macro/command/getspecialfolder.html">getspecialfolder</a> macro command.
         This bug was introduced in version 5.0.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1634" target="_blank">issue #1634</a>)
-      </li>
-      <li>
-        Fixed an issue where data received in printer controller mode (between ESC [ 5 i and ESC [ 4 i) was displayed in the VT window, recorded in the log, and passed to macros in addition to being sent to the printer.
-        This bug was introduced in 5.0.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)<br>
       </li>
     </ul>
   </li>
 
   <li>Misc
     <ul>
-      <li>Upgraded TTSSH to <a href="#ttssh_3.8.0">3.8.0</a>.</li>
+      <li>Upgraded TTSSH to <a href="#ttssh_3.7.2">3.7.2</a>.</li>
       <li>Upgraded TTProxy to <a href="#ttproxy_1.0.0.28">1.0.0.28</a>.</li>
       <li>Upgraded TeraTerm Menu to <a href="#ttmenu_1.25">1.25</a>.</li>
-      <li>
-        Removed the TTXCopyIniFile plugin from the build, as equivalent functionality is already implemented in Tera Term.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1544" target="_blank">issue #1544</a>)
-      </li>
-      <li>
-        Upgraded Inno Setup that is used for the installer to <a href="https://jrsoftware.org/files/is7-whatsnew.htm#7.1.1" target="_blank">7.1.1</a>.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1599" target="_blank">issue #1599</a>)
-      </li>
     </ul>
   </li>
 </ul>
@@ -4489,26 +4511,6 @@ SYNOPSIS:
 
 <h3 id="ttssh_3.8.0">YYYY.MM.DD (Ver 3.8.0 not released yet)</h3>
 <ul class="history">
-  <li>Security fixes
-    <ul>
-      <li>
-        Fixed a vulnerability where received SSH2 packet lengths and padding lengths were processed without proper validation.
-        This bug was introduced in TTSSH2 1.00 alpha1 (UTF-8 TeraTerm Pro 2.05).
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1663" target="_blank">issue #1663</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07-en.html" target="_blank">SA_2026-12-07</a>)
-      </li>
-      <li>
-        Fixed a vulnerability where the lengths of mpint and EC point values in data received from the SSH server were not validated before processing.
-        This bug was introduced in TTSSH2 1.00 alpha1 (UTF-8 TeraTerm Pro 2.05).
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1664" target="_blank">issue #1664</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07-en.html" target="_blank">SA_2026-12-071</a>)
-      </li>
-      <li>
-        Fixed a stack buffer overflow vulnerability that could occur when receiving a zero-length data packet from the server during SCP file reception.
-        This bug was introduced in TTSSH2 2.45 (TeraTerm Pro 4.57).
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1662" target="_blank">issue #1662</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07-en.html" target="_blank">SA_2026-12-07</a>)
-      </li>
-    </ul>
-  </li>
-
   <li>Changes
     <ul>
       <li>
@@ -4519,15 +4521,12 @@ SYNOPSIS:
     </ul>
   </li>
 
-  <li>Bug fixes
+  <!--li>Bug fixes
     <ul>
       <li>
-        Fixed an issue where an existing folder containing Japanese characters specified in the <a href="../menu/file-ssh-scp.html#receive">SCP receive</a> "To" field was incorrectly treated as a filename instead of a destination directory.
-        This bug was introduced in 3.5.2 (Tera Term 5.5.2).
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1636" target="_blank">issue #1636</a>)
       </li>
     </ul>
-  </li>
+  </li-->
 
   <li>Misc
     <ul>
@@ -4541,6 +4540,53 @@ SYNOPSIS:
       </li>
     </ul>
   </li>
+</ul>
+
+<h3 id="ttssh_3.7.2">2026.12.07 (Ver 3.7.2)</h3>
+<ul class="history">
+  <li>Security fixes
+    <ul>
+      <li>
+        Fixed a vulnerability where received SSH2 packet lengths and padding lengths were processed without proper validation.
+        This bug was introduced in TTSSH2 1.00 alpha1 (UTF-8 TeraTerm Pro 2.05).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1663" target="_blank">issue #1663</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07_en.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+      <li>
+        Fixed a vulnerability where the lengths of mpint and EC point values in data received from the SSH server were not validated before processing.
+        This bug was introduced in TTSSH2 1.00 alpha1 (UTF-8 TeraTerm Pro 2.05).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1664" target="_blank">issue #1664</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07_en.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+      <li>
+        Fixed a stack buffer overflow vulnerability that could occur when receiving a zero-length data packet from the server during SCP file reception.
+        This bug was introduced in TTSSH2 2.45 (TeraTerm Pro 4.57).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1662" target="_blank">issue #1662</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07_en.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+    </ul>
+  </li>
+
+  <!--li>Changes
+    <ul>
+      <li>
+      </li>
+    </ul>
+  </li-->
+
+  <li>Bug fixes
+    <ul>
+      <li>
+        Fixed an issue where an existing folder containing Japanese characters specified in the <a href="../menu/file-ssh-scp.html#receive">SCP receive</a> "To" field was incorrectly treated as a filename instead of a destination directory.
+        This bug was introduced in 3.5.2 (Tera Term 5.5.2).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1636" target="_blank">issue #1636</a>)
+      </li>
+    </ul>
+  </li>
+
+  <!--li>Misc
+    <ul>
+      <li>
+      </li>
+    </ul>
+  </li-->
 </ul>
 
 <h3 id="ttssh_3.7.1">2026.10.09 (Ver 3.7.1)</h3>
@@ -6688,26 +6734,8 @@ SYNOPSIS:
 
 <h2 id="ttproxy">TTProxy</h2>
 
-<h3 id="ttproxy_1.0.0.28">YYYY.MM.DD (Ver 1.0.0.28 not released yet)</h3>
+<h3 id="ttproxy_1.0.0.29">YYYY.MM.DD (Ver 1.0.0.28 not released yet)</h3>
 <ul class="history">
-  <li>Security fixes
-    <ul>
-      <li>
-        Fixed an out-of-bounds write vulnerability in the receive buffer when a SOCKS5 proxy's CONNECT reply contained a long domain name.
-        This bug has been present since at least 1.0.0.16.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1665" target="_blank">issue #1665</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07-en.html" target="_blank">SA_2026-12-07</a>)
-      </li>
-      <li>
-        Fixed the SOCKS5 request handling, which did not check the length of the host name (when name resolution is performed by the proxy) or the user name/password for username/password authentication; such values are now rejected when they exceed 255 bytes.
-      </li>
-      <li>
-        Fixed a vulnerability where the return value of a string search was not checked when the first line of a response from an HTTP proxy contained no space.
-        This bug has been present since at least 1.0.0.16.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1666" target="_blank">issue #1666</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07-en.html" target="_blank">SA_2026-12-07</a>)
-      </li>
-    </ul>
-  </li>
-
   <li>Changes
     <ul>
       <li>
@@ -6718,6 +6746,27 @@ SYNOPSIS:
         Supported connecting to hosts with Internationalized Domain Names (IDN) via a proxy.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1493" target="_blank">issue #1493</a>)<br>
         Host names containing non-ASCII characters are converted to ACE form (xn--) before being sent to the proxy server.
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="ttproxy_1.0.0.28">2026.12.07 (Ver 1.0.0.28)</h3>
+<ul class="history">
+  <li>Security fixes
+    <ul>
+      <li>
+        Fixed an out-of-bounds write vulnerability in the receive buffer when a SOCKS5 proxy's CONNECT reply contained a long domain name.
+        This bug has been present since at least 1.0.0.16.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1665" target="_blank">issue #1665</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07_en.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+      <li>
+        Fixed the SOCKS5 request handling, which did not check the length of the host name (when name resolution is performed by the proxy) or the user name/password for username/password authentication; such values are now rejected when they exceed 255 bytes.
+      </li>
+      <li>
+        Fixed a vulnerability where the return value of a string search was not checked when the first line of a response from an HTTP proxy contained no space.
+        This bug has been present since at least 1.0.0.16.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1666" target="_blank">issue #1666</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07_en.html" target="_blank">SA_2026-12-07</a>)
       </li>
     </ul>
   </li>
@@ -6866,7 +6915,7 @@ SYNOPSIS:
 
 <h2 id="ttmenu">TeraTerm Menu</h2>
 
-<h3 id="ttmenu_1.25">YYYY.MM.DD (Ver 1.25 not released yet)</h3>
+<h3 id="ttmenu_1.25">2026.12.07 (Ver 1.25)</h3>
 <ul class="history">
       <li>
         Display an error when a registration name entered in the configuration dialog contains a "]" while using an INI file.
