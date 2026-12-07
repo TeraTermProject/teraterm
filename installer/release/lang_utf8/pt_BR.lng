@@ -1007,7 +1007,7 @@ MSG_KEYFILES_PASSPHRASE_ERROR=Não foi possível descriptografar o arquivo de ch
 MSG_KEYFILES_CRYPTOLIB_ERROR=Erro na biblioteca de criptografia.\nPossivelmente a chave armazenada é inválida.
 
 ; pkt.c
-MSG_PKT_OVERSIZED_ERROR=Pacote muito grande recebido do servidor; a conexão será encerrada.
+MSG_PKT_INVALID_LENGTH_ERROR=Received packet with invalid length (%u) from server; connection will close.
 
 ; ssh.c
 MSG_SSH_INVALID_COMPDATA_ERROR=Dados compactados inválidos no pacote recebido

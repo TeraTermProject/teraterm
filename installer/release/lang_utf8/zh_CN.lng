@@ -1010,7 +1010,7 @@ MSG_KEYFILES_PASSPHRASE_ERROR=指定的密钥文件无法使用密码解密。\n
 MSG_KEYFILES_CRYPTOLIB_ERROR=密码库发生错误。\n指定的密钥无效。
 
 ; pkt.c
-MSG_PKT_OVERSIZED_ERROR=从服务器收到一个过大的数据包，连接将被关闭。
+MSG_PKT_INVALID_LENGTH_ERROR=Received packet with invalid length (%u) from server; connection will close.
 
 ; ssh.c
 MSG_SSH_INVALID_COMPDATA_ERROR=收到的数据包中，压缩数据无效。

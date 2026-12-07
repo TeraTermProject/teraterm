@@ -1010,7 +1010,7 @@ MSG_KEYFILES_PASSPHRASE_ERROR=Impossibile decriptare il file chiave specificato 
 MSG_KEYFILES_CRYPTOLIB_ERROR=Errore nella libreria di crittografia.\nForse la chiave memorizzata non è valida.
 
 ; pkt.c
-MSG_PKT_OVERSIZED_ERROR=Pacchetto sovradimensionato ricevuto dal server; la connessione verrà chiusa.
+MSG_PKT_INVALID_LENGTH_ERROR=Received packet with invalid length (%u) from server; connection will close.
 
 ; ssh.c
 MSG_SSH_INVALID_COMPDATA_ERROR=Dati compressi non validi nel pacchetto ricevuto

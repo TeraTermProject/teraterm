@@ -1013,7 +1013,7 @@ MSG_KEYFILES_PASSPHRASE_ERROR=Указанный файл ключа не мож
 MSG_KEYFILES_CRYPTOLIB_ERROR=Ошибка в криптографической библиотеке.\nВозможно, что сохраненный ключ является недействительным.
 
 ; pkt.c
-MSG_PKT_OVERSIZED_ERROR=Слишком большой пакет, полученный от сервера. Соединение будет закрыто.
+MSG_PKT_INVALID_LENGTH_ERROR=Received packet with invalid length (%u) from server; connection will close.
 
 ; ssh.c
 MSG_SSH_INVALID_COMPDATA_ERROR=Ошибка сжатия данных в принятом пакете

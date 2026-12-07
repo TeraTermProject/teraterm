@@ -179,6 +179,7 @@ int PKT_recv(PTInstVar pvar, char *buf, int buflen)
 			uint32 padding_size = 0;
 			u_int pktsize = 0;
 			uint32 total_packet_size;
+			uint32 authdata_size;
 			struct Mac *mac = &pvar->ssh2_keys[MODE_IN].mac;
 			struct Enc *enc = &pvar->ssh2_keys[MODE_IN].enc;
 			int authlen = 0, aadlen = 0;
@@ -262,6 +263,23 @@ int PKT_recv(PTInstVar pvar, char *buf, int buflen)
 				pktsize = get_uint32_MSBfirst(data);
 			}
 
+			authdata_size = SSH_get_authdata_size(pvar, MODE_IN);
+
+			// パケット長を検証
+			// - パケット長が大きすぎる
+			//   最大パケットサイズ - (パケット長のサイズ(4) + SSH1 最大パディング長 + MACのサイズ) を超えている
+			//   実際には何らかの要因で復号失敗⇒パケット長部分が壊れている事が多い。
+			// - SSH2 で パケット長が padding_length(1) + 最低ペイロード長(1) + 最低パディング長(4) より小さい
+			if (pktsize > PACKET_MAX_SIZE - 4 - (SSHv1(pvar) ? 8 : 0) - authdata_size ||
+			    (SSHv2(pvar) && pktsize < 1 + 1 + 4)) {
+				char buf[128];
+				UTIL_get_lang_msg("MSG_PKT_INVALID_LENGTH_ERROR", pvar,
+				                  "Received packet with invalid length (%u) from server; connection will close.");
+				_snprintf_s(buf, sizeof(buf), _TRUNCATE, pvar->UIMsg, pktsize);
+				notify_fatal_error(pvar, buf, TRUE);
+				return amount_in_buf;
+			}
+
 			if (SSHv1(pvar)) {
 				// SSH1 ではパケット長の値には padding の長さが含まれていない。
 				// また padding の長さの情報もパケット上には無いので、パケット長の値から計算する。
@@ -273,7 +291,7 @@ int PKT_recv(PTInstVar pvar, char *buf, int buflen)
 
 			// パケット(TCPペイロード)の全体のサイズは、
 			// 4（パケット長のサイズ）+パケット長（+MACのサイズ）となる。
-			total_packet_size = 4 + pktsize + SSH_get_authdata_size(pvar, MODE_IN);
+			total_packet_size = 4 + pktsize + authdata_size;
 
 			if (total_packet_size <= pvar->pkt_state.datalen) {
 				// 受信済みデータが十分有る場合はパケットの実処理を行う
@@ -291,13 +309,6 @@ int PKT_recv(PTInstVar pvar, char *buf, int buflen)
 				pvar->pkt_state.datastart += total_packet_size;
 				pvar->pkt_state.datalen -= total_packet_size;
 
-			}
-			else if (total_packet_size > PACKET_MAX_SIZE) {
-				// パケット長が大きすぎる場合は異常終了する。
-				// 実際には何らかの要因で復号失敗⇒パケット長部分が壊れている事が多い。
-				UTIL_get_lang_msg("MSG_PKT_OVERSIZED_ERROR", pvar,
-				                  "Oversized packet received from server; connection will close.");
-				notify_fatal_error(pvar, pvar->UIMsg, TRUE);
 			}
 			else {
 				int amount_read = recv_data(pvar, max(total_packet_size, READAMOUNT));
