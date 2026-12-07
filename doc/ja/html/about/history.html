@@ -35,6 +35,21 @@
 
 <h3 id="teraterm_5.8.0">YYYY.MM.DD (Ver 5.8.0 not released yet)</h3>
 <ul class="history">
+  <li>セキュリティ修正
+    <ul>
+      <li>
+        接続先から受信した端末制御シーケンスでタブストップを設定する際、固定長配列の範囲外への書き込みが発生しうる脆弱性を修正した。
+        少なくとも Tera Term Pro 2.3 からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1660" target="_blank">issue #1660</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+      <li>
+        ファイル転送プロトコル B-Plus の受信処理で、不正に短いパケットを受信するとバッファ外を読み取ることがある脆弱性を修正した。
+        少なくとも Tera Term Pro 2.3 からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1661" target="_blank">issue #1661</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+    </ul>
+  </li>
+
   <li>変更
     <ul>
       <li>
@@ -4482,6 +4497,26 @@
 
 <h3 id="ttssh_3.8.0">YYYY.MM.DD (Ver 3.8.0 not released yet)</h3>
 <ul class="history">
+  <li>セキュリティ修正
+    <ul>
+      <li>
+        受信した SSH2 パケットのパケット長とパディング長を正しく検証せずに処理する脆弱性を修正した。
+        TTSSH2 1.00 alpha1 (UTF-8 TeraTerm Pro 2.05) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1663" target="_blank">issue #1663</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+      <li>
+        SSH サーバーから受信したパケット内の mpint, EC point の長さを検証せずに処理する脆弱性を修正した。
+        TTSSH2 1.00 alpha1 (UTF-8 TeraTerm Pro 2.05) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1664" target="_blank">issue #1664</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+      <li>
+        SCP でのファイル受信時に、サーバーから長さ 0 のデータパケットを受信するとスタックバッファオーバーフローが発生することがある脆弱性を修正した。
+        TTSSH2 2.45 (TeraTerm Pro 4.57) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1662" target="_blank">issue #1662</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+    </ul>
+  </li>
+
   <li>変更
     <ul>
       <li>
@@ -6664,6 +6699,14 @@
 <ul class="history">
   <li>セキュリティ修正
     <ul>
+      <li>
+        SOCKS5 プロキシの CONNECT 応答に長いドメイン名が含まれると、受信バッファの範囲外へ書き込む脆弱性を修正した。
+        少なくとも 1.0.0.16 からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1665" target="_blank">issue #1665</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+      <li>
+        SOCKS5 の要求送信処理で、プロキシによる名前解決時のホスト名や、ユーザ名/パスワード認証のユーザ名・パスワードの長さを検査していなかった問題を修正した。255 バイトを超える場合はエラーとするようにした。
+      </li>
       <li>
         HTTP プロキシからの応答の1行目に空白が含まれない場合、文字列検索の戻り値を確認せずに処理する脆弱性を修正した。
         少なくとも 1.0.0.16 からの不具合。

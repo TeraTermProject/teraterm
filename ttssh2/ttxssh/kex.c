@@ -662,7 +662,7 @@ kex_dh_dec(kex *kex, buffer_t *dh_blob,
 	}
 	buffer_rewind(buf);
 
-	if ((r = buffer_get_bignum2(buf, dh_pub)) != 0) {
+	if ((r = buffer_get_bignum2(buf, &dh_pub)) != 0) {
 		goto out;
 	}
 	buffer_clear(buf);
