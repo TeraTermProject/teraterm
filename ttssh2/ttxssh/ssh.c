@@ -1189,7 +1189,19 @@ static int prep_packet_ssh2(PTInstVar pvar, char *data, unsigned int len, unsign
 	}
 
 	// パディング長の取得
-	padding_length = (unsigned int)data[4];
+	padding_length = (unsigned char)data[4];
+
+	// 長さを検証
+	// - パケット長が padding_length(1) + 最低ペイロード長(1) + 最低パディング長(4) より小さい
+	// - パディング長が最低パディング長(4) より小さい
+	// - パディング長が パケット長 - padding_length(1) - 最低ペイロード長(1) より大きい
+	if (len < 1 + 1 + 4 ||
+	    padding_length < 4 ||
+	    padding_length > len - 1 - 1) {
+		UTIL_get_lang_msg("MSG_SSH_CORRUPTDATA_ERROR", pvar, "Detected corrupted data; connection terminating.");
+		notify_fatal_error(pvar, pvar->UIMsg, TRUE);
+		return SSH_MSG_NONE;
+	}
 
 	// パケット長(4バイト)部分とパディング長(1バイト)部分をスキップした SSH ペイロードの先頭
 	pvar->ssh_state.payload = data + 4 + 1;

@@ -1016,7 +1016,7 @@ MSG_KEYFILES_PASSPHRASE_ERROR=The specified key file cannot be decrypted using t
 MSG_KEYFILES_CRYPTOLIB_ERROR=Error in crytography library.\nPerhaps the stored key is invalid.
 
 ; pkt.c
-MSG_PKT_OVERSIZED_ERROR=Oversized packet received from server; connection will close.
+MSG_PKT_INVALID_LENGTH_ERROR=Received packet with invalid length (%u) from server; connection will close.
 
 ; ssh.c
 MSG_SSH_INVALID_COMPDATA_ERROR=Invalid compressed data in received packet

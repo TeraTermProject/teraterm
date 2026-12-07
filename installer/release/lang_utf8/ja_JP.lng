@@ -1017,7 +1017,7 @@ MSG_KEYFILES_PASSPHRASE_ERROR=入力されたパスフレーズでは鍵ファ�
 MSG_KEYFILES_CRYPTOLIB_ERROR=暗号ライブラリにエラーがあります.\n指定された鍵は無効です.
 
 ; pkt.c
-MSG_PKT_OVERSIZED_ERROR=サーバから巨大なパケットを受信しました; 切断します.
+MSG_PKT_OVERSIZED_ERROR=サーバから不正なサイズ (%u) のパケットを受信しました; 切断します.
 
 ; ssh.c
 MSG_SSH_INVALID_COMPDATA_ERROR=受信パケット中の圧縮データが無効です.

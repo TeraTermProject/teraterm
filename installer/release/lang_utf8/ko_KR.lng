@@ -1019,7 +1019,7 @@ MSG_KEYFILES_PASSPHRASE_ERROR=이 암호로 지정된 키파일을 해독할 수
 MSG_KEYFILES_CRYPTOLIB_ERROR=암호화 라이브러리 오류.\n아마도 저장된 키가 유효하지 않은 것 같습니다.
 
 ; pkt.c
-MSG_PKT_OVERSIZED_ERROR=서버로부터 너무 큰 패킷을 받았습니다; 연결이 닫힙니다.
+MSG_PKT_INVALID_LENGTH_ERROR=Received packet with invalid length (%u) from server; connection will close.
 
 ; ssh.c
 MSG_SSH_INVALID_COMPDATA_ERROR=수신 패킷에 무효한 압축 데이타
