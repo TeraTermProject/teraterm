@@ -5186,7 +5186,9 @@ void SetTabStop(void)
 {
 	int i,j;
 
-	if (NTabStops<NumOfColumns) {
+	/* NumOfColumns は最大 TermWidthMax(1000)
+	 * TabStops は固定長(256) */
+	if (NTabStops < NumOfColumns && NTabStops < _countof(TabStops)) {
 		i = 0;
 		while ((TabStops[i]<CursorX) && (i<NTabStops)) {
 			i++;
