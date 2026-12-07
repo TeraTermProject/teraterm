@@ -42,13 +42,16 @@
         This bug has been present since at least Tera Term Pro 2.3.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1660" target="_blank">issue #1660</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07_en.html" target="_blank">SA_2026-12-07</a>)
       </li>
+      <li>
+        Fixed an out-of-bounds read vulnerability where receiving an abnormally short packet from the connected host during B-Plus file reception could cause memory outside the buffer to be read.
+        This bug has been present since at least Tera Term Pro 2.3.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1661" target="_blank">issue #1661</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07-en.html" target="_blank">SA_2026-12-07</a>)
+      </li>
     </ul>
   </li>
 
   <li>Changes
     <ul>
-      <li>
-      </li>
       <li>
         In printer controller mode, an error message is now displayed when the port specified by <a href="../setup/teraterm-prn.html#direct">PassThruPort</a> cannot be opened.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)
