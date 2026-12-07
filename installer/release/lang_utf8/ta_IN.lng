@@ -1016,7 +1016,7 @@ MSG_KEYFILES_PASSPHRASE_ERROR=குறிப்பிடப்பட்ட த�
 MSG_KEYFILES_CRYPTOLIB_ERROR=கிரிப்டோகிராஃபி நூலகத்தில் பிழை.\nஒருவேளை சேமிக்கப்பட்ட திறவுகோல் தவறானதாக இருக்கலாம்.
 
 ; pkt.c
-MSG_PKT_OVERSIZED_ERROR=அதிகப்படுத்தப்பட்ட சிறுகட்டு சேவையகத்தில் இருந்து பெறப்பட்டது; இணைப்பு மூடப்படும்.
+MSG_PKT_INVALID_LENGTH_ERROR=Received packet with invalid length (%u) from server; connection will close.
 
 ; ssh.c
 MSG_SSH_INVALID_COMPDATA_ERROR=பெறப்பட்ட சிறுகட்டுடில் தவறான சுருக்கப்பட்ட தரவு

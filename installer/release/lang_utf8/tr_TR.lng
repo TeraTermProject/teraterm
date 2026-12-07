@@ -1016,7 +1016,7 @@ MSG_KEYFILES_PASSPHRASE_ERROR=Belirtilen anahtar dosyası parola kullanılarak �
 MSG_KEYFILES_CRYPTOLIB_ERROR=Kriptografi kütüphanesinde hata.\nBelki de saklanan anahtar geçersiz.
 
 ; pkt.c
-MSG_PKT_OVERSIZED_ERROR=Sunucudan aşırı büyük paket alındı; bağlantı kapanacak.
+MSG_PKT_INVALID_LENGTH_ERROR=Received packet with invalid length (%u) from server; connection will close.
 
 ; ssh.c
 MSG_SSH_INVALID_COMPDATA_ERROR=Alınan pakette geçersiz sıkıştırılmış veri
