@@ -6697,6 +6697,19 @@
 
 <h3 id="ttproxy_1.0.0.28">YYYY.MM.DD (Ver 1.0.0.28 not released yet)</h3>
 <ul class="history">
+  <li>セキュリティ修正
+    <ul>
+      <li>
+        SOCKS5 プロキシの CONNECT 応答に長いドメイン名が含まれると、受信バッファの範囲外へ書き込む脆弱性を修正した。
+        少なくとも 1.0.0.16 からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1665" target="_blank">issue #1665</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+      <li>
+        SOCKS5 の要求送信処理で、プロキシによる名前解決時のホスト名や、ユーザ名/パスワード認証のユーザ名・パスワードの長さを検査していなかった問題を修正した。255 バイトを超える場合はエラーとするようにした。
+      </li>
+    </ul>
+  </li>
+
   <li>変更
     <ul>
       <li>
