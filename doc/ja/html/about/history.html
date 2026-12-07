@@ -6626,6 +6626,11 @@
       <li>
         SOCKS5 の要求送信処理で、プロキシによる名前解決時のホスト名や、ユーザ名/パスワード認証のユーザ名・パスワードの長さを検査していなかった問題を修正した。255 バイトを超える場合はエラーとするようにした。
       </li>
+      <li>
+        HTTP プロキシからの応答の1行目に空白が含まれない場合、文字列検索の戻り値を確認せずに処理する脆弱性を修正した。
+        少なくとも 1.0.0.16 からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1666" target="_blank">issue #1666</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
+      </li>
     </ul>
   </li>
 </ul>

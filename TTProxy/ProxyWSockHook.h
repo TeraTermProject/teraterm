@@ -1311,7 +1311,8 @@ private:
             return SOCKET_ERROR;
         if (line_input(s, buf, sizeof buf)  == SOCKET_ERROR)
             return SOCKET_ERROR;
-        status_code = atoi(strchr(buf, ' '));
+        const char *status_pos = strchr(buf, ' ');  // ' ' が含まれていないとき NULL
+        status_code = (status_pos != NULL) ? atoi(status_pos) : 0;
         do {
             if (line_input(s, buf, sizeof buf) == SOCKET_ERROR) {
                 return SOCKET_ERROR;
