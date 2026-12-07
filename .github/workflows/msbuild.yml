@@ -447,7 +447,7 @@ jobs:
 
     - name: Sign portable zip
       if: env.SIGNPATH_API_TOKEN != '' && (steps.vars.outputs.RELEASE == '1' || env.SIGNPATH_FORCE == '1') && env.SIGNPATH_SKIP != '1'
-      uses: signpath/github-action-submit-signing-request@v1.1
+      uses: signpath/github-action-submit-signing-request@v3
       with:
         api-token: '${{ env.SIGNPATH_API_TOKEN }}'
         organization-id: '${{ env.ORGANIZATION_ID }}'
@@ -482,7 +482,7 @@ jobs:
 
     - name: Sign setup.exe
       if: env.SIGNPATH_API_TOKEN != '' && (steps.vars.outputs.RELEASE == '1' || env.SIGNPATH_FORCE == '1') && env.SIGNPATH_SKIP != '1'
-      uses: signpath/github-action-submit-signing-request@v1.1
+      uses: signpath/github-action-submit-signing-request@v3
       with:
         api-token: '${{ env.SIGNPATH_API_TOKEN }}'
         organization-id: '${{ env.ORGANIZATION_ID }}'
