@@ -35,21 +35,6 @@
 
 <h3 id="teraterm_5.8.0">YYYY.MM.DD (Ver 5.8.0 not released yet)</h3>
 <ul class="history">
-  <li>セキュリティ修正
-    <ul>
-      <li>
-        接続先から受信した端末制御シーケンスでタブストップを設定する際、固定長配列の範囲外への書き込みが発生しうる脆弱性を修正した。
-        少なくとも Tera Term Pro 2.3 からの不具合。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1660" target="_blank">issue #1660</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
-      </li>
-      <li>
-        ファイル転送プロトコル B-Plus の受信処理で、不正に短いパケットを受信するとバッファ外を読み取ることがある脆弱性を修正した。
-        少なくとも Tera Term Pro 2.3 からの不具合。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1661" target="_blank">issue #1661</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
-      </li>
-    </ul>
-  </li>
-
   <li>変更
     <ul>
       <li>
@@ -115,6 +100,51 @@
         MACRO: <a href="../macro/command/loginfo.html">loginfo</a> コマンドに "Logging" ダイアログボックスの表示状態(最小化、通常表示)を取得するオプションを追加した。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1576" target="_blank">issue #1576</a>)
       </li>
+    </ul>
+  </li>
+
+  <!--li>バグ修正
+    <ul>
+      <li>
+      </li>
+    </ul>
+  </li-->
+
+  <li>その他
+    <ul>
+      <li><a href="#ttssh_3.8.0">TTSSH 3.8.0</a> へ差し替えた。</li>
+      <li><a href="#ttproxy_1.0.0.29">TTProxy 1.0.0.29</a> へ差し替えた。</li>
+      <li>
+        TTXCopyIniFile プラグインと同等の機能が既に Tera Term に実装済みのため、ビルド対象から除外した。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1544" target="_blank">issue #1544</a>)
+      </li>
+      <li>
+        インストーラに使用している Inno Setup のバージョンを <a href="https://jrsoftware.org/files/is7-whatsnew.htm#7.1.1" target="_blank">7.1.1</a> へ差し替えた。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1599" target="_blank">issue #1599</a>)
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="teraterm_5.7.2">2026.12.07 (Ver 5.7.2)</h3>
+<ul class="history">
+  <li>セキュリティ修正
+    <ul>
+      <li>
+        接続先から受信した端末制御シーケンスでタブストップを設定する際、固定長配列の範囲外への書き込みが発生しうる脆弱性を修正した。
+        少なくとも Tera Term Pro 2.3 からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1660" target="_blank">issue #1660</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+      <li>
+        ファイル転送プロトコル B-Plus の受信処理で、不正に短いパケットを受信するとバッファ外を読み取ることがある脆弱性を修正した。
+        少なくとも Tera Term Pro 2.3 からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1661" target="_blank">issue #1661</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
+      </li>
+    </ul>
+  </li>
+
+  <li>変更
+    <ul>
       <li>
         プリンタコントローラモードで、<a href="../setup/teraterm-prn.html#direct">PassThruPort</a> に指定したポートを開けないとき、エラーメッセージを表示するようにした。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)
@@ -125,10 +155,6 @@
   <li>バグ修正
     <ul>
       <li>
-        AWS 環境で、長時間切断されていた RDP セッションへ再接続した際、VT Window の背景画像が非表示になることがある不具合を修正した。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1534" target="_blank">issue #1534</a>)
-      </li>
-      <li>
         範囲選択した状態で右クリック(または中クリック)で貼り付けると、範囲選択が解除される不具合を修正した。
         5.7.0 からの不具合。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1596" target="_blank">issue #1596</a>)<br>
@@ -136,31 +162,27 @@
         右クリック,中クリックでは選択を開始しないようにした。
       </li>
       <li>
+        プリンタコントローラモード(ESC [ 5 i から ESC [ 4 i の間)で受信したデータが、プリンタへの出力に加えて VT Window への表示,ログへの記録,マクロへの出力もされる不具合を修正した。
+        5.0 からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)
+      </li>
+      <li>
+        AWS 環境で、長時間切断されていた RDP セッションへ再接続した際、VT Window の背景画像が非表示になることがある不具合を修正した。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1534" target="_blank">issue #1534</a>)
+      </li>
+      <li>
         MACRO: <a href="../macro/command/getspecialfolder.html">getspecialfolder</a> マクロコマンドで、正しくないフォルダの種類を指定すると ttpmacro.exe がクラッシュする不具合を修正した。
         5.0 からの不具合。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1634" target="_blank">issue #1634</a>)
-      </li>
-      <li>
-        プリンタコントローラモード(ESC [ 5 i から ESC [ 4 i の間)で受信したデータが、プリンタへの出力に加えて VT Window への表示,ログへの記録,マクロへの出力もされる不具合を修正した。
-        5.0 からの不具合。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1628" target="_blank">issue #1628</a>)<br>
       </li>
     </ul>
   </li>
 
   <li>その他
     <ul>
-      <li><a href="#ttssh_3.8.0">TTSSH 3.8.0</a> へ差し替えた。</li>
-      <li><a href="#ttproxy_1.0.0.28">TTProxy 1.0.0.28</a> へ差し替えた。</li>
+      <li><a href="#ttssh_3.7.2">TTSSH 3.7.2</a> へ差し替えた。</li>
+      <li><a href="#ttproxy_1.0.0.28">TTProxy 1.0.0.28</a>へ差し替えた。</li>
       <li><a href="#ttmenu_1.25">TeraTerm Menu 1.25</a> へ差し替えた。</li>
-      <li>
-        TTXCopyIniFile プラグインと同等の機能が既に Tera Term に実装済みのため、ビルド対象から除外した。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1544" target="_blank">issue #1544</a>)
-      </li>
-      <li>
-        インストーラに使用している Inno Setup のバージョンを <a href="https://jrsoftware.org/files/is7-whatsnew.htm#7.1.1" target="_blank">7.1.1</a> へ差し替えた。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1599" target="_blank">issue #1599</a>)
-      </li>
     </ul>
   </li>
 </ul>
@@ -4497,6 +4519,39 @@
 
 <h3 id="ttssh_3.8.0">YYYY.MM.DD (Ver 3.8.0 not released yet)</h3>
 <ul class="history">
+  <li>変更
+    <ul>
+      <li>
+        known_hosts のホスト名の照合で、英字(ASCII)の大文字と小文字を区別しないようにした。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1601" target="_blank">issue #1601</a>)<br>
+        変更前は、例えば host.example.com のホスト鍵が known_hosts に記録されていても Host.example.com へ接続すると未知のホストとして扱われ、ホスト鍵が重複して追加されていた。
+      </li>
+    </ul>
+  </li>
+
+  <!--li>バグ修正
+    <ul>
+      <li>
+      </li>
+    </ul>
+  </li-->
+
+  <li>その他
+    <ul>
+      <li>
+        zlib 1.4 へ差し替えた。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1619" target="_blank">issue #1619</a>)
+      </li>
+      <li>
+        LibreSSL 4.4.1 へ差し替えた。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1618" target="_blank">issue #1618</a>)
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="ttssh_3.7.2">2026.12.07 (Ver 3.7.2)</h3>
+<ul class="history">
   <li>セキュリティ修正
     <ul>
       <li>
@@ -4517,15 +4572,12 @@
     </ul>
   </li>
 
-  <li>変更
+  <!--li>変更
     <ul>
       <li>
-        known_hosts のホスト名の照合で、英字(ASCII)の大文字と小文字を区別しないようにした。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1601" target="_blank">issue #1601</a>)<br>
-        変更前は、例えば host.example.com のホスト鍵が known_hosts に記録されていても Host.example.com へ接続すると未知のホストとして扱われ、ホスト鍵が重複して追加されていた。
       </li>
     </ul>
-  </li>
+  </li-->
 
   <li>バグ修正
     <ul>
@@ -4537,18 +4589,12 @@
     </ul>
   </li>
 
-  <li>その他
+  <!--li>その他
     <ul>
       <li>
-        zlib 1.4 へ差し替えた。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1619" target="_blank">issue #1619</a>)
-      </li>
-      <li>
-        LibreSSL 4.4.1 へ差し替えた。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1618" target="_blank">issue #1618</a>)
       </li>
     </ul>
-  </li>
+  </li-->
 </ul>
 
 <h3 id="ttssh_3.7.1">2026.10.09 (Ver 3.7.1)</h3>
@@ -6695,7 +6741,24 @@
 
 <h2 id="ttproxy">TTProxy</h2>
 
-<h3 id="ttproxy_1.0.0.28">YYYY.MM.DD (Ver 1.0.0.28 not released yet)</h3>
+<h3 id="ttproxy_1.0.0.29">YYYY.MM.DD (Ver 1.0.0.28 not released yet)</h3>
+<ul class="history">
+  <li>変更
+    <ul>
+      <li>
+        プロキシのホスト名を Unicode で扱うようにした(設定ダイアログ、設定ファイルの ProxyHost)。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1493" target="_blank">issue #1493</a>)
+      </li>
+      <li>
+        国際化ドメイン名(IDN)のホストへプロキシ経由で接続できるようにした。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1493" target="_blank">issue #1493</a>)<br>
+        ASCII 以外の文字を含むホスト名は、ACE 形式(xn--)に変換してプロキシサーバへ送る。
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="ttproxy_1.0.0.28">2026.12.07 (Ver 1.0.0.28)</h3>
 <ul class="history">
   <li>セキュリティ修正
     <ul>
@@ -6711,20 +6774,6 @@
         HTTP プロキシからの応答の1行目に空白が含まれない場合、文字列検索の戻り値を確認せずに処理する脆弱性を修正した。
         少なくとも 1.0.0.16 からの不具合。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1666" target="_blank">issue #1666</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07.html" target="_blank">SA_2026-12-07</a>)
-      </li>
-    </ul>
-  </li>
-
-  <li>変更
-    <ul>
-      <li>
-        プロキシのホスト名を Unicode で扱うようにした(設定ダイアログ、設定ファイルの ProxyHost)。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1493" target="_blank">issue #1493</a>)
-      </li>
-      <li>
-        国際化ドメイン名(IDN)のホストへプロキシ経由で接続できるようにした。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1493" target="_blank">issue #1493</a>)<br>
-        ASCII 以外の文字を含むホスト名は、ACE 形式(xn--)に変換してプロキシサーバへ送る。
       </li>
     </ul>
   </li>
@@ -6875,7 +6924,7 @@
 
 <h2 id="ttmenu">TeraTerm Menu</h2>
 
-<h3 id="ttmenu_1.25">YYYY.MM.DD (Ver 1.25 not released yet)</h3>
+<h3 id="ttmenu_1.25">2026.12.07 (Ver 1.25)</h3>
 <ul class="history">
       <li>
         iniファイル使用時、設定ダイアログからの入力で登録名に "]" が含まれる場合にエラーを表示するようにした。
