@@ -52,6 +52,10 @@
 /* buffer_t.buf の拡張時に追加で確保する量 (32KB) */
 #define BUFFER_INCREASE_MARGIN (32*1024)
 
+// from OpenSSH 10.4p1 sshbuf.h
+#define BUFFER_MAX_BIGNUM (16384 / 8)		   /* Max bignum *bytes* */
+#define BUFFER_MAX_ECPOINT ((528 * 2 / 8) + 1) /* Max EC point *bytes* */
+
 struct buffer {
 	char *buf;      /* バッファの先頭ポインタ。realloc()により変動する。*/
 	size_t offset;  /* 現在の読み出し位置/書き込み位置 */
@@ -249,64 +253,6 @@ int buffer_get_char(buffer_t *buf, u_char *valp)
 		return r;
 	return 0;
 }
-
-// NOTE: You should free the return pointer if it's unused.
-static char *buffer_get_string_internal(char **data_ptr, int *buflen_ptr)
-{
-	char *data = *data_ptr;
-	char *ptr;
-	unsigned int buflen;
-
-	buflen = get_uint32_MSBfirst(data);
-	data += 4;
-	// buflen == 0の場合でも、'\0'分は確保し、data_ptrを進め、リターンする。
-//	if (buflen <= 0)
-//		return NULL;
-
-	ptr = malloc(buflen + 1);
-	if (ptr == NULL) {
-		logprintf(LOG_LEVEL_ERROR, "%s: malloc failed.", __FUNCTION__);
-		if (buflen_ptr != NULL)
-			*buflen_ptr = 0;
-		return NULL;
-	}
-	memcpy(ptr, data, buflen);
-	ptr[buflen] = '\0'; // null-terminate
-	data += buflen;
-
-	*data_ptr = data;
-	if (buflen_ptr != NULL)
-		*buflen_ptr = buflen;
-
-	return(ptr);
-}
-
-// NOTE: You should free the return pointer if it's unused.
-void *buffer_get_string_(buffer_t *buf, int *lenp)
-{
-	char *data, *olddata;
-	void *ret = NULL;
-	size_t off;
-	int len, datalen;
-
-	// Check size
-	len = buffer_remain_len(buf);
-	if (len < 4)
-		goto error;
-
-	data = olddata = buffer_tail_ptr(buf);
-	datalen = get_uint32_MSBfirst(data);
-	if (len - 4 < datalen)
-		goto error;
-
-	ret = buffer_get_string_internal(&data, lenp);
-	off = data - olddata;
-	buf->offset += off;
-
-error:;
-	return (ret);
-}
-
 
 // from OpenSSH 10.4p1 sshbuf-getput-basic.c
 int buffer_get_string(buffer_t *buf, u_char **valp, size_t *lenp)
@@ -522,211 +468,212 @@ int buffer_overflow_verify(buffer_t *buf, size_t len)
 }
 
 // for SSH1
-int buffer_put_bignum1(buffer_t *buf, const BIGNUM *v)
+
+// from OpenSSH 7.5p1 sshbuf-getput-crypto.c
+int buffer_put_bignum1(buffer_t *buf, BIGNUM *v)
 {
-	unsigned int bits, bin_size;
-	unsigned char *d;
-	int oi;
-	char msg[2];
-	int r = 0;
+	int r, len_bits = BN_num_bits(v);
+	size_t len_bytes = (len_bits + 7) / 8;
+	u_char d[BUFFER_MAX_BIGNUM], *dp;
 
-	bits = BN_num_bits(v);
-	bin_size = (bits + 7) / 8;
-	d = malloc(bin_size);
-	if (d == NULL) {
-		*d = 0;
-		return SSH_ERR_ALLOC_FAIL;
+	if (len_bits < 0 || len_bytes > BUFFER_MAX_BIGNUM)
+		return SSH_ERR_INVALID_ARGUMENT;
+	if (BN_bn2bin(v, d) != (int)len_bytes)
+		return SSH_ERR_INTERNAL_ERROR; /* Shouldn't happen */
+	if ((r = buffer_reserve(buf, len_bytes + 2, &dp)) < 0) {
+		SecureZeroMemory(d, sizeof(d));
+		return r;
 	}
-
-	d[0] = '\0';
-	/* Get the value of in binary */
-	oi = BN_bn2bin(v, d);
-	if (oi != bin_size) {
-		r = SSH_ERR_INTERNAL_ERROR;
-		goto error;
-	}
-
-	/* Store the number of bits in the buffer in two bytes, msb first. */
-	set_ushort16_MSBfirst(msg, bits);
-	if ((r = buffer_put(buf, msg, 2)) != 0)
-		goto error;
-
-	/* Store the binary data. */
-	if ((r = buffer_put(buf, (char *)d, oi)) != 0)
-		goto error;
-
-error:
-	free(d);
-	return r;
+	POKE_U16(dp, len_bits);
+	if (len_bytes != 0)
+		memcpy(dp + 2, d, len_bytes);
+	SecureZeroMemory(d, sizeof(d));
+	return 0;
 }
 
 // for SSH2
-int buffer_put_bignum2(buffer_t *buf, const BIGNUM *v)
+
+// from OpenSSH 10.4p1 sshbuf-getput-crypto.c
+int buffer_get_bignum2(buffer_t *buf, BIGNUM **valp)
 {
-	unsigned int bytes;
-	unsigned char *d;
-	int oi;
-	unsigned int hasnohigh = 0;
-	int r = 0;
-
-	bytes = BN_num_bytes(v) + 1; /* extra padding byte */
-	d = malloc(bytes);
-	if (d == NULL) {
-		*d = 0;
-		return SSH_ERR_ALLOC_FAIL;
-	}
-
-	d[0] = '\0';
-	/* Get the value of in binary */
-	oi = BN_bn2bin(v, d+1);
-	hasnohigh = (d[1] & 0x80) ? 0 : 1;
-	if ((r = buffer_put_string(buf, (char *)(d + hasnohigh), bytes - hasnohigh)) != 0)
-		goto error;
-	//memset(buf, 0, bytes);
-
-error:
-	free(d);
-	return r;
-}
-
-static void buffer_get_bignum2_internal(char **data, BIGNUM *value)
-{
-	char *buf = *data;
-	int len;
-
-	len = get_uint32_MSBfirst(buf);
-	buf += 4;
-	BN_bin2bn((unsigned char *)buf, len, value);
-	buf += len;
-
-	*data = buf;
-}
-
-int buffer_get_bignum2(buffer_t *buf, BIGNUM *v)
-{
-	char *data, *olddata;
-	size_t off;
-
-	data = olddata = buffer_tail_ptr(buf);
-	buffer_get_bignum2_internal(&data, v);
-	off = data - olddata;
-	buf->offset += off;
-
-	return 0;
-}
-
-int buffer_get_bignum_SECSH(buffer_t *buf, BIGNUM *v)
-{
-	char *d;
-	unsigned int bits, bytes;
+	BIGNUM *v;
+	const u_char *d;
+	size_t len;
 	int r;
 
-	if ((r = buffer_get_int(buf, &bits)) != 0) {
+	if (valp != NULL)
+		*valp = NULL;
+	if ((r = buffer_get_bignum2_bytes_direct(buf, &d, &len)) != 0)
 		return r;
+	if (valp != NULL) {
+		if ((v = BN_new()) == NULL || BN_bin2bn(d, len, v) == NULL) {
+			BN_clear_free(v);
+			return SSH_ERR_ALLOC_FAIL;
+		}
+		*valp = v;
 	}
-	bytes = (bits + 7) / 8;
-
-	if ((buf->len - buf->offset) < bytes) {
-		return SSH_ERR_NO_BUFFER_SPACE;
-	}
-	d = buf->buf + buf->offset;
-	if ((*d & 0x80) != 0) {
-		char *tmp = (char *)malloc(bytes + 1);
-		tmp[0] = '\0';
-		memcpy(tmp + 1, d, bytes);
-		BN_bin2bn((unsigned char*)tmp, bytes + 1, v);
-		free(tmp);
-	}
-	else {
-		BN_bin2bn((unsigned char*)d, bytes, v);
-	}
-
-	buf->offset += bytes;
-
 	return 0;
 }
 
+// from OpenSSH 10.4p1 sshbuf-getput-crypto.c
+int buffer_put_bignum2(buffer_t *buf, const BIGNUM *v)
+{
+	u_char d[BUFFER_MAX_BIGNUM + 1];
+	int len = BN_num_bytes(v), prepend = 0, r;
+
+	if (len < 0 || len > BUFFER_MAX_BIGNUM)
+		return SSH_ERR_INVALID_ARGUMENT;
+	*d = '\0';
+	if (BN_bn2bin(v, d + 1) != len)
+		return SSH_ERR_INTERNAL_ERROR; /* Shouldn't happen */
+	/* If MSB is set, prepend a \0 */
+	if (len > 0 && (d[1] & 0x80) != 0)
+		prepend = 1;
+	if ((r = buffer_put_string(buf, d + 1 - prepend, len + prepend)) < 0) {
+		SecureZeroMemory(d, sizeof(d));
+		return r;
+	}
+	SecureZeroMemory(d, sizeof(d));
+	return 0;
+}
+
+// from OpenSSH 10.4p1 sshbuf-getput-basic.c
+int buffer_get_bignum2_bytes_direct(buffer_t *buf, const u_char **valp, size_t *lenp)
+{
+	const u_char *d;
+	size_t len, olen;
+	int r;
+
+	if ((r = buffer_peek_string_direct(buf, &d, &olen)) < 0)
+		return r;
+	len = olen;
+	/* Refuse negative (MSB set) bignums */
+	if ((len != 0 && (*d & 0x80) != 0))
+		return SSH_ERR_BIGNUM_IS_NEGATIVE;
+	/* Refuse overlong bignums, allow prepended \0 to avoid MSB set */
+	if (len > BUFFER_MAX_BIGNUM + 1 || (len == BUFFER_MAX_BIGNUM + 1 && *d != 0))
+		return SSH_ERR_BIGNUM_TOO_LARGE;
+	/* Trim leading zeros */
+	while (len > 0 && *d == 0x00) {
+		d++;
+		len--;
+	}
+	if (valp != NULL)
+		*valp = d;
+	if (lenp != NULL)
+		*lenp = len;
+	if (buffer_consume(buf, olen + 4) != 0) {
+		/* Shouldn't happen */
+		logprintf(LOG_LEVEL_ERROR, "%s: SSH_ERR_INTERNAL_ERROR", __FUNCTION__);
+		return SSH_ERR_INTERNAL_ERROR;
+	}
+	return 0;
+}
+
+// from OpenSSH 10.4p1 sshbuf-getput-basic.c
 int buffer_put_bignum2_bytes(buffer_t *buf, const void *v, size_t len)
 {
 	u_char *d;
 	const u_char *s = (const u_char *)v;
-	int prepend, r;
+	int r, prepend;
 
 	if (len > BUFFER_SIZE_MAX - 5)
 		return SSH_ERR_NO_BUFFER_SPACE;
 
 	/* Skip leading zero bytes */
-	for (; len > 0 && *s == 0; len--, s++)
-		;
+	for (; len > 0 && *s == 0; len--, s++);
 	/*
 	 * If most significant bit is set then prepend a zero byte to
 	 * avoid interpretation as a negative number.
 	 */
 	prepend = len > 0 && (s[0] & 0x80) != 0;
-
 	if ((r = buffer_reserve(buf, len + 4 + prepend, &d)) != 0) {
 		return r;
 	}
 	POKE_U32(d, len + prepend);
 	if (prepend)
 		d[4] = 0;
-	memcpy(d + 4 + prepend, s, len);
+	if (len != 0)
+		memcpy(d + 4 + prepend, s, len);
 	return 0;
 }
 
+int buffer_get_bignum_SECSH(buffer_t *buf, BIGNUM *v)
+{
+	const u_char *d = (const u_char *)buffer_tail_ptr(buf);
+	u_int32_t len_bits;
+	size_t len_bytes;
+
+	/* Length in bits */
+	if (buffer_remain_len(buf) < 4)
+		return SSH_ERR_MESSAGE_INCOMPLETE;
+	len_bits = PEEK_U32(d);
+	if (len_bits > BUFFER_MAX_BIGNUM * 8)
+		return SSH_ERR_BIGNUM_TOO_LARGE;
+	len_bytes = (len_bits + 7) >> 3;
+	if (buffer_remain_len(buf) < 4 + len_bytes)
+		return SSH_ERR_MESSAGE_INCOMPLETE;
+	if (v != NULL && BN_bin2bn(d + 4, (int)len_bytes, v) == NULL)
+		return SSH_ERR_ALLOC_FAIL;
+	if (buffer_consume(buf, 4 + len_bytes) != 0) {
+		logprintf(LOG_LEVEL_ERROR, "%s: SSH_ERR_INTERNAL_ERROR", __FUNCTION__);
+		return SSH_ERR_INTERNAL_ERROR;
+	}
+	return 0;
+}
+
+// from OpenSSH 10.4p1 sshbuf-getput-crypto.c
+static int get_ec(const u_char *d, size_t len, EC_POINT *v, const EC_GROUP *g)
+{
+	/* Refuse overlong bignums */
+	if (len == 0 || len > BUFFER_MAX_ECPOINT)
+		return SSH_ERR_ECPOINT_TOO_LARGE;
+	/* Only handle uncompressed points */
+	if (*d != POINT_CONVERSION_UNCOMPRESSED)
+		return SSH_ERR_INVALID_FORMAT;
+	if (v != NULL && EC_POINT_oct2point(g, v, d, len, NULL) != 1)
+		return SSH_ERR_INVALID_FORMAT; /* XXX assumption */
+	return 0;
+}
+
+// from OpenSSH 10.4p1 sshbuf-getput-crypto.c
+int buffer_get_ec(buffer_t *buf, EC_POINT *v, const EC_GROUP *g)
+{
+	const u_char *d;
+	size_t len;
+	int r;
+
+	if ((r = buffer_peek_string_direct(buf, &d, &len)) < 0)
+		return r;
+	if ((r = get_ec(d, len, v, g)) != 0)
+		return r;
+	/* Skip string */
+	if (buffer_get_string_direct(buf, NULL, NULL) != 0) {
+		/* Shouldn't happen */
+		logprintf(LOG_LEVEL_ERROR, "%s: SSH_ERR_INTERNAL_ERROR", __FUNCTION__);
+		return SSH_ERR_INTERNAL_ERROR;
+	}
+	return 0;
+}
+
+// from OpenSSH 10.4p1 sshbuf-getput-crypto.c
 int buffer_put_ec(buffer_t *buf, const EC_POINT *v, const EC_GROUP *g)
 {
-	unsigned char *d = NULL;
+	u_char d[BUFFER_MAX_ECPOINT];
 	size_t len;
-	int r = 0;
+	int ret;
 
-	/* Determine length */
-	len = EC_POINT_point2oct(g, v, POINT_CONVERSION_UNCOMPRESSED,
-	    NULL, 0, NULL);
-	/* Convert */
-	d = malloc(len);
-	if (d == NULL) {
-		*d = 0;
-		return SSH_ERR_ALLOC_FAIL;
+	if ((len = EC_POINT_point2oct(g, v, POINT_CONVERSION_UNCOMPRESSED,
+	    NULL, 0, NULL)) > BUFFER_MAX_ECPOINT) {
+		return BUFFER_MAX_ECPOINT;
 	}
 	if (EC_POINT_point2oct(g, v, POINT_CONVERSION_UNCOMPRESSED,
 	    d, len, NULL) != len) {
-		return SSH_ERR_INTERNAL_ERROR;
-		goto error;
+		return SSH_ERR_INTERNAL_ERROR; /* Shouldn't happen */
 	}
-	/* Append */
-	if ((r = buffer_put_string(buf, (char *)d, len)) != 0)
-		goto error;
-
-error:
-	free(d);
-	return r;
-}
-
-static void buffer_get_ec_internal(char **data, EC_POINT *v, const EC_GROUP *g)
-{
-	char *buf = *data;
-	size_t len;
-
-	len = get_uint32_MSBfirst(buf);
-	buf += 4;
-	EC_POINT_oct2point(g, v, (unsigned char*)buf, len, NULL);
-	buf += len;
-
-	*data = buf;
-}
-
-int buffer_get_ec(buffer_t *buf, EC_POINT *v, const EC_GROUP *g)
-{
-	char *data, *olddata;
-	size_t off;
-
-	data = olddata = buffer_tail_ptr(buf);
-	buffer_get_ec_internal(&data, v, g);
-	off = data - olddata;
-	buf->offset += off;
-
-	return 0;
+	ret = buffer_put_string(buf, d, len);
+	SecureZeroMemory(d, len);
+	return ret;
 }
 
 void buffer_dump(FILE *fp, buffer_t *buf)
