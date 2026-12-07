@@ -9958,7 +9958,7 @@ static BOOL SSH2_scp_fromremote(PTInstVar pvar, Channel_t *c, unsigned char *dat
 		return FALSE;
 
 	if (c->scp.state == SCP_INIT) {
-		if (data[0] == '\01' || data[1] == '\02') {  // error
+		if (data[0] == '\01' || data[0] == '\02') {  // error
 			return FALSE;
 		}
 
@@ -10084,6 +10084,11 @@ reply:
 // cf. response()#scp.c
 static void SSH2_scp_response(PTInstVar pvar, Channel_t *c, unsigned char *data, unsigned int buflen)
 {
+	if (buflen == 0) {
+		// 長さ 0 の CHANNEL_DATA は RFC 4254 上は正しいパケット、何もしない
+		return;
+	}
+
 	if (c->scp.dir == FROMREMOTE) {
 		if (SSH2_scp_fromremote(pvar, c, data, buflen) == FALSE)
 			goto error;
@@ -10100,7 +10105,7 @@ static void SSH2_scp_response(PTInstVar pvar, Channel_t *c, unsigned char *data,
 error:
 	{  // error
 		char msg[2048];
-		unsigned int max;
+		unsigned int max, len;
 		int offset, resp;
 
 		resp = data[0];
@@ -10113,10 +10118,8 @@ error:
 			offset = 0;
 		}
 
-		if (buflen > sizeof(msg) - 1)
-			max = sizeof(msg) - 1;
-		else
-			max = buflen - offset;
+		len = (buflen > (unsigned int)offset) ? buflen - offset : 0;// データ長
+		max = (len > sizeof(msg) - 1) ? sizeof(msg) - 1 : len;		// コピー長(最大 バッファ長-1)
 		memcpy(msg, &data[offset], max);
 		msg[max] = '\0';
 
@@ -10836,8 +10839,16 @@ static BOOL SSH_agent_response(PTInstVar pvar, Channel_t *c, int local_channel_n
 		agent_request_len = &fc->agent_request_len;
 	}
 
-	if (buffer_len(agent_msg) == 0) {
-		req_len = get_uint32_MSBfirst(data);
+	// 受信データを蓄積する。分割された CHANNEL_DATA は agent_msg 上で結合する。
+	if (buffer_put(agent_msg, data, buflen) != 0)
+		goto error;
+
+	if (*agent_request_len == 0) {
+		// 要求の長さフィールド (4 バイト) がそろうまで待つ
+		if (buffer_len(agent_msg) < 4) {
+			return TRUE;
+		}
+		req_len = get_uint32_MSBfirst(buffer_ptr(agent_msg));
 		if (req_len > AGENT_MAX_MSGLEN - 4) {
 			logprintf(LOG_LEVEL_NOTICE,
 				"%s: Agent Forwarding Error: server request is too large. size=%u, allowd max=%u.",
@@ -10858,21 +10869,13 @@ static BOOL SSH_agent_response(PTInstVar pvar, Channel_t *c, int local_channel_n
 		}
 
 		*agent_request_len = req_len + 4;
+	}
 
-		if (*agent_request_len > buflen) {
-			if (buffer_put(agent_msg, data, buflen) != 0)
-				goto error;
-			return TRUE;
-		}
+	// 要求全体がそろうまで待つ
+	if (*agent_request_len > buffer_len(agent_msg)) {
+		return TRUE;
 	}
-	else {
-		if (buffer_put(agent_msg, data, buflen) != 0)
-			goto error;
-		if (*agent_request_len > buffer_len(agent_msg)) {
-			return TRUE;
-		}
-		data = buffer_ptr(agent_msg);
-	}
+	data = buffer_ptr(agent_msg);
 
 	putty_agent_query_synchronous(data, *agent_request_len, (void **)&response, &resplen);
 	if (response == NULL || resplen < 5) {
@@ -10891,6 +10894,7 @@ static BOOL SSH_agent_response(PTInstVar pvar, Channel_t *c, int local_channel_n
 
 	// 使い終わったバッファをクリア
 	buffer_clear(agent_msg);
+	*agent_request_len = 0;
 	return TRUE;
 
 error:
@@ -10908,5 +10912,6 @@ error:
 
 	// 使い終わったバッファをクリア
 	buffer_clear(agent_msg);
+	*agent_request_len = 0;
 	return TRUE;
 }
