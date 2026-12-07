@@ -6700,6 +6700,11 @@ SYNOPSIS:
       <li>
         Fixed the SOCKS5 request handling, which did not check the length of the host name (when name resolution is performed by the proxy) or the user name/password for username/password authentication; such values are now rejected when they exceed 255 bytes.
       </li>
+      <li>
+        Fixed a vulnerability where the return value of a string search was not checked when the first line of a response from an HTTP proxy contained no space.
+        This bug has been present since at least 1.0.0.16.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1666" target="_blank">issue #1666</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-07-en.html" target="_blank">SA_2026-12-07</a>)
+      </li>
     </ul>
   </li>
 
