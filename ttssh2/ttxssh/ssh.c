@@ -6218,6 +6218,11 @@ static BOOL handle_SSH2_dh_kex_reply(PTInstVar pvar)
 	kex->dh_group_bits = BN_num_bits(dh_p);
 
 	result = ssh2_kex_finish(pvar, hash, hashlen, shared_secret, server_host_key, signature, slen);
+	if (!result) {
+		// ホスト鍵の署名を検証できなかった。
+		// 鍵を生成していないので、後続の処理を行わない
+		goto out;
+	}
 
 	r = HOSTS_check_host_key(pvar, pvar->ssh_state.hostname, pvar->ssh_state.tcpport, server_host_key);
 	if (r == TRUE) {
@@ -6393,6 +6398,11 @@ static BOOL handle_SSH2_dh_gex_reply(PTInstVar pvar)
 	kex->dh_group_bits = BN_num_bits(dh_p);
 
 	result = ssh2_kex_finish(pvar, hash, hashlen, shared_secret, server_host_key, signature, slen);
+	if (!result) {
+		// ホスト鍵の署名を検証できなかった。
+		// 鍵を生成していないので、後続の処理を行わない
+		goto error;
+	}
 
 	r = HOSTS_check_host_key(pvar, pvar->ssh_state.hostname, pvar->ssh_state.tcpport, server_host_key);
 	if (r == TRUE) {
@@ -6539,6 +6549,11 @@ static BOOL handle_SSH2_ecdh_kex_reply(PTInstVar pvar)
 	}
 
 	result = ssh2_kex_finish(pvar, hash, hashlen, shared_secret, server_host_key, signature, slen);
+	if (!result) {
+		// ホスト鍵の署名を検証できなかった。
+		// 鍵を生成していないので、後続の処理を行わない
+		goto out;
+	}
 
 	r = HOSTS_check_host_key(pvar, pvar->ssh_state.hostname, pvar->ssh_state.tcpport, server_host_key);
 	if (r == TRUE) {
@@ -6688,6 +6703,11 @@ static BOOL handle_SSH2_curve25519_kex_reply(PTInstVar pvar)
 	}
 
 	result = ssh2_kex_finish(pvar, hash, hashlen, shared_secret, server_host_key, signature, slen);
+	if (!result) {
+		// ホスト鍵の署名を検証できなかった。
+		// 鍵を生成していないので、後続の処理を行わない
+		goto out;
+	}
 
 	r = HOSTS_check_host_key(pvar, pvar->ssh_state.hostname, pvar->ssh_state.tcpport, server_host_key);
 	if (r == TRUE) {
@@ -6843,6 +6863,11 @@ static BOOL handle_SSH2_kem_sntrup761x25519_kex_reply(PTInstVar pvar)
 	kex->server_key_bits = 0;
 
 	result = ssh2_kex_finish(pvar, hash, hashlen, shared_secret, server_host_key, signature, slen);
+	if (!result) {
+		// ホスト鍵の署名を検証できなかった。
+		// 鍵を生成していないので、後続の処理を行わない
+		goto out;
+	}
 
 	r = HOSTS_check_host_key(pvar, pvar->ssh_state.hostname, pvar->ssh_state.tcpport, server_host_key);
 	if (r == TRUE) {
@@ -6994,6 +7019,11 @@ static BOOL handle_SSH2_kem_mlkem768x25519_kex_reply(PTInstVar pvar)
 	}
 
 	result = ssh2_kex_finish(pvar, hash, hashlen, shared_secret, server_host_key, signature, slen);
+	if (!result) {
+		// ホスト鍵の署名を検証できなかった。
+		// 鍵を生成していないので、後続の処理を行わない
+		goto out;
+	}
 
 	r = HOSTS_check_host_key(pvar, pvar->ssh_state.hostname, pvar->ssh_state.tcpport, server_host_key);
 	if (r == TRUE) {
