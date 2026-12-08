@@ -882,6 +882,10 @@ Key *read_SSH2_PuTTY_private_key(PTInstVar pvar,
 	ppk_argon2_parameters params;
 	unsigned fmt_version = 0;
 
+	BIGNUM *e = NULL, *n = NULL, *d = NULL, *p = NULL, *q = NULL, *iqmp = NULL;
+	BIGNUM *dmp1 = NULL, *dmq1 = NULL;
+	BIGNUM *g = NULL, *pub_key = NULL, *priv_key = NULL;
+
 	result = (Key *)malloc(sizeof(Key));
 	ZeroMemory(result, sizeof(Key));
 	result->type = KEY_NONE;
@@ -1120,6 +1124,7 @@ Key *read_SSH2_PuTTY_private_key(PTInstVar pvar,
 	}
 
 	fclose(fp);
+	fp = NULL;
 
 	if (result->type == KEY_NONE || strlen(encryption) == 0 || buffer_len(public_blob) == 0 || buffer_len(private_blob) == 0) {
 		strncpy_s(errmsg, errmsg_len, "key file format error", _TRUNCATE);
@@ -1215,7 +1220,6 @@ Key *read_SSH2_PuTTY_private_key(PTInstVar pvar,
 	case KEY_RSA:
 	{
 		char *pubkey_type;
-		BIGNUM *e, *n, *d, *iqmp, *p, *q;
 
 		if (buffer_get_string(public_blob, &pubkey_type, NULL) != 0) {
 			strncpy_s(errmsg, errmsg_len, "buffer put error", _TRUNCATE);
@@ -1233,28 +1237,10 @@ Key *read_SSH2_PuTTY_private_key(PTInstVar pvar,
 			strncpy_s(errmsg, errmsg_len, "key init error", _TRUNCATE);
 			goto error;
 		}
-		e = BN_new();
-		n = BN_new();
-		d = BN_new();
-		RSA_set0_key(result->rsa, n, e, d);
-		p = BN_new();
-		q = BN_new();
-		RSA_set0_factors(result->rsa, p, q);
-		iqmp = BN_new();
-		RSA_set0_crt_params(result->rsa, NULL, NULL, iqmp);
-		if (e == NULL ||
-		    n == NULL ||
-		    d == NULL ||
-		    p == NULL ||
-		    q == NULL ||
-		    iqmp == NULL) {
-			strncpy_s(errmsg, errmsg_len, "key init error", _TRUNCATE);
-			goto error;
-		}
 
 		if (buffer_get_bignum2(public_blob, &e) != 0 ||
 		    buffer_get_bignum2(public_blob, &n) != 0) {
-			strncpy_s(errmsg, errmsg_len, "buffer put error", _TRUNCATE);
+			strncpy_s(errmsg, errmsg_len, "public key parse error", _TRUNCATE);
 			goto error;
 		}
 
@@ -1262,16 +1248,35 @@ Key *read_SSH2_PuTTY_private_key(PTInstVar pvar,
 		    buffer_get_bignum2(private_blob, &p) != 0 ||
 		    buffer_get_bignum2(private_blob, &q) != 0 ||
 		    buffer_get_bignum2(private_blob, &iqmp) != 0) {
-			strncpy_s(errmsg, errmsg_len, "buffer put error", _TRUNCATE);
+			strncpy_s(errmsg, errmsg_len, "private key parse error", _TRUNCATE);
 			goto error;
 		}
+
+		if (ssh_rsa_complete_crt_parameters(d, p, q, iqmp, &dmp1, &dmq1) != 0) {
+			strncpy_s(errmsg, errmsg_len, "key init error", _TRUNCATE);
+			goto error;
+		}
+		if (!RSA_set0_key(result->rsa, n, e, d)) {
+			strncpy_s(errmsg, errmsg_len, "key init error", _TRUNCATE);
+			goto error;
+		}
+		n = e = d = NULL; /* transferred */
+		if (!RSA_set0_factors(result->rsa, p, q)) {
+			strncpy_s(errmsg, errmsg_len, "key init error", _TRUNCATE);
+			goto error;
+		}
+		p = q = NULL; /* transferred */
+		if (!RSA_set0_crt_params(result->rsa, dmp1, dmq1, iqmp)) {
+			strncpy_s(errmsg, errmsg_len, "key init error", _TRUNCATE);
+			goto error;
+		}
+		dmp1 = dmq1 = iqmp = NULL; /* transferred */
 
 		break;
 	}
 	case KEY_DSA:
 	{
 		char *pubkey_type;
-		BIGNUM *p, *q, *g, *pub_key, *priv_key;
 
 		if (buffer_get_string(public_blob, &pubkey_type, NULL) != 0) {
 			strncpy_s(errmsg, errmsg_len, "buffer put error", _TRUNCATE);
@@ -1289,30 +1294,31 @@ Key *read_SSH2_PuTTY_private_key(PTInstVar pvar,
 			strncpy_s(errmsg, errmsg_len, "key init error", _TRUNCATE);
 			goto error;
 		}
-		p = BN_new();
-		q = BN_new();
-		g = BN_new();
-		DSA_set0_pqg(result->dsa, p, q, g);
-		pub_key = BN_new();
-		priv_key = BN_new();
-		DSA_set0_key(result->dsa, pub_key, priv_key);
-		if (p == NULL ||
-		    q == NULL ||
-		    g == NULL ||
-		    pub_key == NULL ||
-		    priv_key == NULL) {
-			strncpy_s(errmsg, errmsg_len, "key init error", _TRUNCATE);
-			goto error;
-		}
 
 		if (buffer_get_bignum2(public_blob, &p) != 0 ||
 		    buffer_get_bignum2(public_blob, &q) != 0 ||
 		    buffer_get_bignum2(public_blob, &g) != 0 ||
-		    buffer_get_bignum2(public_blob, &pub_key) != 0 ||
-		    buffer_get_bignum2(private_blob, &priv_key) != 0) {
-			strncpy_s(errmsg, errmsg_len, "buffer put error", _TRUNCATE);
+		    buffer_get_bignum2(public_blob, &pub_key) != 0) {
+			strncpy_s(errmsg, errmsg_len, "public key parse error", _TRUNCATE);
 			goto error;
 		}
+
+		if (buffer_get_bignum2(private_blob, &priv_key) != 0) {
+			strncpy_s(errmsg, errmsg_len, "private key parse error", _TRUNCATE);
+			goto error;
+		}
+
+		if (!DSA_set0_pqg(result->dsa, p, q, g)) {
+			strncpy_s(errmsg, errmsg_len, "key init error", _TRUNCATE);
+			goto error;
+		}
+		p = q = g = NULL; /* transferred */
+
+		if (!DSA_set0_key(result->dsa, pub_key, priv_key)) {
+			strncpy_s(errmsg, errmsg_len, "key init error", _TRUNCATE);
+			goto error;
+		}
+		pub_key = priv_key = NULL; /* transferred */
 
 		break;
 	}
@@ -1351,8 +1357,6 @@ Key *read_SSH2_PuTTY_private_key(PTInstVar pvar,
 		if ((result->ecdsa = EC_KEY_new_by_curve_name(nid)) == NULL)
 			goto ecdsa_error;
 		if ((q = EC_POINT_new(EC_KEY_get0_group(result->ecdsa))) == NULL)
-			goto ecdsa_error;
-		if ((exponent = BN_new()) == NULL)
 			goto ecdsa_error;
 
 		if (buffer_get_ec(public_blob, q, EC_KEY_get0_group(result->ecdsa)) != 0 ||
@@ -1443,6 +1447,19 @@ ecdsa_error:
 	return (result);
 
 error:
+	BN_clear_free(e);
+	BN_clear_free(n);
+	BN_clear_free(d);
+	BN_clear_free(p);
+	BN_clear_free(q);
+	BN_clear_free(iqmp);
+	BN_clear_free(dmp1);
+	BN_clear_free(dmq1);
+
+	BN_clear_free(g);
+	BN_clear_free(pub_key);
+	BN_clear_free(priv_key);
+
 	if (result != NULL)
 		key_free(result);
 	if (fp != NULL)

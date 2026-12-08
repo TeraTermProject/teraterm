@@ -72,4 +72,9 @@ int key_ec_validate_public(const EC_GROUP *group, const EC_POINT *public);
 
 int update_client_input_hostkeys(PTInstVar pvar, char *dataptr, int datalen);
 
+int
+ssh_rsa_complete_crt_parameters(const BIGNUM *rsa_d, const BIGNUM *rsa_p,
+    const BIGNUM *rsa_q, const BIGNUM *rsa_iqmp, BIGNUM **rsa_dmp1,
+    BIGNUM **rsa_dmq1);
+
 #endif /* __KEY_H_ */

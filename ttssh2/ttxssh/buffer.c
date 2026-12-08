@@ -52,10 +52,6 @@
 /* buffer_t.buf の拡張時に追加で確保する量 (32KB) */
 #define BUFFER_INCREASE_MARGIN (32*1024)
 
-// from OpenSSH 10.4p1 sshbuf.h
-#define BUFFER_MAX_BIGNUM (16384 / 8)		   /* Max bignum *bytes* */
-#define BUFFER_MAX_ECPOINT ((528 * 2 / 8) + 1) /* Max EC point *bytes* */
-
 struct buffer {
 	char *buf;      /* バッファの先頭ポインタ。realloc()により変動する。*/
 	size_t offset;  /* 現在の読み出し位置/書き込み位置 */
