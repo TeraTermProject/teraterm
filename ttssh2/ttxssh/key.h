@@ -37,7 +37,8 @@
 
 int key_verify(Key *key,
                unsigned char *signature, unsigned int signaturelen,
-               unsigned char *data, unsigned int datalen, ssh_keyalgo key_algo);
+               unsigned char *data, unsigned int datalen,
+               ssh_keyalgo key_algo, BOOL allow_short_rsa);
 RSA *duplicate_RSA(RSA *src);
 DSA *duplicate_DSA(DSA *src);
 unsigned char *duplicate_ED25519_PK(unsigned char *src);

@@ -321,7 +321,8 @@ rsa_hash_id_from_ident(const char *ident)
 // from OpenSSH 10.4p1 ssh-rsa.c
 int ssh_rsa_verify(Key *key,
                    u_char *sig, u_int siglen,
-                   u_char *data, u_int dlen, ssh_keyalgo keyalgo)
+                   u_char *data, u_int dlen,
+                   ssh_keyalgo keyalgo, BOOL allow_short)
 {
 	char *sigtype = NULL;
 	// digest_algorithm hash_alg;
@@ -347,7 +348,11 @@ int ssh_rsa_verify(Key *key,
 		goto out;
 	}
 
-	if (EVP_PKEY_bits(pkey) < SSH_RSA_MINIMUM_MODULUS_SIZE) {
+	/*
+	 * allow_short が TRUE のとき、鍵が SSH_RSA_MINIMUM_MODULUS_SIZE より短くても
+	 * エラーにしない。署名の検証は行う。
+	 */
+	if (!allow_short && EVP_PKEY_bits(pkey) < SSH_RSA_MINIMUM_MODULUS_SIZE) {
 		ret = SSH_ERR_KEY_LENGTH;
 		goto out;
 	}
@@ -626,15 +631,20 @@ static int ssh_ed25519_verify(Key *key, unsigned char *sig, unsigned int siglen,
 	return r;
 }
 
+/*
+ * allow_short_rsa が TRUE のとき、短い RSA 鍵でもエラーにしない。
+ * 署名の検証は行う。
+ */
 int key_verify(Key *key,
                unsigned char *signature, unsigned int signaturelen,
-               unsigned char *data, unsigned int datalen, ssh_keyalgo keyalgo)
+               unsigned char *data, unsigned int datalen,
+               ssh_keyalgo keyalgo, BOOL allow_short_rsa)
 {
 	int ret = SSH_ERR_INTERNAL_ERROR;
 
 	switch (key->type) {
 	case KEY_RSA:
-		ret = ssh_rsa_verify(key, signature, signaturelen, data, datalen, keyalgo);
+		ret = ssh_rsa_verify(key, signature, signaturelen, data, datalen, keyalgo, allow_short_rsa);
 		break;
 	case KEY_DSA:
 		ret = ssh_dss_verify(key, signature, signaturelen, data, datalen);
@@ -2691,7 +2701,9 @@ static void client_global_hostkeys_private_confirm(PTInstVar pvar, int type, u_i
 		}
 		// 手抜き。hostkey algorithm を使うのは RSA の時のみなので、
 		// とりあえず KEY_ALGO_RSA を指定しておく。
-		ret = key_verify(ctx->keys[i], sig, siglen, buffer_ptr(b), buffer_len(b), KEY_ALGO_RSA);
+		ret = key_verify(ctx->keys[i], sig, siglen,
+		                 buffer_ptr(b), buffer_len(b), KEY_ALGO_RSA,
+		                 pvar->settings.EnableRsaShortKeyServer);
 		free(sig);
 		sig = NULL;
 		if (ret != 0) {

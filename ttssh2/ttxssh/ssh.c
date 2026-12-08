@@ -5997,18 +5997,19 @@ static BOOL ssh2_kex_finish(PTInstVar pvar, char *hash, int hashlen, buffer_t *s
 		}
 	}
 
-	if ((ret = key_verify(hostkey, signature, siglen, hash, hashlen, pvar->kex->hostkey_type)) != 0) {
+	// EnableRsaShortKeyServer が有効なときは短い RSA 鍵を許すが、
+	// 署名の検証は行う
+	ret = key_verify(hostkey, signature, siglen, hash, hashlen,
+	                 pvar->kex->hostkey_type,
+	                 pvar->settings.EnableRsaShortKeyServer);
+	if (ret != 0) {
 		if (ret == SSH_ERR_KEY_LENGTH) {
-			if (!pvar->settings.EnableRsaShortKeyServer) {
-				BIGNUM *n;
-				RSA_get0_key(hostkey->rsa, &n, NULL, NULL);
-				_snprintf_s(emsg, sizeof(emsg), _TRUNCATE,
-					"%s: key verify error. remote rsa key length is too short (%d-bit)", __FUNCTION__,
-					BN_num_bits(n));
-			}
-			else {
-				goto cont;
-			}
+			BIGNUM *n;
+			RSA_get0_key(hostkey->rsa, &n, NULL, NULL);
+			_snprintf_s(emsg, sizeof(emsg), _TRUNCATE,
+				"%s: key verify error. "
+				"remote rsa key length is too short (%d-bit)",
+				__FUNCTION__, BN_num_bits(n));
 		}
 		else {
 			char *buf = NULL;
@@ -6022,7 +6023,6 @@ static BOOL ssh2_kex_finish(PTInstVar pvar, char *hash, int hashlen, buffer_t *s
 		return FALSE;
 	}
 
-cont:
 	kex_derive_keys(pvar, pvar->kex->current_keys, hash, hashlen, shared_secret);
 
 	prep_compression(pvar);
