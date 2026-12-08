@@ -652,10 +652,6 @@ kex_dh_dec(kex *kex, buffer_t *dh_blob,
 		r = SSH_ERR_ALLOC_FAIL;
 		goto out;
 	}
-	if ((dh_pub = BN_new()) == NULL) {
-		r = SSH_ERR_ALLOC_FAIL;
-		goto out;
-	}
 
 	if ((r = buffer_put_stringb(buf, dh_blob)) != 0) {
 		goto out;
