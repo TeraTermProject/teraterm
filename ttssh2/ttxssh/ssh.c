@@ -5986,17 +5986,6 @@ static BOOL ssh2_kex_finish(PTInstVar pvar, char *hash, int hashlen, buffer_t *s
 	//debug_print(34, buffer_ptr(pvar->kex->peer), buffer_len(pvar->kex->peer));
 	//debug_print(35, server_host_key_blob, bloblen);
 
-	// session idの保存（初回接続時のみ）
-	if (pvar->kex->session_id == NULL) {
-		pvar->kex->session_id_len = hashlen;
-		pvar->kex->session_id = malloc(pvar->kex->session_id_len);
-		if (pvar->kex->session_id != NULL) {
-			memcpy(pvar->kex->session_id, hash, pvar->kex->session_id_len);
-		} else {
-			// TODO:
-		}
-	}
-
 	// EnableRsaShortKeyServer が有効なときは短い RSA 鍵を許すが、
 	// 署名の検証は行う
 	ret = key_verify(hostkey, signature, siglen, hash, hashlen,
@@ -6021,6 +6010,20 @@ static BOOL ssh2_kex_finish(PTInstVar pvar, char *hash, int hashlen, buffer_t *s
 		save_memdump(LOGDUMP);
 		notify_fatal_error(pvar, emsg, TRUE);
 		return FALSE;
+	}
+
+	// session idの保存（初回接続時のみ）
+	if (pvar->kex->session_id == NULL) {
+		pvar->kex->session_id_len = hashlen;
+		pvar->kex->session_id = malloc(pvar->kex->session_id_len);
+		if (pvar->kex->session_id == NULL) {
+			pvar->kex->session_id_len = 0;
+			_snprintf_s(emsg, sizeof(emsg), _TRUNCATE,
+				"%s: Out of memory", __FUNCTION__);
+			notify_fatal_error(pvar, emsg, TRUE);
+			return FALSE;
+		}
+		memcpy(pvar->kex->session_id, hash, pvar->kex->session_id_len);
 	}
 
 	kex_derive_keys(pvar, pvar->kex->current_keys, hash, hashlen, shared_secret);
