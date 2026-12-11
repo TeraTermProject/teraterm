@@ -944,6 +944,7 @@ kex_ecdh_dec_key_group(kex *kex, buffer_t *ec_blob,
 	BN_clear_free(shared_secret);
 	if (kbuf != NULL) {
 		SecureZeroMemory(kbuf, klen);
+		free(kbuf);
 	}
 	buffer_free(buf);
 	return r;
