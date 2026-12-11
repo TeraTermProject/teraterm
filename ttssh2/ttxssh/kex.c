@@ -1665,9 +1665,9 @@ derive_key(PTInstVar pvar, int id, int need, u_char *hash, u_int hashlen,
 		    ssh_digest_final(hashctx, digest + have, mdsz) != 0) {
 			goto skip;
 		}
+		ssh_digest_free(hashctx);
+		hashctx = NULL;
 	}
-	ssh_digest_free(hashctx);
-	hashctx = NULL;
 
 	return digest;
 
