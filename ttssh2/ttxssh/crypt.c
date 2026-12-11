@@ -279,8 +279,10 @@ BOOL CRYPT_decrypt_aead(PTInstVar pvar, unsigned char *data, unsigned int bytes,
 	struct sshcipher_ctx *cc = pvar->cc[MODE_IN];
 	unsigned int newbuff_len = bytes;
 
+	// 長さ 0 を成功にすると、認証データ(AEAD tag)を検証しないまま
+	// 受け入れてしまう
 	if (bytes == 0)
-		return TRUE;
+		goto err;
 
 	if (bytes % block_size) {
 		UTIL_get_lang_msg("MSG_DECRYPT_ERROR1", pvar, "%s decrypt error(1): bytes %d (%d)");

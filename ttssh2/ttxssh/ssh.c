@@ -1150,9 +1150,23 @@ static int prep_packet_ssh1(PTInstVar pvar, char *data, unsigned int len, unsign
  *   authlen - 認証データ(AEAD tag)長
  */
 
+// SSH2 のパケット長 (先頭のパケット長領域を除く) の最小値
+//   padding_length (1バイト) + 最小の padding (4バイト)
+#define SSH2_PACKET_LENGTH_MIN 5
+
 static int prep_packet_ssh2(PTInstVar pvar, char *data, unsigned int len, unsigned int aadlen, unsigned int authlen)
 {
 	unsigned int padding_length;
+
+	// パケット長は padding_length (1バイト) と最小の padding (4バイト) を
+	// 含むので、5 未満にはならない。 cf. RFC 4253 6. Binary Packet Protocol
+	// 短いパケットを通すと、復号と MAC (認証データ) の検証を行わないまま
+	// 中身を処理してしまう。
+	if (len < SSH2_PACKET_LENGTH_MIN) {
+		UTIL_get_lang_msg("MSG_SSH_CORRUPTDATA_ERROR", pvar, "Detected corrupted data; connection terminating.");
+		notify_fatal_error(pvar, pvar->UIMsg, TRUE);
+		return SSH_MSG_NONE;
+	}
 
 	if (authlen > 0) {
 		if (!CRYPT_decrypt_aead(pvar, data, len, aadlen, authlen)) {
