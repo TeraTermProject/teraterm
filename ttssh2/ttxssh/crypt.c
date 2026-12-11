@@ -1062,11 +1062,14 @@ BOOL CRYPT_start_encryption(PTInstVar pvar, int sender_flag, int receiver_flag)
 			if (cipher) {
 				pvar->crypt_state.sender_cipher = get_cipher_id(pvar->kex->ciphers[MODE_OUT]);
 				enc = &pvar->ssh2_keys[MODE_OUT].enc;
-				cipher_init_SSH2(&pvar->cc[MODE_OUT], cipher,
-				                 enc->key, enc->key_len,
-				                 enc->iv, enc->iv_len,
-				                 CIPHER_ENCRYPT,
-				                 pvar);
+				if (cipher_init_SSH2(&pvar->cc[MODE_OUT], cipher,
+				                     enc->key, enc->key_len,
+				                     enc->iv, enc->iv_len,
+				                     CIPHER_ENCRYPT,
+				                     pvar) != 0) {
+					// エラーは cipher_init_SSH2() が通知済み
+					return FALSE;
+				}
 				pvar->crypt_state.encrypt = crypt_SSH2_encrypt;
 			}
 			else {
@@ -1108,11 +1111,14 @@ BOOL CRYPT_start_encryption(PTInstVar pvar, int sender_flag, int receiver_flag)
 			if (cipher) {
 				pvar->crypt_state.receiver_cipher = get_cipher_id(pvar->kex->ciphers[MODE_IN]);
 				enc = &pvar->ssh2_keys[MODE_IN].enc;
-				cipher_init_SSH2(&pvar->cc[MODE_IN], cipher,
-				                 enc->key, enc->key_len,
-				                 enc->iv, enc->iv_len,
-				                 CIPHER_DECRYPT,
-				                 pvar);
+				if (cipher_init_SSH2(&pvar->cc[MODE_IN], cipher,
+				                     enc->key, enc->key_len,
+				                     enc->iv, enc->iv_len,
+				                     CIPHER_DECRYPT,
+				                     pvar) != 0) {
+					// エラーは cipher_init_SSH2() が通知済み
+					return FALSE;
+				}
 				pvar->crypt_state.decrypt = crypt_SSH2_decrypt;
 			}
 			else {

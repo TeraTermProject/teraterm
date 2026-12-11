@@ -6064,7 +6064,9 @@ static void ssh2_send_newkeys(PTInstVar pvar)
 	// 送信方向の暗号化を開始する。
 	ssh2_set_newkeys(pvar, MODE_OUT);
 	if (!CRYPT_start_encryption(pvar, 1, 0)) {
-		// TODO: error
+		// エラーは CRYPT_start_encryption() が通知済み
+		// 暗号化を開始できなかったので、送信側を有効にしない
+		return;
 	}
 
 	// 同様に、MACおよび圧縮を有効にする。
@@ -7136,7 +7138,9 @@ static BOOL handle_SSH2_newkeys(PTInstVar pvar)
 	// 受信方向の暗号化(復号)を有効にする。
 	ssh2_set_newkeys(pvar, MODE_IN);
 	if (!CRYPT_start_encryption(pvar, 0, 1)) {
-		// TODO: error
+		// エラーは CRYPT_start_encryption() が通知済み
+		// 復号を開始できなかったので、受信側を有効にしない
+		return FALSE;
 	}
 
 	// 同様に、MACおよび圧縮を有効にする。
