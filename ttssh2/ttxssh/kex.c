@@ -161,9 +161,16 @@ void SSH2_update_kex_myproposal(PTInstVar pvar)
 			// キー再作成の場合には、接続時に pvar->settings から組み立てられた myproposal を書き換える。
 			//   pvar->settings が 接続時に myproposal を作成したときの値から変わっていない保証がない。
 			//   再度組み立てるのではなく既存の myproposal を書き換えることにした。
-			int pos = strlen(myproposal[PROPOSAL_KEX_ALGS]) - strlen(",ext-info-c,kex-strict-c-v00@openssh.com");
-			if (strcmp(myproposal[PROPOSAL_KEX_ALGS] + pos, ",ext-info-c,kex-strict-c-v00@openssh.com") == 0) {
-				myproposal[PROPOSAL_KEX_ALGS][pos] = '\0';
+			//   2回目以降のキー再作成では、すでに取り除かれている。
+			//   残りが短いと位置が負になるので、長さを先に確認する。
+			static const char ext_suffix[] = ",ext-info-c,kex-strict-c-v00@openssh.com";
+			size_t len = strlen(myproposal[PROPOSAL_KEX_ALGS]);
+			size_t suffix_len = sizeof(ext_suffix) - 1;
+			if (len >= suffix_len) {
+				size_t pos = len - suffix_len;
+				if (strcmp(myproposal[PROPOSAL_KEX_ALGS] + pos, ext_suffix) == 0) {
+					myproposal[PROPOSAL_KEX_ALGS][pos] = '\0';
+				}
 			}
 		}
 		return;
