@@ -1098,7 +1098,10 @@ static int prep_packet_ssh1(PTInstVar pvar, char *data, unsigned int len, unsign
 		notify_fatal_error(pvar, pvar->UIMsg, TRUE);
 	}
 
-	CRYPT_decrypt(pvar, pvar->ssh_state.payload, len);
+	if (!CRYPT_decrypt(pvar, pvar->ssh_state.payload, len)) {
+		// 復号に失敗 (エラーは通知済み)
+		return SSH_MSG_NONE;
+	}
 	/* PKT guarantees that the data is always 4-byte aligned */
 	if (do_crc(pvar->ssh_state.payload, len - 4) != get_uint32_MSBfirst(pvar->ssh_state.payload + len - 4)) {
 		UTIL_get_lang_msg("MSG_SSH_CORRUPTDATA_ERROR", pvar, "Detected corrupted data; connection terminating.");
@@ -1184,7 +1187,10 @@ static int prep_packet_ssh2(PTInstVar pvar, char *data, unsigned int len, unsign
 		}
 
 		// パケット長部分(先頭4バイト)は暗号化されていないので、そこをスキップして復号する。
-		CRYPT_decrypt(pvar, data + 4, len);
+		if (!CRYPT_decrypt(pvar, data + 4, len)) {
+			// 復号に失敗 (エラーは通知済み)
+			return SSH_MSG_NONE;
+		}
 	}
 	else {
 		// E&M では先頭部分が事前復号されている。
@@ -1192,7 +1198,11 @@ static int prep_packet_ssh2(PTInstVar pvar, char *data, unsigned int len, unsign
 		unsigned int already_decrypted = get_predecryption_amount(pvar);
 
 		// 事前復号された部分をスキップして、残りの部分を復号する。
-		CRYPT_decrypt(pvar, data + already_decrypted, (4 + len) - already_decrypted);
+		if (!CRYPT_decrypt(pvar, data + already_decrypted,
+		                   (4 + len) - already_decrypted)) {
+			// 復号に失敗 (エラーは通知済み)
+			return SSH_MSG_NONE;
+		}
 
 		// E&M では復号後に MAC の検証を行う。
 		if (!CRYPT_verify_receiver_MAC(pvar, pvar->ssh_state.receiver_sequence_number, data, len + 4, data + len + 4)) {
@@ -1415,7 +1425,10 @@ void finish_send_packet_special(PTInstVar pvar, int skip_compress)
 			memset(data + 4, 0, padding);
 		}
 		set_uint32(data + data_length - 4, do_crc(data + 4, data_length - 8));
-		CRYPT_encrypt(pvar, data + 4, data_length - 4);
+		if (!CRYPT_encrypt(pvar, data + 4, data_length - 4)) {
+			// 暗号化に失敗したパケットは送信しない (エラーは通知済み)
+			return;
+		}
 	} else { //for SSH2(yutaka)
 		unsigned int block_size = CRYPT_get_encryption_block_size(pvar);
 		unsigned int packet_length;
@@ -1518,7 +1531,11 @@ void finish_send_packet_special(PTInstVar pvar, int skip_compress)
 		}
 		else if (aadlen) {
 			// パケット暗号化（aadlenより後ろだけ）
-			CRYPT_encrypt(pvar, data + aadlen, encryption_size);
+			if (!CRYPT_encrypt(pvar, data + aadlen, encryption_size)) {
+				// 暗号化に失敗したパケットは送信しない (エラーは通知済み)
+				buffer_free(msg);
+				return;
+			}
 
 			// EtM では暗号化後に MAC を計算する
 			ret = CRYPT_build_sender_MAC(pvar, pvar->ssh_state.sender_sequence_number,
@@ -1536,7 +1553,11 @@ void finish_send_packet_special(PTInstVar pvar, int skip_compress)
 			}
 
 			// パケット暗号化
-			CRYPT_encrypt(pvar, data, encryption_size);
+			if (!CRYPT_encrypt(pvar, data, encryption_size)) {
+				// 暗号化に失敗したパケットは送信しない (エラーは通知済み)
+				buffer_free(msg);
+				return;
+			}
 		}
 
 		data_length = encryption_size + aadlen + maclen;
@@ -3420,12 +3441,14 @@ unsigned int SSH_get_min_packet_size(PTInstVar pvar)
 }
 
 /* data is guaranteed to be at least SSH_get_min_packet_size bytes long
-   at least 5 bytes must be decrypted */
-void SSH_predecrypt_packet(PTInstVar pvar, char *data)
+   at least 5 bytes must be decrypted
+   戻り値: TRUE で成功、FALSE で失敗 (エラーは通知済み) */
+BOOL SSH_predecrypt_packet(PTInstVar pvar, char *data)
 {
 	if (SSHv2(pvar)) {
-		CRYPT_decrypt(pvar, data, get_predecryption_amount(pvar));
+		return CRYPT_decrypt(pvar, data, get_predecryption_amount(pvar));
 	}
+	return TRUE;
 }
 
 unsigned int SSH_get_clear_MAC_size(PTInstVar pvar)

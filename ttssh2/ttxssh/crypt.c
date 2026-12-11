@@ -344,18 +344,19 @@ err:
 	return FALSE;
 }
 
-static void no_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL no_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
+	return TRUE;
 }
 
-static void crypt_SSH2_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL crypt_SSH2_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	unsigned char *newbuff;
 	int block_size = pvar->ssh2_keys[MODE_OUT].enc.block_size;
 	char tmp[80];
 
 	if (bytes == 0)
-		return;
+		return TRUE;
 
 	if (bytes % block_size) {
 		UTIL_get_lang_msg("MSG_ENCRYPT_ERROR1", pvar,
@@ -384,23 +385,24 @@ static void crypt_SSH2_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int 
 		goto err;
 	}
 	memcpy(buf, encbuff, bytes);
-	return;
+	return TRUE;
 
 err:
 	notify_fatal_error(pvar, tmp, TRUE);
-	// 呼び出し元はこのあと buf を送信する。
-	// 暗号化できなかったデータが平文のまま送信されないようにする。
+	// 呼び出し元は FALSE を見て送信をやめる。
+	// 念のため、暗号化できなかったデータを平文のまま残さない。
 	SecureZeroMemory(buf, bytes);
+	return FALSE;
 }
 
-static void crypt_SSH2_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL crypt_SSH2_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	unsigned char *newbuff;
 	int block_size = pvar->ssh2_keys[MODE_IN].enc.block_size;
 	char tmp[80];
 
 	if (bytes == 0)
-		return;
+		return TRUE;
 
 	if (bytes % block_size) {
 		UTIL_get_lang_msg("MSG_DECRYPT_ERROR1", pvar,
@@ -429,15 +431,17 @@ static void crypt_SSH2_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int 
 		goto err;
 	}
 	memcpy(buf, encbuff, bytes);
-	return;
+	return TRUE;
 
 err:
 	notify_fatal_error(pvar, tmp, TRUE);
-	// 復号できなかったデータを、復号済みとして処理しないようにする。
+	// 呼び出し元は FALSE を見て処理をやめる。
+	// 念のため、復号できなかったデータを残さない。
 	SecureZeroMemory(buf, bytes);
+	return FALSE;
 }
 
-static void c3DES_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL c3DES_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	Cipher3DESState *encryptstate = &pvar->crypt_state.enc.c3DES;
 
@@ -447,9 +451,10 @@ static void c3DES_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes
 	                 &encryptstate->k2, &encryptstate->ivec2, DES_DECRYPT);
 	DES_ncbc_encrypt(buf, buf, bytes,
 	                 &encryptstate->k3, &encryptstate->ivec3, DES_ENCRYPT);
+	return TRUE;
 }
 
-static void c3DES_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL c3DES_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	Cipher3DESState *decryptstate = &pvar->crypt_state.dec.c3DES;
 
@@ -459,22 +464,25 @@ static void c3DES_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes
 	                 &decryptstate->k2, &decryptstate->ivec2, DES_ENCRYPT);
 	DES_ncbc_encrypt(buf, buf, bytes,
 	                 &decryptstate->k1, &decryptstate->ivec1, DES_DECRYPT);
+	return TRUE;
 }
 
-static void cDES_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL cDES_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	CipherDESState *encryptstate = &pvar->crypt_state.enc.cDES;
 
 	DES_ncbc_encrypt(buf, buf, bytes,
 	                 &encryptstate->k, &encryptstate->ivec, DES_ENCRYPT);
+	return TRUE;
 }
 
-static void cDES_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL cDES_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	CipherDESState *decryptstate = &pvar->crypt_state.dec.cDES;
 
 	DES_ncbc_encrypt(buf, buf, bytes,
 	                 &decryptstate->k, &decryptstate->ivec, DES_DECRYPT);
+	return TRUE;
 }
 
 static void flip_endianness(unsigned char *cbuf, unsigned int bytes)
@@ -492,7 +500,7 @@ static void flip_endianness(unsigned char *cbuf, unsigned int bytes)
 	}
 }
 
-static void cBlowfish_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL cBlowfish_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	CipherBlowfishState *encryptstate =
 		&pvar->crypt_state.enc.cBlowfish;
@@ -501,9 +509,10 @@ static void cBlowfish_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int b
 	BF_cbc_encrypt(buf, buf, bytes, &encryptstate->k, encryptstate->ivec,
 	               BF_ENCRYPT);
 	flip_endianness(buf, bytes);
+	return TRUE;
 }
 
-static void cBlowfish_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL cBlowfish_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	CipherBlowfishState *decryptstate =
 		&pvar->crypt_state.dec.cBlowfish;
@@ -512,6 +521,7 @@ static void cBlowfish_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int b
 	BF_cbc_encrypt(buf, buf, bytes, &decryptstate->k, decryptstate->ivec,
 	               BF_DECRYPT);
 	flip_endianness(buf, bytes);
+	return TRUE;
 }
 
 void CRYPT_set_random_data(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
