@@ -260,7 +260,7 @@ int kex_kem_mlkem768x25519_hash(const digest_algorithm hash_alg,
     buffer_t *shared_secret,
     char *hash, unsigned int *hashlen);
 
-void kex_derive_keys(PTInstVar pvar, SSHKeys *newkeys, u_char *hash, u_int hash_len,
+int kex_derive_keys(PTInstVar pvar, SSHKeys *newkeys, u_char *hash, u_int hash_len,
     buffer_t *shared_secret);
 
 #endif				/* KEX_H */

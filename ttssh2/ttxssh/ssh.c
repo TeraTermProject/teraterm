@@ -6037,7 +6037,13 @@ static BOOL ssh2_kex_finish(PTInstVar pvar, char *hash, int hashlen, buffer_t *s
 		memcpy(pvar->kex->session_id, hash, pvar->kex->session_id_len);
 	}
 
-	kex_derive_keys(pvar, pvar->kex->current_keys, hash, hashlen, shared_secret);
+	ret = kex_derive_keys(pvar, pvar->kex->current_keys, hash, hashlen, shared_secret);
+	if (ret != 0) {
+		_snprintf_s(emsg, sizeof(emsg), _TRUNCATE,
+		            "%s: kex_derive_keys (%d)", __FUNCTION__, ret);
+		notify_fatal_error(pvar, emsg, TRUE);
+		return FALSE;
+	}
 
 	prep_compression(pvar);
 
