@@ -217,6 +217,7 @@ BOOL CRYPT_encrypt_aead(PTInstVar pvar, unsigned char *data, unsigned int bytes,
 		            get_cipher_name(pvar->crypt_state.sender_cipher),
 		            bytes, block_size);
 		notify_fatal_error(pvar, tmp, TRUE);
+		SecureZeroMemory(data, aadlen + bytes + authlen);
 		return FALSE;
 	}
 
@@ -267,6 +268,8 @@ err:
 	_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
 	            get_cipher_name(pvar->crypt_state.sender_cipher));
 	notify_fatal_error(pvar, tmp, TRUE);
+	// 暗号化できなかったデータが平文のまま送信されないようにする。
+	SecureZeroMemory(data, aadlen + bytes + authlen);
 	return FALSE;
 }
 
