@@ -245,7 +245,7 @@ BOOL CRYPT_encrypt_aead(PTInstVar pvar, unsigned char *data, unsigned int bytes,
 	if (!EVP_CIPHER_CTX_ctrl(cc->evp, EVP_CTRL_GCM_IV_GEN, 1, lastiv))
 		goto err;
 
-	if (aadlen && !EVP_Cipher(cc->evp, NULL, data, aadlen) < 0)
+	if (aadlen && EVP_Cipher(cc->evp, NULL, data, aadlen) < 0)
 		goto err;
 
 	// AES-GCM では aadlen を暗号化しないので、その先だけ暗号化する
@@ -319,7 +319,7 @@ BOOL CRYPT_decrypt_aead(PTInstVar pvar, unsigned char *data, unsigned int bytes,
 	if (!EVP_CIPHER_CTX_ctrl(cc->evp, EVP_CTRL_GCM_SET_TAG, authlen, data+aadlen+bytes))
 		goto err;
 
-	if (aadlen && !EVP_Cipher(cc->evp, NULL, data, aadlen) < 0)
+	if (aadlen && EVP_Cipher(cc->evp, NULL, data, aadlen) < 0)
 		goto err;
 
 	// AES-GCM では aadlen を暗号化しないので、その先だけ復号する
