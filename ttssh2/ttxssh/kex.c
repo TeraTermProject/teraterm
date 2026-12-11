@@ -880,8 +880,10 @@ kex_ecdh_keypair(kex *kex)
 	//   X:    m bytes
 	//   Y:    m bytes
 
-	if (buffer_put_ec(buf, public_key, group) != 0)
+	if (buffer_put_ec(buf, public_key, group) != 0) {
+		r = SSH_ERR_LIBCRYPTO_ERROR;
 		goto out;
+	}
 
 	kex->ec_client_key = client_key;
 	kex->ec_group = group;
