@@ -409,7 +409,7 @@ static void crypt_SSH2_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int 
 	}
 
 	if (bytes > encbufflen) {
-		if ((newbuff = malloc(bytes)) == NULL) {
+		if ((newbuff = realloc(encbuff, bytes)) == NULL) {
 			UTIL_get_lang_msg("MSG_DECRYPT_ERROR2", pvar, "%s decrypt error(2)");
 			_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
 			            get_cipher_name(pvar->crypt_state.receiver_cipher));
