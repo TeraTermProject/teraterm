@@ -598,6 +598,7 @@ kex_dh_compute_key(kex *kex, BIGNUM *dh_pub, buffer_t *out)
 	r = buffer_put_bignum2(out, shared_secret);
  out:
 	SecureZeroMemory(kbuf, klen);
+	free(kbuf);
 	BN_clear_free(shared_secret);
 	return r;
 }
