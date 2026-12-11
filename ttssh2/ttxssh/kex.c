@@ -1621,10 +1621,12 @@ derive_key(PTInstVar pvar, int id, int need, u_char *hash, u_int hashlen,
 	int have;
 	int mdsz;
 	u_char *digest = NULL;
+	size_t digest_size = 0;
 
 	if ((mdsz = ssh_digest_bytes(kex->hash_alg)) == 0)
 		goto skip;
-	if ((digest = calloc(1, roundup(need, mdsz))) == NULL)
+	digest_size = roundup(need, mdsz);
+	if ((digest = calloc(1, digest_size)) == NULL)
 		goto skip;
 
 	/* K1 = HASH(K || H || "A" || session_id) */
@@ -1658,15 +1660,25 @@ derive_key(PTInstVar pvar, int id, int need, u_char *hash, u_int hashlen,
 	ssh_digest_free(hashctx);
 	hashctx = NULL;
 
-skip:
 	return digest;
+
+skip:
+	// 失敗したときは、0 や途中までの値を鍵として返さない
+	ssh_digest_free(hashctx);
+	if (digest != NULL) {
+		SecureZeroMemory(digest, digest_size);
+		free(digest);
+	}
+	return NULL;
 }
 
 /*
  * 鍵交換の結果から各鍵を生成し newkeys にセットして戻す。
+ *
+ * 戻り値: 0 で成功、0 以外は失敗 (newkeys は変更しない)
  */
 // from kex.c OpenSSH 7.9p1
-void
+int
 kex_derive_keys(PTInstVar pvar, SSHKeys *newkeys, u_char *hash, u_int hashlen,
     buffer_t *shared_secret)
 {
@@ -1677,6 +1689,14 @@ kex_derive_keys(PTInstVar pvar, SSHKeys *newkeys, u_char *hash, u_int hashlen,
 	for (i = 0; i < NKEYS; i++) {
 		keys[i] = derive_key(pvar, 'A'+i, pvar->kex->we_need, hash, hashlen, shared_secret);
 		//debug_print(i, keys[i], pvar->kex->we_need);
+		if (keys[i] == NULL) {
+			// 生成できなかった鍵があるときは、どの鍵もセットしない
+			while (--i >= 0) {
+				SecureZeroMemory(keys[i], pvar->kex->we_need);
+				free(keys[i]);
+			}
+			return SSH_ERR_LIBCRYPTO_ERROR;
+		}
 	}
 
 	for (mode = 0; mode < MODE_MAX; mode++) {
@@ -1694,4 +1714,6 @@ kex_derive_keys(PTInstVar pvar, SSHKeys *newkeys, u_char *hash, u_int hashlen,
 		//debug_print(21 + mode*3, newkeys[mode]->enc.key, 24);
 		//debug_print(22 + mode*3, newkeys[mode]->mac.key, 24);
 	}
+
+	return 0;
 }
