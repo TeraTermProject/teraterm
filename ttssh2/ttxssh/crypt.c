@@ -880,8 +880,15 @@ int CRYPT_choose_session_key(PTInstVar pvar,
 
 		free(session_buf);
 
-		RAND_bytes(pvar->crypt_state.sender_cipher_key,
-		           SSH_SESSION_KEY_LENGTH);
+		// 乱数を取得できなかったときは、そのバッファを鍵として使わない
+		if (RAND_bytes(pvar->crypt_state.sender_cipher_key,
+		               SSH_SESSION_KEY_LENGTH) != 1) {
+			char tmp[80];
+			_snprintf_s(tmp, sizeof(tmp), _TRUNCATE,
+			            "%s: RAND_bytes error", __FUNCTION__);
+			notify_fatal_error(pvar, tmp, TRUE);
+			return 0;
+		}
 		memcpy(pvar->crypt_state.receiver_cipher_key,
 		       pvar->crypt_state.sender_cipher_key,
 		       SSH_SESSION_KEY_LENGTH);
