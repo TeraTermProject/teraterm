@@ -358,13 +358,16 @@ static void crypt_SSH2_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int 
 		_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
 		            get_cipher_name(pvar->crypt_state.sender_cipher),
 		            bytes, block_size);
-		notify_fatal_error(pvar, tmp, TRUE);
-		return;
+		goto err;
 	}
 
 	if (bytes > encbufflen) {
-		if ((newbuff = realloc(encbuff, bytes)) == NULL)
-			return;
+		if ((newbuff = realloc(encbuff, bytes)) == NULL) {
+			UTIL_get_lang_msg("MSG_ENCRYPT_ERROR2", pvar, "%s encrypt error(2)");
+			_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
+			            get_cipher_name(pvar->crypt_state.sender_cipher));
+			goto err;
+		}
 		encbuff = newbuff;
 		encbufflen = bytes;
 	}
@@ -373,10 +376,16 @@ static void crypt_SSH2_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int 
 		UTIL_get_lang_msg("MSG_ENCRYPT_ERROR2", pvar, "%s encrypt error(2)");
 		_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
 		            get_cipher_name(pvar->crypt_state.sender_cipher));
-		notify_fatal_error(pvar, tmp, TRUE);
-	} else {
-		memcpy(buf, encbuff, bytes);
+		goto err;
 	}
+	memcpy(buf, encbuff, bytes);
+	return;
+
+err:
+	notify_fatal_error(pvar, tmp, TRUE);
+	// 呼び出し元はこのあと buf を送信する。
+	// 暗号化できなかったデータが平文のまま送信されないようにする。
+	SecureZeroMemory(buf, bytes);
 }
 
 static void crypt_SSH2_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
@@ -394,13 +403,16 @@ static void crypt_SSH2_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int 
 		_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
 		            get_cipher_name(pvar->crypt_state.receiver_cipher),
 		            bytes, block_size);
-		notify_fatal_error(pvar, tmp, TRUE);
-		return;
+		goto err;
 	}
 
 	if (bytes > encbufflen) {
-		if ((newbuff = malloc(bytes)) == NULL)
-			return;
+		if ((newbuff = malloc(bytes)) == NULL) {
+			UTIL_get_lang_msg("MSG_DECRYPT_ERROR2", pvar, "%s decrypt error(2)");
+			_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
+			            get_cipher_name(pvar->crypt_state.receiver_cipher));
+			goto err;
+		}
 		encbuff = newbuff;
 		encbufflen = bytes;
 	}
@@ -409,10 +421,15 @@ static void crypt_SSH2_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int 
 		UTIL_get_lang_msg("MSG_DECRYPT_ERROR2", pvar, "%s decrypt error(2)");
 		_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
 		            get_cipher_name(pvar->crypt_state.receiver_cipher));
-		notify_fatal_error(pvar, tmp, TRUE);
-	} else {
-		memcpy(buf, encbuff, bytes);
+		goto err;
 	}
+	memcpy(buf, encbuff, bytes);
+	return;
+
+err:
+	notify_fatal_error(pvar, tmp, TRUE);
+	// 復号できなかったデータを、復号済みとして処理しないようにする。
+	SecureZeroMemory(buf, bytes);
 }
 
 static void c3DES_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
