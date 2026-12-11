@@ -1510,7 +1510,11 @@ void finish_send_packet_special(PTInstVar pvar, int skip_compress)
 
 		if (authlen > 0) {
 			// パケット暗号化と MAC の計算
-			CRYPT_encrypt_aead(pvar, data, encryption_size, aadlen, authlen);
+			if (!CRYPT_encrypt_aead(pvar, data, encryption_size, aadlen, authlen)) {
+				// 暗号化に失敗したパケットは送信しない
+				buffer_free(msg);
+				return;
+			}
 			maclen = authlen;
 		}
 		else if (aadlen) {
