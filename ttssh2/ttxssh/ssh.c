@@ -3741,20 +3741,20 @@ void SSH_end(PTInstVar pvar)
 		for (mode = 0 ; mode < MODE_MAX ; mode++) {
 			if (pvar->ssh2_keys[mode].enc.iv != NULL) {
 				SecureZeroMemory(pvar->ssh2_keys[mode].enc.iv,
-				                 sizeof(pvar->ssh2_keys[mode].enc.iv));
+				                 pvar->ssh2_keys[mode].enc.iv_len);
 				free(pvar->ssh2_keys[mode].enc.iv);
 				pvar->ssh2_keys[mode].enc.iv = NULL;
 			}
 			if (pvar->ssh2_keys[mode].enc.key != NULL) {
 				SecureZeroMemory(pvar->ssh2_keys[mode].enc.key,
-				                 sizeof(pvar->ssh2_keys[mode].enc.key));
+				                 pvar->ssh2_keys[mode].enc.key_len);
 				free(pvar->ssh2_keys[mode].enc.key);
 				pvar->ssh2_keys[mode].enc.key = NULL;
 			}
 			mac_clear(&pvar->ssh2_keys[mode].mac);
 			if (pvar->ssh2_keys[mode].mac.key != NULL) {
 				SecureZeroMemory(pvar->ssh2_keys[mode].mac.key,
-				                 sizeof(pvar->ssh2_keys[mode].mac.key));
+				                 pvar->ssh2_keys[mode].mac.key_len);
 				free(pvar->ssh2_keys[mode].mac.key);
 				pvar->ssh2_keys[mode].mac.key = NULL;
 			}
@@ -5957,17 +5957,27 @@ static void ssh2_set_newkeys(PTInstVar pvar, int mode)
 {
 	// free already allocated buffer
 	if (pvar->ssh2_keys[mode].enc.iv != NULL) {
+		SecureZeroMemory(pvar->ssh2_keys[mode].enc.iv,
+		                 pvar->ssh2_keys[mode].enc.iv_len);
 		free(pvar->ssh2_keys[mode].enc.iv);
 	}
 	if (pvar->ssh2_keys[mode].enc.key != NULL) {
+		SecureZeroMemory(pvar->ssh2_keys[mode].enc.key,
+		                 pvar->ssh2_keys[mode].enc.key_len);
 		free(pvar->ssh2_keys[mode].enc.key);
 	}
 	mac_clear(&pvar->ssh2_keys[mode].mac);
 	if (pvar->ssh2_keys[mode].mac.key != NULL) {
+		SecureZeroMemory(pvar->ssh2_keys[mode].mac.key,
+		                 pvar->ssh2_keys[mode].mac.key_len);
 		free(pvar->ssh2_keys[mode].mac.key);
 	}
 
 	pvar->ssh2_keys[mode] = pvar->kex->current_keys[mode];
+
+	pvar->kex->current_keys[mode].enc.iv = NULL;
+	pvar->kex->current_keys[mode].enc.key = NULL;
+	pvar->kex->current_keys[mode].mac.key = NULL;
 
 	if (pvar->ssh2_keys[mode].enc.auth_len == 0) {
 		mac_init(&pvar->ssh2_keys[mode].mac);
