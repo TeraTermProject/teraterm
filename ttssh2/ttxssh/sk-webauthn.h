@@ -38,4 +38,7 @@
 // 返値: 0=成功, それ以外は SSH_ERR_*
 int sk_webauthn_sign(Key *key, HWND hwnd, const char *hint, const char *data, int datalen, char **sigp, int *lenp);
 
+// webauthn.dll (Windows 10 1903 以降) を使えるか
+BOOL sk_webauthn_available(void);
+
 #endif /* SK_WEBAUTHN_H */

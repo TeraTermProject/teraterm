@@ -768,6 +768,7 @@ FILEDLG_OPEN_PRIVATEKEY_TITLE=RSA/DSA/ECDSA/ED25519 özel anahtarı içeren bir 
 FILEDLG_OPEN_PRIVATEKEY_FILTER=kimlik dosyaları\0identity*;id_rsa*;id_dsa*;id_ecdsa*;id_ed25519*;*.ppk;*.pem\0identity(RSA1)\0identity*\0id_rsa(SSH2)\0id_rsa*\0id_dsa(SSH2)\0id_dsa*\0id_ecdsa(SSH2)\0id_ecdsa*\0id_ed25519(SSH2)\0id_ed25519*\0PuTTY(*.ppk)\0*.ppk\0PEM dosyaları(*.pem)\0*.pem\0tümü(*.*)\0*.*\0\0
 MSG_KEYSPECIFY_ERROR=RSA/DSA/ECDSA/ED25519 özel anahtarı içeren bir dosya belirtmelisiniz.
 MSG_READKEY_ERROR=SSH2 özel anahtar dosyası okuma hatası\n%s
+MSG_SK_WEBAUTHN_UNAVAILABLE=Windows 10 version 1903 or later is required to use OpenSSH sk keys (FIDO authenticator).\nwebauthn.dll could not be loaded.
 MSG_RHOSTS_NOTDEFAULT_ERROR=Rhosts kimlik doğrulaması muhtemelen başarısız olacak çünkü varsayılan kimlik doğrulama yöntemi değildi.\nTTSSH'da Rhosts kimlik doğrulamasını kullanmak için, TTSSH'ı yeniden başlatarak\nve bağlanmadan önce Kurulum menüsünden "SSH Kimlik Doğrulaması..." seçerek varsayılan olarak ayarlamanız gerekir.
 MSG_NOAUTHMETHOD_ERROR=Sunucu TTSSH tarafından sağlanan kimlik doğrulama seçeneklerinin\nhiçbirini desteklemiyor. Bu bağlantı şimdi kapatılacak.
 

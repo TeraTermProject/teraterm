@@ -106,6 +106,11 @@ static BOOL load_webauthn(void)
 	return TRUE;
 }
 
+BOOL sk_webauthn_available(void)
+{
+	return load_webauthn();
+}
+
 // OS が対応している WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS の版 (webauthn.h の表を参照)
 static DWORD assertion_options_version(DWORD api_version)
 {

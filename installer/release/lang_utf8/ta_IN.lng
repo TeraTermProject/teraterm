@@ -768,6 +768,7 @@ FILEDLG_OPEN_PRIVATEKEY_TITLE=ஆர்ச்ஏ/டிஎச்எ/இசிட
 FILEDLG_OPEN_PRIVATEKEY_FILTER=அடையாளக் கோப்புகள்\0identity*;id_rsa*;id_dsa*;id_ecdsa*;id_ed25519*;*.ppk;*.pem\0identity(RSA1)\0identity*\0id_rsa(SSH2)\0id_rsa*\0id_dsa(SSH2)\0id_dsa*\0id_ecdsa(SSH2)\0id_ecdsa*\0id_ed25519(SSH2)\0id_ed25519*\0PuTTY(*.ppk)\0*.ppk\0PEM கோப்புகள்(*.pem)\0*.pem\0all(*.*)\0*.*\0\0
 MSG_KEYSPECIFY_ERROR=ஆர்ச்ஏ/டிஎச்எ/இசிடிஎச்எ/இடி25519 தனிப்பட்ட திறவுகோலைக் கொண்ட கோப்பை நீங்கள் குறிப்பிட வேண்டும்.
 MSG_READKEY_ERROR=வாசிப்பு பிழை பாஓடு2 தனிப்பட்ட திறவுகோல் கோப்பு\n%s
+MSG_SK_WEBAUTHN_UNAVAILABLE=Windows 10 version 1903 or later is required to use OpenSSH sk keys (FIDO authenticator).\nwebauthn.dll could not be loaded.
 MSG_RHOSTS_NOTDEFAULT_ERROR=ஆர்புரவலன்கள் அங்கீகாரம் தோல்வியடையும் ஏனெனில் இது இயல்புநிலை அங்கீகார முறை இல்லை.\nதேமுபாஓடுஇல் ஆர்புரவலன்கள் அங்கீகாரத்தைப் பயன்படுத்த, \nதேமுபாஓடுஐ மறுதொடக்கம் செய்து, "பாஓடு பட்டியல்வை அங்கீகரித்தல்..." என்பதைத் தேர்ந்தெடுத்து இயல்புநிலையாக அமைக்க வேண்டும். இணைக்கும் முன்.
 MSG_NOAUTHMETHOD_ERROR=தேமுபாஓடு வழங்கிய அங்கீகார விருப்பங்கள் எதையும் சேவையகம் ஆதரிக்கவில்லை. இந்த இணைப்பு இப்போது மூடப்படும்.
 
