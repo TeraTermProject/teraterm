@@ -8537,8 +8537,22 @@ BOOL handle_SSH2_userauth_pkok(PTInstVar pvar)
 	                                &signedlen, signflag);
 	buffer_free(signbuf);
 	if (signedmsg == NULL) {
-		safefree(pvar->pageant_key);
-		return FALSE;
+		// Pageant が署名を返さなかった (セキュリティキーの操作がキャンセルされたなど)。
+		// FALSE を返すと何も送らずに止まってしまうので、サーバに鍵を拒否されたときと
+		// 同じように扱う。まだ鍵があれば次の鍵を試し、なければ認証の失敗とする。
+		if (pvar->pageant_keycurrent < pvar->pageant_keycount) {
+			logprintf(LOG_LEVEL_ERROR, "%s: Pageant did not sign with the %s key. Try the next key.",
+			          __FUNCTION__, ssh_key_type(keytype));
+			do_SSH2_authrequest(pvar);
+		}
+		else {
+			logprintf(LOG_LEVEL_ERROR, "%s: Pageant did not sign with the %s key. Treat as an authentication failure.",
+			          __FUNCTION__, ssh_key_type(keytype));
+			safefree(pvar->pageant_key);
+			pvar->userauth_retry_count++;
+			ssh2_userauth_failed(pvar);
+		}
+		return TRUE;
 	}
 
 
