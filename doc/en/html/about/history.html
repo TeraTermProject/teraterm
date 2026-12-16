@@ -4534,6 +4534,43 @@ SYNOPSIS:
 
 <h3 id="ttssh_3.8.0">YYYY.MM.DD (Ver 3.8.0 not released yet)</h3>
 <ul class="history">
+  <li>Security fixes
+    <ul>
+      <li>
+        Fixed a vulnerability where host key signatures were not verified correctly.
+        This bug was introduced in 3.7.0 (Tera Term 5.7.0).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1692" target="_blank">issue #1692</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-29.html" target="_blank">SA_2026-12-29</a>)<br>
+        For DSA host keys, the verification result was inverted, so connecting to servers with a valid signature failed.
+      </li>
+      <li>
+        Fixed a vulnerability where processing continued until disconnection after host key signature verification failed.
+        This bug was introduced in 2.84 (UTF-8 TeraTerm Pro 2.07e).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1710" target="_blank">issue #1710</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-29.html" target="_blank">SA_2026-12-29</a>)<br>
+        Tera Term could crash, or encryption could be started without the keys being set.
+      </li>
+      <li>
+        Fixed a vulnerability where signatures of RSA host keys shorter than 768 bits were not verified when short RSA host keys were allowed (EnableRsaShortKeyServer=1).
+        This bug was introduced in 2.48 (Tera Term 4.60).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1711" target="_blank">issue #1711</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-29.html" target="_blank">SA_2026-12-29</a>)
+      </li>
+      <li>
+        Fixed a vulnerability where the lengths in RSA signatures received from the server were not validated properly, which could cause heap corruption or an out-of-bounds read.
+        This bug was introduced in 1.00 alpha1 (UTF-8 TeraTerm Pro 2.05).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1712" target="_blank">issue #1712</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-29.html" target="_blank">SA_2026-12-29</a>)
+      </li>
+      <li>
+        Fixed a vulnerability where the lengths in DSA signatures received from the server were not validated, which could cause an out-of-bounds read.
+        This bug was introduced in 1.00 beta1 (UTF-8 TeraTerm Pro 2.07).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1714" target="_blank">issue #1714</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-29.html" target="_blank">SA_2026-12-29</a>)
+      </li>
+      <li>
+        Fixed a vulnerability where random numbers continued to be generated even if initialization of the random number generator failed.
+        This bug was introduced in 2.76 (Tera Term 4.90). Distributed binaries of 3.0 (Tera Term 5.0) and later are not affected because they use LibreSSL; only builds with OpenSSL are affected.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1717" target="_blank">issue #1717</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-29.html" target="_blank">SA_2026-12-29</a>)
+      </li>
+    </ul>
+  </li>
+
   <li>Changes
     <ul>
       <li>
@@ -4551,8 +4588,28 @@ SYNOPSIS:
   <li>Bug fixes
     <ul>
       <li>
+        Fixed an issue where public key authentication using RSA or DSA keys could fail, and connections to servers using RSA host keys failed.
+        This bug was introduced in 3.7.2 (Tera Term 5.7.2).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1690" target="_blank">issue #1690</a>)
+      </li>
+      <li>
+        Fixed an issue where a packet could be sent in plaintext when its encryption failed due to insufficient memory with ciphers other than AEAD ciphers (aes128-gcm, aes256-gcm, chacha20-poly1305).
+        This bug was introduced in TTSSH2 1.00 alpha1 (UTF-8 TeraTerm Pro 2.05).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1715" target="_blank">issue #1715</a>)
+      </li>
+      <li>
+        Fixed an issue where part of a packet could be sent in plaintext when its encryption failed due to insufficient memory with AEAD ciphers (aes128-gcm, aes256-gcm, chacha20-poly1305).
+        This bug was introduced in 2.83 (Tera Term 4.97).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1719" target="_blank">issue #1719</a>)
+      </li>
+      <li>
+        Fixed an issue where memory outside the buffer could be read when key re-exchange was repeated with only one or two key exchange methods enabled.
+        This bug was introduced in 3.1 (Tera Term 5.1).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1716" target="_blank">issue #1716</a>)
+      </li>
+      <li>
         Minor bug fixes.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1722" target="_blank">issue #1722</a>)
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1713" target="_blank">issue #1713</a>, <a href="https://github.com/TeraTermProject/teraterm/issues/1722" target="_blank">#1722</a>)
       </li>
     </ul>
   </li>
