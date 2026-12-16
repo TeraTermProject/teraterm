@@ -4474,6 +4474,43 @@
 
 <h3 id="ttssh_3.7.3">YYYY.MM.DD (Ver 3.7.3 not released yet)</h3>
 <ul class="history">
+  <li>セキュリティ修正
+    <ul>
+      <li>
+        ホスト鍵の署名を正しく検証しない脆弱性を修正した。
+        3.7.0 (Tera Term 5.7.0) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1692" target="_blank">issue #1692</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-29.html" target="_blank">SA_2026-12-29</a>)<br>
+        DSA のホスト鍵では検証結果の判定が逆になり、署名が正しいサーバーへ接続できなかった。
+      </li>
+      <li>
+        ホスト鍵の署名の検証に失敗したあと、切断されるまで処理が続く脆弱性を修正した。
+        1.03 (UTF-8 TeraTerm Pro 2.07e) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1710" target="_blank">issue #1710</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-29.html" target="_blank">SA_2026-12-29</a>)<br>
+        異常終了したり、鍵が設定されないまま暗号化を始めたりする可能性があった。
+      </li>
+      <li>
+        短い RSA のホスト鍵を許可したとき(EnableRsaShortKeyServer=1)、768 ビット未満の RSA のホスト鍵の署名を検証しない脆弱性を修正した。
+        2.48 (Tera Term 4.60) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1711" target="_blank">issue #1711</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-29.html" target="_blank">SA_2026-12-29</a>)
+      </li>
+      <li>
+        サーバーから受信した RSA 鍵の署名の長さを正しく検証せずに処理し、ヒープの破壊やバッファ外の読み取りが発生することがある脆弱性を修正した。
+        1.00 alpha1 (UTF-8 TeraTerm Pro 2.05) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1712" target="_blank">issue #1712</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-29.html" target="_blank">SA_2026-12-29</a>)
+      </li>
+      <li>
+        サーバーから受信した DSA 鍵の署名の長さを検証せずに処理し、バッファ外の読み取りが発生することがある脆弱性を修正した。
+        1.00 beta1 (UTF-8 TeraTerm Pro 2.07) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1714" target="_blank">issue #1714</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-29.html" target="_blank">SA_2026-12-29</a>)
+      </li>
+      <li>
+        乱数生成器の初期化に失敗してもそのまま乱数を生成する脆弱性を修正した。
+        2.76 (Tera Term 4.90) からの不具合。3.0 (Tera Term 5.0) 以降の配布バイナリは LibreSSL を使用しているため影響を受けず、OpenSSL でビルドした場合のみ影響がある。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1717" target="_blank">issue #1717</a>, <a href="https://teratermproject.github.io/SA/SA_2026-12-29.html" target="_blank">SA_2026-12-29</a>)
+      </li>
+    </ul>
+  </li>
+
   <!--li>変更
     <ul>
       <li>
@@ -4484,8 +4521,28 @@
   <li>バグ修正
     <ul>
       <li>
+        RSA 鍵, DSA 鍵を使用した公開鍵認証ができないことがある不具合と、RSA のホスト鍵を使用するサーバーへ接続できない不具合を修正した。
+        3.7.2 (Tera Term 5.7.2) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1690" target="_blank">issue #1690</a>)
+      </li>
+      <li>
+        AEAD 暗号(aes128-gcm, aes256-gcm, chacha20-poly1305)以外で、メモリ不足によりパケットの暗号化に失敗したとき、パケットが平文のまま送信されることがある不具合を修正した。
+        TTSSH2 1.00 alpha1 (UTF-8 TeraTerm Pro 2.05) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1715" target="_blank">issue #1715</a>)
+      </li>
+      <li>
+        AEAD 暗号(aes128-gcm, aes256-gcm, chacha20-poly1305)で、メモリ不足によりパケットの暗号化に失敗したとき、パケットの一部が平文のまま送信されることがある不具合を修正した。
+        2.83 (Tera Term 4.97) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1719" target="_blank">issue #1719</a>)
+      </li>
+      <li>
+        鍵交換方式を 1 つか 2 つに絞った設定で鍵の再交換を繰り返すと、バッファ外を読み取ることがある不具合を修正した。
+        3.1 (Tera Term 5.1) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1716" target="_blank">issue #1716</a>)
+      </li>
+      <li>
         細かいバグ修正。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1722" target="_blank">issue #1722</a>)
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1713" target="_blank">issue #1713</a>, <a href="https://github.com/TeraTermProject/teraterm/issues/1722" target="_blank">#1722</a>)
       </li>
     </ul>
   </li>
