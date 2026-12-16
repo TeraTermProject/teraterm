@@ -233,11 +233,11 @@ RSAPubkeySignAlgorithmOrder=3210
 
 <p>
 FIDO セキュリティキーの鍵 (sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com) で公開鍵認証を行うとき、TTSSH は Windows の WebAuthn API で署名を行います。このとき Windows が、セキュリティキーへのタッチや NFC リーダーへのかざしを求めるダイアログを表示します。<br />
-標準ではセキュリティキーの案内に直接進みます。最初にスマートフォンやセキュリティキーなどの認証器を選択させる Windows 標準のダイアログを表示する場合は、設定ファイルの [TTSSH] セクションの SecurityKeyHint 行を、以下のように変更して下さい。
+標準では、最初にスマートフォンやセキュリティキーなどの認証器を選択させる Windows 標準のダイアログが表示されます。セキュリティキーの案内に直接進む場合は、設定ファイルの [TTSSH] セクションの SecurityKeyHint 行を、以下のように変更して下さい。
 </p>
 
 <pre>
-SecurityKeyHint=
+SecurityKeyHint=security-key
 </pre>
 
 <table>
@@ -251,13 +251,13 @@ SecurityKeyHint=
 </table>
 
 <p>
-OpenSSH で作成した FIDO セキュリティキーの鍵は、作成したセキュリティキーでしか使えないため、標準では認証器の選択を省略しています。<br />
+OpenSSH で作成した FIDO セキュリティキーの鍵は、作成した認証器でしか使えません。セキュリティキー (USB や NFC) を使う場合は、security-key を設定すると認証器の選択を省略できます。<br />
 この設定は <a href="../commandline/ttssh.html#ssh-skhint">/ssh-skhint コマンドラインオプション</a> で上書きされます。
 </p>
 
 <pre>
 省略時:
-SecurityKeyHint=security-key
+SecurityKeyHint=
 </pre>
 
 

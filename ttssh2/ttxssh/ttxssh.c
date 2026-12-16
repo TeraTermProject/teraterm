@@ -425,8 +425,8 @@ static void read_ssh_options(PTInstVar pvar, const wchar_t *fileName)
 
 	settings->MaxChannel = GetPrivateProfileInt("TTSSH", "MaxChannel", CHANNEL_MAX_DEFAULT, fileName);
 
-	// 項目がないときは security-key、空を書いたときは Windows 標準の選択画面
-	read_string_option(fileName, "SecurityKeyHint", "security-key",
+	// 既定 (空) は Windows 標準の選択画面、security-key はセキュリティキーの案内に直接進む
+	read_string_option(fileName, "SecurityKeyHint", "",
 	                   settings->SecurityKeyHint, sizeof(settings->SecurityKeyHint));
 
 #ifdef _DEBUG

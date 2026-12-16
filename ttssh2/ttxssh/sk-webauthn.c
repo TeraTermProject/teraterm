@@ -352,8 +352,10 @@ int sk_webauthn_sign(Key *key, HWND hwnd, const char *hint, const char *data, in
 		return SSH_ERR_INVALID_ARGUMENT;
 	}
 
-	// sk 鍵は作成した認証器でしか使えず、Windows Hello やスマホでは
-	// OpenSSH の sk 鍵を作れないので、既定ではセキュリティキーに直接進む
+	// sk 鍵は作成した認証器でしか使えない。現状は内蔵 TPM (Windows Hello) が
+	// OpenSSH の sk 鍵の作成を拒否するが (Win32-OpenSSH#2408)、使えるように
+	// なったときに困らないよう、既定では認証器を絞らず Windows に任せる。
+	// "security-key" ならセキュリティキー (USB/NFC) の案内に直接進む
 	direct_security_key = hint != NULL && _stricmp(hint, "security-key") == 0;
 	if (hint != NULL && hint[0] != '\0' && !direct_security_key) {
 		logprintf(LOG_LEVEL_WARNING, "%s: unknown SecurityKeyHint \"%s\", using the Windows default selection",
