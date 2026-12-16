@@ -68,7 +68,7 @@ BEGIN
     GROUPBOX        "Authentication methods ",IDC_SSHAUTHMETHOD,6,89,295,132
     CONTROL         "Use p&lain password to log in",IDC_SSHUSEPASSWORD,
                     "Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,16,102,252,10
-    CONTROL         "Use &RSA/DSA/ECDSA/ED25519 key to log in",IDC_SSHUSERSA,
+    CONTROL         "Use &RSA/DSA/ECDSA/ED25519/ECDSA-SK/ED25519-SK key to log in",IDC_SSHUSERSA,
                     "Button",BS_AUTORADIOBUTTON | WS_TABSTOP,16,115,251,10
     CONTROL         "Use r&hosts to log in (SSH1)",IDC_SSHUSERHOSTS,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,17,140,250,10
     CONTROL         "Use SSH1:challenge/response(&TIS) / SSH2:keyboard-interactive to log in",IDC_SSHUSETIS,
@@ -230,7 +230,7 @@ BEGIN
     GROUPBOX        "Authentication methods ",IDC_SSH_AUTHMETHOD,6,120,295,200
     CONTROL         "Use p&lain password to log in",IDC_SSHUSEPASSWORD,
                     "Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,19,134,282,10
-    CONTROL         "Use &RSA/DSA/ECDSA/ED25519 key to log in",IDC_SSHUSERSA,
+    CONTROL         "Use &RSA/DSA/ECDSA/ED25519/ECDSA-SK/ED25519-SK key to log in",IDC_SSHUSERSA,
                     "Button",BS_AUTORADIOBUTTON | WS_TABSTOP,19,148,282,10
     CONTROL         "Use r&hosts to log in (SSH1)",IDC_SSHUSERHOSTS,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,19,191,282,10
     CONTROL         "Use SSH1:challenge/response(&TIS) / SSH2:keyboard-interactive to log in",IDC_SSHUSETIS,

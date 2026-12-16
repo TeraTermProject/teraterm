@@ -537,7 +537,7 @@ static wchar_t *get_key_file_name(HWND parent, const wchar_t *UILanguageFileW)
 	params.lpstrFile = fullname_def;
 	params.lpstrInitialDir = NULL;
 	GetI18nStrWW("TTSSH", "FILEDLG_OPEN_PRIVATEKEY_TITLE",
-				 L"Choose a file with the RSA/DSA/ECDSA/ED25519 private key",
+				 L"Choose a file with the RSA/DSA/ECDSA/ED25519/ECDSA-SK/ED25519-SK private key",
 				 UILanguageFileW, &title);
 	params.lpstrTitle = title;
 	params.Flags = OFN_FILEMUSTEXIST | OFN_HIDEREADONLY;
@@ -606,7 +606,7 @@ static BOOL end_auth_dlg(PTInstVar pvar, HWND dlg)
 		GetDlgItemTextW(dlg, file_ctl_ID, keyfile, _countof(keyfile));
 		if (keyfile[0] == 0) {
 			UTIL_get_lang_msg("MSG_KEYSPECIFY_ERROR", pvar,
-			                  "You must specify a file containing the RSA/DSA/ECDSA/ED25519 private key.");
+			                  "You must specify a file containing the RSA/DSA/ECDSA/ED25519/ECDSA-SK/ED25519-SK private key.");
 			notify_nonfatal_error(pvar, pvar->UIMsg);
 			SetFocus(GetDlgItem(dlg, file_ctl_ID));
 			destroy_malloced_string(&password);
