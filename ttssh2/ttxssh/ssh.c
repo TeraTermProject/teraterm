@@ -8450,6 +8450,25 @@ void SSH2_send_userauth_infores(PTInstVar pvar)
 	return;
 }
 
+typedef struct {
+	unsigned char *pubkey;
+	unsigned char *data;
+	int datalen;
+	int *outlen;
+	int signflags;
+	unsigned char *signedmsg;
+} pageant_sign_req_t;
+
+// UTIL_call_with_owner_window() から別スレッドで呼ばれる。
+static void pageant_sign(HWND owner, void *arg)
+{
+	pageant_sign_req_t *req = (pageant_sign_req_t *)arg;
+
+	(void)owner;  // Pageant には渡せない
+	req->signedmsg = putty_sign_ssh2_key(req->pubkey, req->data, req->datalen,
+	                                     req->outlen, req->signflags);
+}
+
 BOOL handle_SSH2_userauth_pkok(PTInstVar pvar)
 {
 	// SSH2_MSG_USERAUTH_PK_OK
@@ -8464,6 +8483,7 @@ BOOL handle_SSH2_userauth_pkok(PTInstVar pvar)
 	buffer_t *signbuf;
 	unsigned char *signedmsg;
 	int signedlen;
+	pageant_sign_req_t sign_req;
 
 	unsigned char *keytype_name, *keyalgo_name;
 	ssh_keytype keytype;
@@ -8532,9 +8552,18 @@ BOOL handle_SSH2_userauth_pkok(PTInstVar pvar)
 	puttykey += len;
 
 	// Pageant に署名してもらう
-	signedmsg = putty_sign_ssh2_key(pvar->pageant_curkey,
-	                                buffer_ptr(signbuf), buffer_len(signbuf),
-	                                &signedlen, signflag);
+	// Pageant がセキュリティキーの操作などでダイアログを表示することがある。
+	// PuTTY-CAC はその時点の前面ウィンドウをダイアログの親にするので、
+	// Tera Term の前面にダイアログが出るよう、見えないウィンドウを前面に出して待つ。
+	// 待っている間も Tera Term が「応答なし」にならない。
+	ZeroMemory(&sign_req, sizeof(sign_req));
+	sign_req.pubkey = pvar->pageant_curkey;
+	sign_req.data = buffer_ptr(signbuf);
+	sign_req.datalen = buffer_len(signbuf);
+	sign_req.outlen = &signedlen;
+	sign_req.signflags = signflag;
+	UTIL_call_with_owner_window(pvar->cv->HWin, pageant_sign, &sign_req);
+	signedmsg = sign_req.signedmsg;
 	buffer_free(signbuf);
 	if (signedmsg == NULL) {
 		// Pageant が署名を返さなかった (セキュリティキーの操作がキャンセルされたなど)。

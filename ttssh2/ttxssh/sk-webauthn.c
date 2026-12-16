@@ -47,7 +47,6 @@
 #include "ssherr.h"
 #include "sk-webauthn.h"
 
-#include <process.h>
 #include "webauthn.h"	// microsoft/webauthn の版を同梱 (MinGW / 古い SDK の webauthn.h は API version 3 まで)
 #include <openssl/ecdsa.h>
 
@@ -126,8 +125,6 @@ static DWORD assertion_options_version(DWORD api_version)
 }
 
 typedef struct {
-	HWND parent;	// Tera Term のウィンドウ (位置合わせ用)
-	HWND hwnd;	// WebAuthn のダイアログの親にするウィンドウ
 	LPCWSTR rp_id;
 	PCWEBAUTHN_CLIENT_DATA client_data;
 	PCWEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS opt;
@@ -135,131 +132,13 @@ typedef struct {
 	HRESULT hr;
 } get_assertion_req_t;
 
-#define SK_OWNER_WINDOW_CLASS	L"TTSSHSecurityKeyOwner"
-
-static unsigned __stdcall get_assertion_thread(void *arg)
+// UTIL_call_with_owner_window() から別スレッドで呼ばれる。owner は WebAuthn のダイアログの親。
+static void get_assertion(HWND owner, void *arg)
 {
 	get_assertion_req_t *req = (get_assertion_req_t *)arg;
 
-	req->hr = webauthn.AuthenticatorGetAssertion(req->hwnd, req->rp_id, req->client_data,
+	req->hr = webauthn.AuthenticatorGetAssertion(owner, req->rp_id, req->client_data,
 	                                             req->opt, &req->assertion);
-	return 0;
-}
-
-// WebAuthn のダイアログの親にする、見えない小さなウィンドウを Tera Term の中央に作る
-static HWND create_owner_window(HWND parent)
-{
-	static ATOM atom = 0;
-	HINSTANCE hinst = GetModuleHandleW(NULL);
-	RECT rect;
-	int x = 0, y = 0;
-	HWND hwnd;
-
-	if (atom == 0) {
-		WNDCLASSW wc;
-		ZeroMemory(&wc, sizeof(wc));
-		wc.lpfnWndProc = DefWindowProcW;
-		wc.hInstance = hinst;
-		wc.lpszClassName = SK_OWNER_WINDOW_CLASS;
-		atom = RegisterClassW(&wc);
-		if (atom == 0 && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) {
-			return NULL;
-		}
-	}
-	if (parent != NULL && GetWindowRect(parent, &rect)) {
-		x = (rect.left + rect.right) / 2;
-		y = (rect.top + rect.bottom) / 2;
-	}
-	hwnd = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_LAYERED, SK_OWNER_WINDOW_CLASS, L"",
-	                       WS_POPUP, x, y, 1, 1, NULL, NULL, hinst, NULL);
-	if (hwnd == NULL) {
-		return NULL;
-	}
-	SetLayeredWindowAttributes(hwnd, 0, 0, LWA_ALPHA);  // 完全に透明
-	ShowWindow(hwnd, SW_SHOW);
-	SetForegroundWindow(hwnd);
-	return hwnd;
-}
-
-/*
- * ダイアログの親ウィンドウを持つスレッド。
- * 親ウィンドウのメッセージをすべて処理しながら、
- * WebAuthNAuthenticatorGetAssertion() を呼ぶスレッドの完了を待つ。
- */
-static unsigned __stdcall owner_thread(void *arg)
-{
-	get_assertion_req_t *req = (get_assertion_req_t *)arg;
-	HWND owner;
-	HANDLE thread;
-	MSG msg;
-
-	owner = create_owner_window(req->parent);
-	req->hwnd = owner != NULL ? owner : req->parent;
-
-	thread = (HANDLE)_beginthreadex(NULL, 0, get_assertion_thread, req, 0, NULL);
-	if (thread == NULL) {
-		get_assertion_thread(req);
-	}
-	else {
-		for (;;) {
-			DWORD ret = MsgWaitForMultipleObjects(1, &thread, FALSE, INFINITE, QS_ALLINPUT);
-			if (ret != WAIT_OBJECT_0 + 1) {
-				break;
-			}
-			while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) {
-				TranslateMessage(&msg);
-				DispatchMessageW(&msg);
-			}
-		}
-		WaitForSingleObject(thread, INFINITE);
-		CloseHandle(thread);
-	}
-
-	if (owner != NULL) {
-		DestroyWindow(owner);
-	}
-	return 0;
-}
-
-/*
- * WebAuthNAuthenticatorGetAssertion() は完了まで戻らない。
- * Tera Term のウィンドウのスレッドで呼ぶと、そのスレッドがメッセージを処理できず、
- * 別プロセスが表示する「セキュリティキーをタッチ」のダイアログが
- * Tera Term のウィンドウの後ろに隠れてしまう。
- * 一方で Tera Term のウィンドウのメッセージをすべて処理すると、
- * ソケット通知などで SSH の処理が再入してしまう。
- * そこでダイアログの親には専用のウィンドウを別スレッドで用意し、
- * Tera Term のスレッドは他スレッド/プロセスから SendMessage された
- * メッセージだけを配送しながら待つ (キューのメッセージは取り出さない)。
- */
-static HRESULT get_assertion(get_assertion_req_t *req)
-{
-	HANDLE thread;
-	MSG msg;
-
-	thread = (HANDLE)_beginthreadex(NULL, 0, owner_thread, req, 0, NULL);
-	if (thread == NULL) {
-		req->hwnd = req->parent;
-		get_assertion_thread(req);
-		return req->hr;
-	}
-
-	for (;;) {
-		DWORD ret = MsgWaitForMultipleObjects(1, &thread, FALSE, 100, QS_SENDMESSAGE);
-		if (ret == WAIT_OBJECT_0 || ret == WAIT_FAILED) {
-			break;
-		}
-		// 送信されたメッセージだけを配送する(キューのメッセージは取り出さない)。
-		// 定期的に呼ぶことで「応答なし」扱いにもならない。
-		PeekMessageW(&msg, NULL, 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
-	}
-	WaitForSingleObject(thread, INFINITE);
-	CloseHandle(thread);
-
-	if (req->parent != NULL) {
-		SetForegroundWindow(req->parent);
-	}
-	return req->hr;
 }
 
 /*
@@ -431,15 +310,13 @@ int sk_webauthn_sign(Key *key, HWND hwnd, const char *hint, const char *data, in
 	          __FUNCTION__, (void *)hwnd, (void *)GetForegroundWindow());
 
 	// 「セキュリティキーをタッチ」のダイアログは別プロセスが表示するので、
-	// 前面に出られるよう許可しておく。
-	AllowSetForegroundWindow(ASFW_ANY);
-
+	// Tera Term のウィンドウの前面に出るようにして呼ぶ。
 	ZeroMemory(&req, sizeof(req));
-	req.parent = hwnd;
 	req.rp_id = rp_id;
 	req.client_data = &client_data;
 	req.opt = &opt;
-	hr = get_assertion(&req);
+	UTIL_call_with_owner_window(hwnd, get_assertion, &req);
+	hr = req.hr;
 	assertion = req.assertion;
 	if (FAILED(hr) || assertion == NULL) {
 		logprintf(LOG_LEVEL_ERROR, "%s: WebAuthNAuthenticatorGetAssertion failed: 0x%08lx (%ls)",

@@ -35,6 +35,8 @@ See LICENSE.TXT for the license.
 #include "ttxssh.h"
 #include "codeconv.h"
 
+#include <process.h>
+
 void UTIL_init_sock_write_buf(UTILSockWriteBuf *buf)
 {
 	buf_create(&buf->bufdata, &buf->buflen);
@@ -383,4 +385,148 @@ HFONT UTIL_get_lang_fixedfont(HWND hWnd, const wchar_t *UILanguageFile)
 	}
 #endif
 	return hFont;
+}
+
+/*
+ * 別プロセスが表示するダイアログ (セキュリティキーの操作など) を待つ処理を
+ * Tera Term のウィンドウの前面にダイアログが出るように呼ぶ。
+ *
+ * 完了まで戻らない処理を Tera Term のウィンドウのスレッドでそのまま呼ぶと、
+ * そのスレッドがメッセージを処理できず、別プロセスのダイアログが
+ * Tera Term のウィンドウの後ろに隠れてしまう。
+ * 一方で Tera Term のウィンドウのメッセージをすべて処理すると、
+ * ソケット通知などで SSH の処理が再入してしまう。
+ * そこで、
+ *   - ダイアログの親にする見えない小さなウィンドウを Tera Term の中央に作り、前面に出す。
+ *     このウィンドウは別スレッドが持ち、そのスレッドでメッセージをすべて処理する。
+ *   - func はさらに別のスレッドで呼ぶ。
+ *   - Tera Term のスレッドは、他スレッド/プロセスから SendMessage された
+ *     メッセージだけを配送しながら func の完了を待つ (キューのメッセージは取り出さない)。
+ * func の owner には、作ったウィンドウ (作れなかったときは parent) を渡す。
+ */
+#define UTIL_OWNER_WINDOW_CLASS	L"TTSSHDialogOwner"
+
+typedef struct {
+	HWND parent;	// Tera Term のウィンドウ (位置合わせ用)
+	HWND owner;	// ダイアログの親にするウィンドウ
+	HWND foreground;	// owner を作った直後の前面ウィンドウ (ログ用)
+	UTILOwnerWindowCallback func;
+	void *arg;
+} owner_window_req_t;
+
+static unsigned __stdcall owner_window_func_thread(void *arg)
+{
+	owner_window_req_t *req = (owner_window_req_t *)arg;
+
+	req->func(req->owner != NULL ? req->owner : req->parent, req->arg);
+	return 0;
+}
+
+static HWND create_owner_window(HWND parent)
+{
+	static ATOM atom = 0;
+	HINSTANCE hinst = GetModuleHandleW(NULL);
+	RECT rect;
+	int x = 0, y = 0;
+	HWND hwnd;
+
+	if (atom == 0) {
+		WNDCLASSW wc;
+		ZeroMemory(&wc, sizeof(wc));
+		wc.lpfnWndProc = DefWindowProcW;
+		wc.hInstance = hinst;
+		wc.lpszClassName = UTIL_OWNER_WINDOW_CLASS;
+		atom = RegisterClassW(&wc);
+		if (atom == 0 && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) {
+			return NULL;
+		}
+	}
+	if (parent != NULL && GetWindowRect(parent, &rect)) {
+		x = (rect.left + rect.right) / 2;
+		y = (rect.top + rect.bottom) / 2;
+	}
+	hwnd = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_LAYERED, UTIL_OWNER_WINDOW_CLASS, L"",
+	                       WS_POPUP, x, y, 1, 1, NULL, NULL, hinst, NULL);
+	if (hwnd == NULL) {
+		return NULL;
+	}
+	SetLayeredWindowAttributes(hwnd, 0, 0, LWA_ALPHA);  // 完全に透明
+	ShowWindow(hwnd, SW_SHOW);
+	SetForegroundWindow(hwnd);
+	return hwnd;
+}
+
+// ダイアログの親ウィンドウを持つスレッド。メッセージをすべて処理しながら func の完了を待つ。
+static unsigned __stdcall owner_window_thread(void *arg)
+{
+	owner_window_req_t *req = (owner_window_req_t *)arg;
+	HANDLE thread;
+	MSG msg;
+
+	req->owner = create_owner_window(req->parent);
+	req->foreground = GetForegroundWindow();
+
+	thread = (HANDLE)_beginthreadex(NULL, 0, owner_window_func_thread, req, 0, NULL);
+	if (thread == NULL) {
+		owner_window_func_thread(req);
+	}
+	else {
+		for (;;) {
+			DWORD ret = MsgWaitForMultipleObjects(1, &thread, FALSE, INFINITE, QS_ALLINPUT);
+			if (ret != WAIT_OBJECT_0 + 1) {
+				break;
+			}
+			while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) {
+				TranslateMessage(&msg);
+				DispatchMessageW(&msg);
+			}
+		}
+		WaitForSingleObject(thread, INFINITE);
+		CloseHandle(thread);
+	}
+
+	if (req->owner != NULL) {
+		DestroyWindow(req->owner);
+	}
+	return 0;
+}
+
+void UTIL_call_with_owner_window(HWND parent, UTILOwnerWindowCallback func, void *arg)
+{
+	owner_window_req_t req;
+	HANDLE thread;
+	MSG msg;
+
+	// ダイアログを表示するのは別プロセスなので、前面に出られるよう許可しておく。
+	AllowSetForegroundWindow(ASFW_ANY);
+
+	ZeroMemory(&req, sizeof(req));
+	req.parent = parent;
+	req.func = func;
+	req.arg = arg;
+
+	thread = (HANDLE)_beginthreadex(NULL, 0, owner_window_thread, &req, 0, NULL);
+	if (thread == NULL) {
+		func(parent, arg);
+		return;
+	}
+
+	for (;;) {
+		DWORD ret = MsgWaitForMultipleObjects(1, &thread, FALSE, 100, QS_SENDMESSAGE);
+		if (ret == WAIT_OBJECT_0 || ret == WAIT_FAILED) {
+			break;
+		}
+		// 送信されたメッセージだけを配送する (キューのメッセージは取り出さない)。
+		// 定期的に呼ぶことで「応答なし」扱いにもならない。
+		PeekMessageW(&msg, NULL, 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
+	}
+	WaitForSingleObject(thread, INFINITE);
+	CloseHandle(thread);
+
+	logprintf(LOG_LEVEL_VERBOSE, "%s: owner window %p, foreground window after creating it %p",
+	          __FUNCTION__, (void *)req.owner, (void *)req.foreground);
+
+	if (parent != NULL) {
+		SetForegroundWindow(parent);
+	}
 }

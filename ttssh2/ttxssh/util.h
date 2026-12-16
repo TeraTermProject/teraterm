@@ -89,4 +89,7 @@ void UTIL_get_lang_msgW(const char *key, PTInstVar pvar, const wchar_t *def, wch
 void UTIL_get_lang_msgU8(const char *key, PTInstVar pvar, const char *def);
 HFONT UTIL_get_lang_fixedfont(HWND hWnd, const wchar_t *UILanguageFile);
 
+typedef void (* UTILOwnerWindowCallback)(HWND owner, void *arg);
+void UTIL_call_with_owner_window(HWND parent, UTILOwnerWindowCallback func, void *arg);
+
 #endif
