@@ -3,6 +3,13 @@ setlocal
 set CUR=%~dp0
 cd /d %CUR%
 
+rem %arch%   ... output folder name
+rem %TARGET_PLATFORM% ... VC Target Platform
+if "%arch%" == "" (set arch=x86)
+if "%arch%" == "x86"   (set TARGET_PLATFORM=Win32)
+if "%arch%" == "x64"   (set TARGET_PLATFORM=x64)
+if "%arch%" == "arm64" (set TARGET_PLATFORM=ARM64)
+
 rem 2026 (v18)
 if "%VS_VERSION%" == "" set VS_VERSION=18
 
@@ -405,11 +412,11 @@ rem ####################
 :set_vs_env
 
 rem architecture for VsDevCmd.bat
-if "%TARGET%" == "" (set TARGET=Win32)
-if "%TARGET%" == "Win32" (set ARCHITECTURE=x86)
-if "%TARGET%" == "x64"   (set ARCHITECTURE=x64)
-if "%TARGET%" == "ARM64" (set ARCHITECTURE=arm64)
-if "%TARGET%" == "ARM64" if "%HOST_ARCHITECTURE%" == "" (set HOST_ARCHITECTURE=amd64)
+if "%TARGET_PLATFORM%" == "" (set TARGET_PLATFORM=Win32)
+if "%TARGET_PLATFORM%" == "Win32" (set ARCHITECTURE=x86)
+if "%TARGET_PLATFORM%" == "x64"   (set ARCHITECTURE=x64)
+if "%TARGET_PLATFORM%" == "ARM64" (set ARCHITECTURE=arm64)
+if "%TARGET_PLATFORM%" == "ARM64" if "%HOST_ARCHITECTURE%" == "" (set HOST_ARCHITECTURE=amd64)
 
 rem libs\buildxxx.bat Ç≈ÇÕ %VSxxxCOMNTOOLS% Ç©ÇÁíTÇµÇƒÇ¢ÇÈÇ™ÅAà·Ç¢ÇÕÇ»Ç¢ÇÕÇ∏
 if exist "%VS_BASE%\Community" (
@@ -417,7 +424,7 @@ if exist "%VS_BASE%\Community" (
     exit /b 0
 )
 if exist "%VS_BASE%\Professional" (
-    call "%VS_BASE%\Profssional\Common7\Tools\VsDevCmd.bat" -arch=%ARCHITECTURE% -host_arch=%HOST_ARCHITECTURE%
+    call "%VS_BASE%\Professional\Common7\Tools\VsDevCmd.bat" -arch=%ARCHITECTURE% -host_arch=%HOST_ARCHITECTURE%
     exit /b 0
 )
 if exist "%VS_BASE%\Enterprise" (

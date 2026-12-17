@@ -1,6 +1,6 @@
 ﻿# for OpenSSL 1.1.1
-# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DARCHITECTURE=Win32 -P buildopenssl3.cmake
-# cmake -DCMAKE_GENERATOR="Visual Studio 16 2019" -DARCHITECTURE=Win32 -P buildopenssl3.cmake
+# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DTARGET_PLATFORM=Win32 -P buildopenssl3.cmake
+# cmake -DCMAKE_GENERATOR="Visual Studio 16 2019" -DTARGET_PLATFORM=Win32 -P buildopenssl3.cmake
 # cmake -DCMAKE_GENERATOR="Visual Studio 15 2017" -P buildopenssl3.cmake
 # cmake -DCMAKE_GENERATOR="Visual Studio 15 2017" -DCMAKE_CONFIGURATION_TYPE=Release -P buildopenssl3.cmake
 
@@ -13,7 +13,7 @@ if(("${CMAKE_BUILD_TYPE}" STREQUAL "") AND ("${CMAKE_CONFIGURATION_TYPE}" STREQU
       -DCMAKE_GENERATOR=${CMAKE_GENERATOR}
       -DCMAKE_CONFIGURATION_TYPE=Release
       -DCMAKE_TOOLCHAIN_FILE=${CMAKE_SOURCE_DIR}/VSToolchain.cmake
-      -DARCHITECTURE=${ARCHITECTURE}
+      -DTARGET_PLATFORM=${TARGET_PLATFORM}
       -P buildopenssl3.cmake
       )
     execute_process(
@@ -21,7 +21,7 @@ if(("${CMAKE_BUILD_TYPE}" STREQUAL "") AND ("${CMAKE_CONFIGURATION_TYPE}" STREQU
       -DCMAKE_GENERATOR=${CMAKE_GENERATOR}
       -DCMAKE_CONFIGURATION_TYPE=Debug
       -DCMAKE_TOOLCHAIN_FILE=${CMAKE_SOURCE_DIR}/VSToolchain.cmake
-      -DARCHITECTURE=${ARCHITECTURE}
+      -DTARGET_PLATFORM=${TARGET_PLATFORM}
       -P buildopenssl3.cmake
       )
     return()
@@ -68,7 +68,7 @@ set(DOWN_DIR "${CMAKE_SOURCE_DIR}/download/openssl")
 
 set(EXTRACT_DIR "${CMAKE_SOURCE_DIR}/build/openssl3/src_${TOOLSET}")
 set(INSTALL_DIR "${CMAKE_SOURCE_DIR}/openssl3_${TOOLSET}")
-if(("${CMAKE_GENERATOR}" MATCHES "Win64") OR ("$ENV{MSYSTEM_CHOST}" STREQUAL "x86_64-w64-mingw32") OR ("${ARCHITECTURE}" MATCHES "x64") OR ("${CMAKE_COMMAND}" MATCHES "mingw64"))
+if(("${CMAKE_GENERATOR}" MATCHES "Win64") OR ("$ENV{MSYSTEM_CHOST}" STREQUAL "x86_64-w64-mingw32") OR ("${TARGET_PLATFORM}" MATCHES "x64") OR ("${CMAKE_COMMAND}" MATCHES "mingw64"))
   set(EXTRACT_DIR "${EXTRACT_DIR}_x64")
   set(INSTALL_DIR "${INSTALL_DIR}_x64")
 endif()
@@ -205,7 +205,7 @@ if((${CMAKE_GENERATOR} MATCHES "Visual Studio") OR
     message(FATAL_ERROR "vcvars32.bat not found")
   endif()
 
-  if((${CMAKE_GENERATOR} MATCHES "Win64") OR ("${ARCHITECTURE}" MATCHES "x64"))
+  if((${CMAKE_GENERATOR} MATCHES "Win64") OR ("${TARGET_PLATFORM}" MATCHES "x64"))
     set(CONFIG_TARGET "VC-WIN64A")
   else()
     set(CONFIG_TARGET "VC-WIN32")
@@ -236,7 +236,7 @@ if((${CMAKE_GENERATOR} MATCHES "Visual Studio") OR
       )
   endif()
   if((${CMAKE_GENERATOR} MATCHES "Visual Studio 16 2019") OR ${CMAKE_GENERATOR} MATCHES "Visual Studio 17 2022")
-    if("${ARCHITECTURE}" MATCHES "x64")
+    if("${TARGET_PLATFORM}" MATCHES "x64")
       file(APPEND "${SRC_DIR}/build_cmake.bat"
         "call \"${VCVARS32_N}\" amd64\n"
         )

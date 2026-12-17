@@ -29,14 +29,14 @@ rem echo h. Cygwin MinGW Release + Unix Makefiles (experimental)
 set /p no="select no "
 
 echo %no%
-if "%no%" == "1" set GENERATOR="Visual Studio 18 2026" & set OPT=-DARCHITECTURE=Win32 & goto build_all
-if "%no%" == "2" set GENERATOR="Visual Studio 18 2026" & set OPT=-DARCHITECTURE=x64   & goto build_all
-if "%no%" == "3" set GENERATOR="Visual Studio 18 2026" & set OPT=-DARCHITECTURE=ARM64 & goto build_all
-if "%no%" == "4" set GENERATOR="Visual Studio 17 2022" & set OPT=-DARCHITECTURE=Win32 & goto build_all
-if "%no%" == "5" set GENERATOR="Visual Studio 17 2022" & set OPT=-DARCHITECTURE=x64   & goto build_all
-if "%no%" == "6" set GENERATOR="Visual Studio 17 2022" & set OPT=-DARCHITECTURE=ARM64 & goto build_all
-if "%no%" == "7" set GENERATOR="Visual Studio 16 2019" & set OPT=-DARCHITECTURE=Win32 & goto build_all
-if "%no%" == "8" set GENERATOR="Visual Studio 16 2019" & set OPT=-DARCHITECTURE=x64   & goto build_all
+if "%no%" == "1" set GENERATOR="Visual Studio 18 2026" & set OPT=-DTARGET_PLATFORM=Win32 & goto build_all
+if "%no%" == "2" set GENERATOR="Visual Studio 18 2026" & set OPT=-DTARGET_PLATFORM=x64   & goto build_all
+if "%no%" == "3" set GENERATOR="Visual Studio 18 2026" & set OPT=-DTARGET_PLATFORM=ARM64 & goto build_all
+if "%no%" == "4" set GENERATOR="Visual Studio 17 2022" & set OPT=-DTARGET_PLATFORM=Win32 & goto build_all
+if "%no%" == "5" set GENERATOR="Visual Studio 17 2022" & set OPT=-DTARGET_PLATFORM=x64   & goto build_all
+if "%no%" == "6" set GENERATOR="Visual Studio 17 2022" & set OPT=-DTARGET_PLATFORM=ARM64 & goto build_all
+if "%no%" == "7" set GENERATOR="Visual Studio 16 2019" & set OPT=-DTARGET_PLATFORM=Win32 & goto build_all
+if "%no%" == "8" set GENERATOR="Visual Studio 16 2019" & set OPT=-DTARGET_PLATFORM=x64   & goto build_all
 if "%no%" == "9" set GENERATOR="Visual Studio 15 2017" & goto build_all
 if "%no%" == "a" set GENERATOR="Visual Studio 14 2015" & goto build_all
 if "%no%" == "b" set GENERATOR="Visual Studio 12 2013" & goto build_all

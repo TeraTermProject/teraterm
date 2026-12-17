@@ -13,8 +13,8 @@ rem arch for package
 if "%arch%" == "" (set arch=x86)
 
 
-rem TARGET for package
-if "%TARGET%" == "" (set TARGET=Win32)
+rem TARGET_PLATFORM for package
+if "%TARGET_PLATFORM%" == "" (set TARGET_PLATFORM=Win32)
 
 
 rem Change the working directory to the location of this BAT file
@@ -35,17 +35,17 @@ mkdir %dst%
 del /s /q %dst%_pdb\*.*
 mkdir %dst%_pdb
 
-copy /y ..\teraterm\Release.%TARGET%\*.exe %dst%
-copy /y ..\teraterm\Release.%TARGET%\*.dll %dst%
-copy /y ..\teraterm\Release.%TARGET%\*.pdb %dst%_pdb
-copy /y ..\ttssh2\ttxssh\Release.%TARGET%\ttxssh.dll %dst%
-copy /y ..\ttssh2\ttxssh\Release.%TARGET%\ttxssh.pdb %dst%_pdb
-copy /y ..\TTProxy\Release.%TARGET%\TTXProxy.dll %dst%
-copy /y ..\TTProxy\Release.%TARGET%\TTXProxy.pdb %dst%_pdb
-copy /y ..\TTXKanjiMenu\Release.%TARGET%\ttxkanjimenu.dll %dst%
-copy /y ..\TTXKanjiMenu\Release.%TARGET%\ttxkanjimenu.pdb %dst%_pdb
+copy /y ..\teraterm\Release.%TARGET_PLATFORM%\*.exe %dst%
+copy /y ..\teraterm\Release.%TARGET_PLATFORM%\*.dll %dst%
+copy /y ..\teraterm\Release.%TARGET_PLATFORM%\*.pdb %dst%_pdb
+copy /y ..\ttssh2\ttxssh\Release.%TARGET_PLATFORM%\ttxssh.dll %dst%
+copy /y ..\ttssh2\ttxssh\Release.%TARGET_PLATFORM%\ttxssh.pdb %dst%_pdb
+copy /y ..\TTProxy\Release.%TARGET_PLATFORM%\TTXProxy.dll %dst%
+copy /y ..\TTProxy\Release.%TARGET_PLATFORM%\TTXProxy.pdb %dst%_pdb
+copy /y ..\TTXKanjiMenu\Release.%TARGET_PLATFORM%\ttxkanjimenu.dll %dst%
+copy /y ..\TTXKanjiMenu\Release.%TARGET_PLATFORM%\ttxkanjimenu.pdb %dst%_pdb
 
-copy /y ..\cygwin\Release.%TARGET%\cyglaunch.exe %dst%
+copy /y ..\cygwin\Release.%TARGET_PLATFORM%\cyglaunch.exe %dst%
 
 copy /y %common%\cygterm.cfg %dst%
 copy /y "%common%\cygterm+.tar.gz" %dst%
@@ -56,40 +56,40 @@ copy /y %common%\msys2term.exe %dst%
 copy /y %common%\msys2term.cfg %dst%
 :msys2term_pass
 
-copy /y ..\ttpmenu\Release.%TARGET%\ttpmenu.exe %dst%
-copy /y ..\ttpmenu\Release.%TARGET%\ttpmenu.pdb %dst%_pdb
+copy /y ..\ttpmenu\Release.%TARGET_PLATFORM%\ttpmenu.exe %dst%
+copy /y ..\ttpmenu\Release.%TARGET_PLATFORM%\ttpmenu.pdb %dst%_pdb
 copy /y ..\ttpmenu\readme.txt %dst%\ttmenu_readme-j.txt
 
-copy /y ..\TTXSamples\Release.%TARGET%\TTXAlwaysOnTop.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXAlwaysOnTop.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXCallSysMenu.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXCallSysMenu.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXCommandLineOpt.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXCommandLineOpt.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXFixedWinSize.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXFixedWinSize.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXKcodeChange.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXKcodeChange.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXOutputBuffering.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXOutputBuffering.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXRecurringCommand.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXRecurringCommand.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXResizeMenu.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXResizeMenu.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXResizeWin.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXResizeWin.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXShowCommandLine.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXShowCommandLine.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXViewMode.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXViewMode.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXtest.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXtest.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXttyplay.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXttyplay.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXttyrec.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXttyrec.pdb %dst%_pdb
-copy /y ..\TTXSamples\Release.%TARGET%\TTXChangeFontSize.dll %dst%
-copy /y ..\TTXSamples\Release.%TARGET%\TTXChangeFontSize.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXAlwaysOnTop.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXAlwaysOnTop.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXCallSysMenu.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXCallSysMenu.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXCommandLineOpt.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXCommandLineOpt.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXFixedWinSize.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXFixedWinSize.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXKcodeChange.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXKcodeChange.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXOutputBuffering.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXOutputBuffering.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXRecurringCommand.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXRecurringCommand.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXResizeMenu.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXResizeMenu.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXResizeWin.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXResizeWin.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXShowCommandLine.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXShowCommandLine.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXViewMode.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXViewMode.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXtest.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXtest.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXttyplay.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXttyplay.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXttyrec.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXttyrec.pdb %dst%_pdb
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXChangeFontSize.dll %dst%
+copy /y ..\TTXSamples\Release.%TARGET_PLATFORM%\TTXChangeFontSize.pdb %dst%_pdb
 
 pushd %dst%
 ren TTXFixedWinSize.dll _TTXFixedWinSize.dll

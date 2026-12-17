@@ -1,11 +1,11 @@
-﻿# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DARCHITECTURE=Win32 -P buildall.cmake
-# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DARCHITECTURE=x64   -P buildall.cmake
-# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DARCHITECTURE=ARM64 -P buildall.cmake
-# cmake -DCMAKE_GENERATOR="Visual Studio 16 2019" -DARCHITECTURE=Win32 -P buildall.cmake
-# cmake -DCMAKE_GENERATOR="Visual Studio 16 2019" -DARCHITECTURE=x64   -P buildall.cmake
+﻿# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DTARGET_PLATFORM=Win32 -P buildall.cmake
+# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DTARGET_PLATFORM=x64   -P buildall.cmake
+# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DTARGET_PLATFORM=ARM64 -P buildall.cmake
+# cmake -DCMAKE_GENERATOR="Visual Studio 16 2019" -DTARGET_PLATFORM=Win32 -P buildall.cmake
+# cmake -DCMAKE_GENERATOR="Visual Studio 16 2019" -DTARGET_PLATFORM=x64   -P buildall.cmake
 # .\cmake-3.11.4-win32-x86\bin\cmake.exe -DCMAKE_GENERATOR="Visual Studio 8 2005" -P buildall.cmake
-# cmake -DCMAKE_GENERATOR="Unix Makefiles" -DARCHITECTURE=i686 -P buildall.cmake
-# cmake -DCMAKE_GENERATOR="Unix Makefiles" -DARCHITECTURE=x86_64 -P buildall.cmake
+# cmake -DCMAKE_GENERATOR="Unix Makefiles" -Darch=i686 -P buildall.cmake
+# cmake -DCMAKE_GENERATOR="Unix Makefiles" -Darch=x86_64 -P buildall.cmake
 # cmake -DCMAKE_GENERATOR="NMake Makefiles" -DBUILD_SSL_LIBRARY=OFF -P buildall.cmake
 
 set(BUILD_OPENSSL1 OFF)
@@ -24,19 +24,27 @@ endif()
 if((${CMAKE_GENERATOR} MATCHES "Visual Studio 8 2005") OR
     (${CMAKE_GENERATOR} MATCHES "Visual Studio 9 2008"))
   set(BUILD_SSL_LIBRARY OFF)
-  set(ARCHITECTURE Win32)
+  set(TARGET_PLATFORM Win32)
 endif()
 
-if(NOT DEFINED ARCHITECTURE)
-  set(ARCHITECTURE Win32)
-  #message(FATAL_ERROR "check ARCHITECTURE")
+if(${CMAKE_GENERATOR} MATCHES "Visual Studio")
+  if(NOT DEFINED TARGET_PLATFORM)
+    set(TARGET_PLATFORM Win32)
+    #message(FATAL_ERROR "check TARGET_PLATFORM")
+  endif()
+  set(PLATFORM_OPTION -DTARGET_PLATFORM=${TARGET_PLATFORM})
+elseif(${CMAKE_GENERATOR} MATCHES "NMake Makefiles")
+  unset(PLATFORM_OPTION)
+else()
+  if(NOT DEFINED arch)
+    set(arch i686)
+  endif()
+  set(PLATFORM_OPTION -Darch=${arch})
 endif()
 
 if(NOT DEFINED BUILD_SSL_LIBRARY)
   set(BUILD_SSL_LIBRARY ON)
 endif()
-
-set(ARCHITECTURE_OPTION -DARCHITECTURE=${ARCHITECTURE})
 
 # install tools
 include(${CMAKE_CURRENT_LIST_DIR}/../buildtools/checkperl.cmake)
@@ -57,7 +65,7 @@ function(build_library NAME)
 endfunction()
 
 set(GENERATOR_OPTION
-  -DCMAKE_GENERATOR=${CMAKE_GENERATOR} ${ARCHITECTURE_OPTION})
+  -DCMAKE_GENERATOR=${CMAKE_GENERATOR} ${PLATFORM_OPTION})
 
 # build
 build_library("oniguruma" ${GENERATOR_OPTION} -P buildoniguruma.cmake)

@@ -230,12 +230,6 @@ jobs:
           - windows: windows-2025
             VS_VERSION: 18
             VS_NAME: 2026
-          - arch: x86
-            TARGET: Win32
-          - arch: x64
-            TARGET: x64
-          - arch: arm64
-            TARGET: ARM64
 
     runs-on: ${{ matrix.windows }}
 
@@ -243,7 +237,6 @@ jobs:
 
     env:
       VS_VERSION: ${{ matrix.VS_VERSION }}
-      TARGET: ${{ matrix.TARGET }}
       arch: ${{ matrix.arch }}
 
     steps:
