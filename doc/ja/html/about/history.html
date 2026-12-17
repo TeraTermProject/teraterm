@@ -4583,26 +4583,40 @@
         変更前は、例えば host.example.com のホスト鍵が known_hosts に記録されていても Host.example.com へ接続すると未知のホストとして扱われ、ホスト鍵が重複して追加されていた。
       </li>
       <li>
-        FIDO セキュリティキーの鍵 (OpenSSH で作成した sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com 鍵) による公開鍵認証に対応した。
+        FIDO 認証器の鍵 (OpenSSH の sk 鍵: sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com) による公開鍵認証に対応した。
         署名は Windows の WebAuthn API で行うため、管理者権限なしで USB または NFC でセキュリティキーを使用できる。
         Windows 10 バージョン 1903 以降が必要。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
       </li>
       <li>
-        セキュリティキーの案内に直接進むかどうかを指定する
+        FIDO 認証器選択ダイアログを省いてセキュリティキー操作ダイアログに直接進むかどうかを指定する
         <a href="../setup/teraterm-ssh.html#SecurityKeyHint">SecurityKeyHint</a> 設定と
         <a href="../commandline/ttssh.html#ssh-skhint">/ssh-skhint=</a> コマンドラインオプションを追加した。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
+      </li>
+      <li>
+        Pageant に登録した FIDO 認証器の鍵 (OpenSSH の sk 鍵) で認証できるようにした。
+        PuTTY-CAC の Pageant で、FIDO 認証器に保存した resident 鍵を使えることを確認した。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
+      </li>
+      <li>
+        Pageant の応答を待つ間、Tera Term が応答なしにならないようにした。
+        また、Pageant が表示するダイアログ (FIDO 認証器の操作など) が Tera Term のウィンドウの裏に隠れないようにした。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
       </li>
     </ul>
   </li>
 
-  <!--
   <li>バグ修正
     <ul>
+      <li>
+        Pageant を使う認証で、Pageant が署名を返さないとき (ダイアログでキャンセルしたときなど) に、サーバーに何も送らずに止まり、サーバーの時間切れ (OpenSSH の LoginGraceTime など) で切断される不具合を修正した。
+        次の鍵を試し、なければ認証の失敗として SSH 認証ダイアログを再表示する。
+        TTSSH2 2.46 (TeraTerm Pro 4.58) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
+      </li>
     </ul>
   </li>
-  -->
 
   <li>その他
     <ul>

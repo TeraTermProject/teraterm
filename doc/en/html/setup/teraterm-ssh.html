@@ -238,11 +238,11 @@ RSAPubkeySignAlgorithmOrder=3210
 </pre>
 
 
-<h1 id="SecurityKeyHint">Dialog for signing with a FIDO security key</h1>
+<h1 id="SecurityKeyHint">Dialog for signing with a FIDO authenticator</h1>
 
 <p>
-When public key authentication uses a FIDO security key (sk-ssh-ed25519@openssh.com or sk-ecdsa-sha2-nistp256@openssh.com key), TTSSH signs with the Windows WebAuthn API, and Windows shows a dialog asking you to touch the security key or hold it over an NFC reader.<br />
-By default, Windows shows its default dialog, which asks you to choose an authenticator such as a phone or a security key first. To go directly to the security key prompt, change the SecurityKeyHint entry of [TTSSH] section in the following:
+When public key authentication uses a key on a FIDO authenticator (OpenSSH sk key: sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com), TTSSH signs with the Windows WebAuthn API, and Windows shows a dialog asking you to touch the security key or hold it over an NFC reader (the security key dialog).<br />
+By default, Windows first shows its default dialog, which asks you to choose an authenticator such as a phone or a security key (the FIDO authenticator selection dialog). To skip the FIDO authenticator selection dialog and go directly to the security key dialog, change the SecurityKeyHint entry of [TTSSH] section in the following:
 </p>
 
 <pre>
@@ -254,14 +254,16 @@ SecurityKeyHint=security-key
   <tr> <th>Value</th> <th>Action</th> </tr>
 </thead>
 <tbody>
-  <tr> <td>security-key</td> <td>Go directly to the security key prompt</td> </tr>
-  <tr> <td>(empty)</td>      <td>Show the Windows default dialog (choose an authenticator first)</td> </tr>
+  <tr> <td>(empty)</td>      <td>Show the FIDO authenticator selection dialog (Windows default)</td> </tr>
+  <tr> <td>security-key</td> <td>Skip the FIDO authenticator selection dialog and go directly to the security key dialog</td> </tr>
 </tbody>
 </table>
 
 <p>
-SSH keys for FIDO security keys created by OpenSSH can only be used with the authenticator on which they were created. If you use a security key (USB or NFC), setting security-key skips the authenticator selection.<br />
-This configuration is overwritten with <a href="../commandline/ttssh.html#ssh-skhint">/ssh-skhint command line option</a>.
+OpenSSH sk keys can only be used with the FIDO authenticator on which they were created. If you use a key created on a security key (USB or NFC), setting security-key skips the authenticator selection.<br />
+This setting does not apply to authentication with Pageant, because Pageant shows the Windows dialogs.<br />
+If the SecurityKeyHint entry is omitted, it behaves the same as an empty value.<br />
+This configuration is overwritten with <a href="../commandline/ttssh.html#ssh-skhint">/ssh-skhint command line option</a> (/ssh-skhint=security-key or /ssh-skhint=).
 </p>
 
 <pre>

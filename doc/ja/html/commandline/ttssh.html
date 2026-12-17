@@ -110,12 +110,13 @@ TTSSHでは以下のコマンドラインオプションが使用できます。
 
   <dt id="ssh-skhint">/ssh-skhint=&lt;hint&gt;</dt>
   <dd>
-    FIDO セキュリティキーで署名するときの Windows のダイアログの出し方を指定する
+    FIDO 認証器の鍵 (OpenSSH の sk 鍵) で署名するときの Windows のダイアログの出し方を指定する
       <ul>
-        <li><span class="syntax">security-key</span> セキュリティキーの案内に直接進む</li>
-        <li><span class="syntax">(空)</span> Windows 標準のダイアログを表示し、最初に認証器を選択させる</li>
+        <li><span class="syntax">(空)</span> FIDO 認証器選択ダイアログを表示する (Windows 標準)。/ssh-skhint= のように値を空にして指定する</li>
+        <li><span class="syntax">security-key</span> FIDO 認証器選択ダイアログを省き、セキュリティキー操作ダイアログに直接進む</li>
       </ul>
-    設定ファイルの <a href="../setup/teraterm-ssh.html#SecurityKeyHint">SecurityKeyHint</a> より優先される
+    値を空にした場合も含めて、設定ファイルの <a href="../setup/teraterm-ssh.html#SecurityKeyHint">SecurityKeyHint</a> より優先される<br>
+    このオプションを指定しない場合は、設定ファイルの SecurityKeyHint に従う
   </dd>
 
   <dt id="ssh-l">/ssh-L[&lt;listen_addr&gt;:]&lt;port1&gt;:&lt;host&gt;:&lt;port2&gt;[,[&lt;listen_addr&gt;:]&lt;port1&gt;:&lt;host&gt;:&lt;port2&gt;[,...]]</dt>

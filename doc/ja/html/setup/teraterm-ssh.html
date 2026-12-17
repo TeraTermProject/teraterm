@@ -229,11 +229,11 @@ RSAPubkeySignAlgorithmOrder=3210
 </pre>
 
 
-<h1 id="SecurityKeyHint">FIDO セキュリティキーで署名するときのダイアログ</h1>
+<h1 id="SecurityKeyHint">FIDO 認証器で署名するときのダイアログ</h1>
 
 <p>
-FIDO セキュリティキーの鍵 (sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com) で公開鍵認証を行うとき、TTSSH は Windows の WebAuthn API で署名を行います。このとき Windows が、セキュリティキーへのタッチや NFC リーダーへのかざしを求めるダイアログを表示します。<br />
-標準では、最初にスマートフォンやセキュリティキーなどの認証器を選択させる Windows 標準のダイアログが表示されます。セキュリティキーの案内に直接進む場合は、設定ファイルの [TTSSH] セクションの SecurityKeyHint 行を、以下のように変更して下さい。
+FIDO 認証器の鍵 (OpenSSH の sk 鍵: sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com) で公開鍵認証を行うとき、TTSSH は Windows の WebAuthn API で署名を行います。このとき Windows が、セキュリティキーへのタッチや NFC リーダーへのかざしを求めるダイアログ (セキュリティキー操作ダイアログ) を表示します。<br />
+標準では、その前に、スマートフォンやセキュリティキーなどの認証器を選択させる Windows 標準のダイアログ (FIDO 認証器選択ダイアログ) が表示されます。FIDO 認証器選択ダイアログを省いてセキュリティキー操作ダイアログに直接進む場合は、設定ファイルの [TTSSH] セクションの SecurityKeyHint 行を、以下のように変更して下さい。
 </p>
 
 <pre>
@@ -245,14 +245,16 @@ SecurityKeyHint=security-key
   <tr> <th>値</th> <th>動作</th> </tr>
 </thead>
 <tbody>
-  <tr> <td>security-key</td> <td>セキュリティキーの案内に直接進む</td> </tr>
-  <tr> <td>(空)</td>         <td>Windows 標準のダイアログを表示する (最初に認証器を選択する)</td> </tr>
+  <tr> <td>(空)</td>         <td>FIDO 認証器選択ダイアログを表示する (Windows 標準)</td> </tr>
+  <tr> <td>security-key</td> <td>FIDO 認証器選択ダイアログを省き、セキュリティキー操作ダイアログに直接進む</td> </tr>
 </tbody>
 </table>
 
 <p>
-OpenSSH で作成した FIDO セキュリティキーの鍵は、作成した認証器でしか使えません。セキュリティキー (USB や NFC) を使う場合は、security-key を設定すると認証器の選択を省略できます。<br />
-この設定は <a href="../commandline/ttssh.html#ssh-skhint">/ssh-skhint コマンドラインオプション</a> で上書きされます。
+OpenSSH の sk 鍵は、作成に使った FIDO 認証器でしか使えません。セキュリティキー (USB や NFC) で作成した鍵を使う場合は、security-key を設定すると認証器の選択を省略できます。<br />
+Pageant を使う認証では、Windows のダイアログは Pageant が表示するため、この設定は効きません。<br />
+SecurityKeyHint 行がない場合は、空を指定した場合と同じ動作になります。<br />
+この設定は <a href="../commandline/ttssh.html#ssh-skhint">/ssh-skhint コマンドラインオプション</a> (/ssh-skhint=security-key または /ssh-skhint=) で上書きされます。
 </p>
 
 <pre>

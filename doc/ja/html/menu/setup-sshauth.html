@@ -48,15 +48,15 @@
             パスワード認証を用いる場合に指定します。
           </dd>
           
-          <dt>Use RSA/DSA/ECDSA/ED25519 key to login</dt>
+          <dt>Use RSA/DSA/ECDSA/ED25519/ECDSA-SK/ED25519-SK key to login</dt>
           <dd>
-            あらかじめ作成した RSA/DSA/ECDSA/ED25519 鍵を用いた認証方法を選択します。
+            あらかじめ作成した RSA/DSA/ECDSA/ED25519/ECDSA-SK/ED25519-SK 鍵を用いた認証方法を選択します。
             <dl>
               <dt id="DefaultRSAPrivateKeyFile">Private key file</dt>
               <dd>
                 OpenSSH 形式の秘密鍵ファイルを指定します。<br />
                 TTSSH 2.63(Tera Term 4.76) 以降では PuTTY 形式・SECSH(ssh.com) 形式の SSH2 秘密鍵にも対応しています。<br />
-                Windows 10 バージョン 1903 以降では、OpenSSH で作成した FIDO セキュリティキーの秘密鍵 (sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com) も指定できます。
+                Windows 10 バージョン 1903 以降では、FIDO 認証器の鍵 (OpenSSH の sk 鍵: sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com) の秘密鍵ファイルも指定できます。
               </dd>
             </dl>
           </dd>
@@ -99,7 +99,8 @@
           <dt>Use Pageant</dt>
           <dd>
             Pageant と通信して RSA/DSA 鍵を用いた認証をする場合に指定します。<br>
-            TTSSH は秘密鍵ファイルを扱いません。
+            TTSSH は秘密鍵ファイルを扱いません。<br>
+            Pageant が対応していれば、FIDO 認証器の鍵 (OpenSSH の sk 鍵) も使用できます。PuTTY-CAC の Pageant で、FIDO 認証器に保存した resident 鍵を使えることを確認しています。
           </dd>
         </dl>
 
