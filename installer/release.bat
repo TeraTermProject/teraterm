@@ -14,7 +14,9 @@ rem 2026 (v18)
 if "%VS_VERSION%" == "" set VS_VERSION=18
 
 if "%APPVEYOR%" == "True" set NOPAUSE=1
-if exist ..\buildtools\svnrev\sourcetree_info.bat del ..\buildtools\svnrev\sourcetree_info.bat
+if not "%KEEP_BUILDINFO%" == "1" (
+    if exist ..\buildtools\svnrev\sourcetree_info.bat del ..\buildtools\svnrev\sourcetree_info.bat
+)
 
 call :setup_tools_env
 
