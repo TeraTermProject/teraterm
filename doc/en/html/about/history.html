@@ -4577,25 +4577,20 @@ SYNOPSIS:
       <li>
         Added support for public key authentication with keys on a FIDO authenticator
         (OpenSSH sk keys: sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com).
-        Signing is done with the Windows WebAuthn API, so a security key can be used over USB or NFC without administrator privileges.
-        Windows 10 version 1903 or later is required.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
-      </li>
-      <li>
-        Added the <a href="../setup/teraterm-ssh.html#SecurityKeyHint">SecurityKeyHint</a> setting and
-        the <a href="../commandline/ttssh.html#ssh-skhint">/ssh-skhint=</a> command line option
-        to choose whether to skip the FIDO authenticator selection dialog and go directly to the security key dialog.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
-      </li>
-      <li>
-        Keys on a FIDO authenticator (OpenSSH sk keys) registered in Pageant can now be used for authentication.
-        Resident keys stored on a FIDO authenticator have been confirmed to work with the Pageant of PuTTY-CAC.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
-      </li>
-      <li>
-        Tera Term no longer stops responding while waiting for Pageant.
-        Dialogs shown by Pageant (such as for operating a FIDO authenticator) no longer hide behind the Tera Term window.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
+        <ul>
+          <li>
+            The key handle file of an OpenSSH sk key can be specified and used for public key authentication (<a href="../usage/ssh.html#auth_publickey">/auth=publickey</a>).
+          </li>
+          <li>
+            OpenSSH sk keys registered in Pageant can be used for Pageant authentication (<a href="../usage/ssh.html#auth_pageant">/auth=pageant</a>).
+          </li>
+          <li>
+            Added the <a href="../setup/teraterm-ssh.html#SecurityKeyHint">SecurityKeyHint</a> setting and
+            the <a href="../commandline/ttssh.html#ssh-skhint">/ssh-skhint=</a> command line option
+            to choose whether to skip the FIDO authenticator selection dialog and go directly to the security key dialog.
+          </li>
+        </ul>
       </li>
     </ul>
   </li>
@@ -4606,6 +4601,11 @@ SYNOPSIS:
         Fixed an issue where, in authentication with Pageant, if Pageant returned no signature (such as when its dialog was canceled), TTSSH sent nothing to the server and stalled until the server timed out (such as LoginGraceTime of OpenSSH).
         TTSSH now tries the next key, and if there is none, treats it as an authentication failure and shows the SSH authentication dialog again.
         This bug was introduced in TTSSH2 2.46 (TeraTerm Pro 4.58).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
+      </li>
+      <li>
+        Fixed an issue where Tera Term stopped responding while waiting for Pageant.
+        When Pageant showed a dialog during signing (such as to enter a passphrase), Tera Term did not respond until the dialog was closed.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
       </li>
     </ul>
