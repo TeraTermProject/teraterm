@@ -518,6 +518,8 @@ static wchar_t *get_key_file_name(HWND parent, const wchar_t *UILanguageFileW)
 		L"id_dsa(SSH2)\\0id_dsa*\\0"
 		L"id_ecdsa(SSH2)\\0id_ecdsa*\\0"
 		L"id_ed25519(SSH2)\\0id_ed25519*\\0"
+		L"id_ecdsa_sk(SSH2)\\0id_ecdsa_sk*\\0"
+		L"id_ed25519_sk(SSH2)\\0id_ed25519_sk*\\0"
 		L"PuTTY(*.ppk)\\0*.ppk\\0"
 		L"PEM files(*.pem)\\0*.pem\\0"
 		L"all(*.*)\\0*.*\\0"
@@ -537,7 +539,7 @@ static wchar_t *get_key_file_name(HWND parent, const wchar_t *UILanguageFileW)
 	params.lpstrFile = fullname_def;
 	params.lpstrInitialDir = NULL;
 	GetI18nStrWW("TTSSH", "FILEDLG_OPEN_PRIVATEKEY_TITLE",
-				 L"Choose a file with the RSA/DSA/ECDSA/ED25519/ECDSA-SK/ED25519-SK private key",
+				 L"Choose a file with the RSA/DSA/ECDSA/ED25519 private key",
 				 UILanguageFileW, &title);
 	params.lpstrTitle = title;
 	params.Flags = OFN_FILEMUSTEXIST | OFN_HIDEREADONLY;
@@ -606,7 +608,7 @@ static BOOL end_auth_dlg(PTInstVar pvar, HWND dlg)
 		GetDlgItemTextW(dlg, file_ctl_ID, keyfile, _countof(keyfile));
 		if (keyfile[0] == 0) {
 			UTIL_get_lang_msg("MSG_KEYSPECIFY_ERROR", pvar,
-			                  "You must specify a file containing the RSA/DSA/ECDSA/ED25519/ECDSA-SK/ED25519-SK private key.");
+			                  "You must specify a file containing the RSA/DSA/ECDSA/ED25519 private key.");
 			notify_nonfatal_error(pvar, pvar->UIMsg);
 			SetFocus(GetDlgItem(dlg, file_ctl_ID));
 			destroy_malloced_string(&password);

@@ -767,9 +767,9 @@ DLG_AUTHSETUP_LOCALUSER=本機使用者名稱(&U)：
 DLG_AUTHSETUP_HOST_PRIVATEKEY=主機金鑰檔(&F)：
 DLG_AUTHSETUP_CHECKAUTH=登入前檢查可用的驗證方式 (SSH2)(&C)
 
-FILEDLG_OPEN_PRIVATEKEY_TITLE=選擇 RSA/DSA/ECDSA/ED25519/ECDSA-SK/ED25519-SK 金鑰檔
-FILEDLG_OPEN_PRIVATEKEY_FILTER=身分識別檔\0identity*;id_rsa*;id_dsa*;id_ecdsa*;id_ed25519*;*.ppk;*.pem\0identity(RSA1)\0identity*\0id_rsa(SSH2)\0id_rsa*\0id_dsa(SSH2)\0id_dsa*\0id_ecdsa(SSH2)\0id_ecdsa*\0id_ed25519(SSH2)\0id_ed25519*\0PuTTY (*.ppk)\0*.ppk\0PEM 檔案 (*.pem)\0*.pem\0所有檔案 (*.*)\0*.*\0\0
-MSG_KEYSPECIFY_ERROR=請選擇含有 RSA/DSA/ECDSA/ED25519/ECDSA-SK/ED25519-SK 金鑰的檔案。
+FILEDLG_OPEN_PRIVATEKEY_TITLE=選擇 RSA/DSA/ECDSA/ED25519 金鑰檔
+FILEDLG_OPEN_PRIVATEKEY_FILTER=身分識別檔\0identity*;id_rsa*;id_dsa*;id_ecdsa*;id_ed25519*;*.ppk;*.pem\0identity(RSA1)\0identity*\0id_rsa(SSH2)\0id_rsa*\0id_dsa(SSH2)\0id_dsa*\0id_ecdsa(SSH2)\0id_ecdsa*\0id_ed25519(SSH2)\0id_ed25519*\0id_ecdsa_sk(SSH2)\0id_ecdsa_sk*\0id_ed25519_sk(SSH2)\0id_ed25519_sk*\0PuTTY (*.ppk)\0*.ppk\0PEM 檔案 (*.pem)\0*.pem\0所有檔案 (*.*)\0*.*\0\0
+MSG_KEYSPECIFY_ERROR=請選擇含有 RSA/DSA/ECDSA/ED25519 金鑰的檔案。
 MSG_READKEY_ERROR=讀取 RSA/DSA/ECDSA/ED25519/ECDSA-SK/ED25519-SK 金鑰失敗。\n%s
 MSG_SK_WEBAUTHN_UNAVAILABLE=Windows 10 version 1903 or later is required to use OpenSSH sk keys (FIDO authenticator).\nwebauthn.dll could not be loaded.
 MSG_RHOSTS_NOTDEFAULT_ERROR=rhosts 並非預設驗證方式，驗證可能失敗。\n若要使用 rhosts，請重新啟動 TTSSH，在「設定」選單選取「SSH 驗證」，將 rhosts 設為預設值後再連線。
