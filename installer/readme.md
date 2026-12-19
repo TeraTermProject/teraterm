@@ -19,6 +19,7 @@ msbuild.yml
   |      +--> build_arch.bat
   |      +--> collect_files.bat
   |      +--> create_packages.bat
+  |
   +--> iscc_signed.cmake アーキテクチャごとに呼び出し
 
 release.bat を直接起動したり、コマンドプロンプトから release.bat を呼び出すこともできます
@@ -74,19 +75,22 @@ release.bat を直接起動したり、コマンドプロンプトから release
 
 ## 環境変数
 
-workflow では build_arch ジョブの arch で指定される。TARGET は arch を元に自動設定される。
-コマンドプロンプトから指定するときは、環境変数に arch と TARGET を set する。
+workflow では build_arch ジョブの arch で指定される。
+コマンドプロンプトから指定するときは、環境変数に arch  を set する。
 
 - VS_VERSION
   - インストールされている Visual Studio を探すために使用される
   - 設定されていない場合は 2022 が使用される
 - arch
   - インストーラ・ポータブルのファイル名・フォルダ名に使用される
+  - 設定されていない場合は x86 が使用される
 - TARGET
-  - Visual Studio プロジェクト
+  - Visual Studio プロジェクトのターゲットプラットフォーム
+  - arch を元に自動設定される
+  - 設定されていない場合は Win32 が使用される
   - devenv の SolnConfigName の指定に使用される
     - Visual Studio での $(Platform) になる
-    - ファイルの出力先フォルダ名に使用される
+    - Visual Studio でのファイルの出力先フォルダ名に使用される
   - ライブラリ
     - cmake の -A に使用される
     - .lib ファイルの出力先フォルダ名に使用される
@@ -94,6 +98,7 @@ workflow では build_arch ジョブの arch で指定される。TARGET は arc
   - TARGET から自動設定され、VsDevCmd.bat の -arch に使用される
   - cl の選択に使用され、cl はライブラリのコンパイルに使用される
 - HOST_ARCHITECTURE
+  - ネイティブコンパイラを使うときに指定する
   - TARGET から自動設定され、VsDevCmd.bat の -host_arch に使用される
   - cl の選択に使用され、cl はライブラリのコンパイルに使用される
 

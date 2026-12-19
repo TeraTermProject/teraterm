@@ -8,11 +8,11 @@ SET filename=SFMT_version_for_teraterm.h
 
 
 rem architecture for VsDevCmd.bat
-if "%TARGET%" == "" (set TARGET=Win32)
-if "%TARGET%" == "Win32" (set ARCHITECTURE=x86)
-if "%TARGET%" == "x64"   (set ARCHITECTURE=x64)
-if "%TARGET%" == "ARM64" (set ARCHITECTURE=arm64)
-if "%TARGET%" == "ARM64" if "%HOST_ARCHITECTURE%" == "" (set HOST_ARCHITECTURE=amd64)
+if "%TARGET_PLATFORM%" == "" (set TARGET_PLATFORM=Win32)
+if "%TARGET_PLATFORM%" == "Win32" (set ARCHITECTURE=x86)
+if "%TARGET_PLATFORM%" == "x64"   (set ARCHITECTURE=x64)
+if "%TARGET_PLATFORM%" == "ARM64" (set ARCHITECTURE=arm64)
+if "%TARGET_PLATFORM%" == "ARM64" if "%HOST_ARCHITECTURE%" == "" (set HOST_ARCHITECTURE=amd64)
 
 
 rem Find Visual Studio
@@ -50,8 +50,8 @@ goto fail
 :generate
 
 rem Generate Makefile
-SET SFMT_MAKEFILE=Makefile.msc.%TARGET%.debug
-SET SFMT_OUTDIR=build\%TARGET%\Debug
+SET SFMT_MAKEFILE=Makefile.msc.%TARGET_PLATFORM%.debug
+SET SFMT_OUTDIR=build\%TARGET_PLATFORM%\Debug
 
 if exist "%SFMT_MAKEFILE%" goto end_debug_gen
 echo CFLAGS = /MTd /Od /nologo> %SFMT_MAKEFILE%
@@ -63,11 +63,11 @@ echo 	lib /out:%SFMT_OUTDIR%\SFMTd.lib %SFMT_OUTDIR%\SFMT.obj>> %SFMT_MAKEFILE%
 :end_debug_gen
 
 IF NOT EXIST %SFMT_OUTDIR% MKDIR %SFMT_OUTDIR%
-nmake /f Makefile.msc.%TARGET%.debug
+nmake /f Makefile.msc.%TARGET_PLATFORM%.debug
 
 
-SET SFMT_MAKEFILE=Makefile.msc.%TARGET%.release
-SET SFMT_OUTDIR=build\%TARGET%\Release
+SET SFMT_MAKEFILE=Makefile.msc.%TARGET_PLATFORM%.release
+SET SFMT_OUTDIR=build\%TARGET_PLATFORM%\Release
 
 if exist "%SFMT_MAKEFILE%" goto end_release_gen
 echo CFLAGS = /MT /O2 /nologo> %SFMT_MAKEFILE%
@@ -79,7 +79,7 @@ echo 	lib /out:%SFMT_OUTDIR%\SFMT.lib %SFMT_OUTDIR%\SFMT.obj>> %SFMT_MAKEFILE%
 :end_release_gen
 
 IF NOT EXIST %SFMT_OUTDIR% MKDIR %SFMT_OUTDIR%
-nmake /f Makefile.msc.%TARGET%.release
+nmake /f Makefile.msc.%TARGET_PLATFORM%.release
 
 
 rem Create version file

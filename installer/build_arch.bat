@@ -6,11 +6,11 @@ setlocal
 
 
 rem architecture for VsDevCmd.bat
-if "%TARGET%" == "" (set TARGET=Win32)
-if "%TARGET%" == "Win32" (set ARCHITECTURE=x86)
-if "%TARGET%" == "x64"   (set ARCHITECTURE=x64)
-if "%TARGET%" == "ARM64" (set ARCHITECTURE=arm64)
-if "%TARGET%" == "ARM64" if "%HOST_ARCHITECTURE%" == "" (set HOST_ARCHITECTURE=amd64)
+if "%TARGET_PLATFORM%" == "" (set TARGET_PLATFORM=Win32)
+if "%TARGET_PLATFORM%" == "Win32" (set ARCHITECTURE=x86)
+if "%TARGET_PLATFORM%" == "x64"   (set ARCHITECTURE=x64)
+if "%TARGET_PLATFORM%" == "ARM64" (set ARCHITECTURE=arm64)
+if "%TARGET_PLATFORM%" == "ARM64" if "%HOST_ARCHITECTURE%" == "" (set HOST_ARCHITECTURE=amd64)
 
 
 rem build or rebuild
@@ -86,19 +86,19 @@ rem リビジョンが変化していれば svnversion.h を更新する。
 call ..\buildtools\svnrev\svnrev.bat
 
 
-devenv /%BUILD_CONF% "Release|%TARGET%" %TERATERMSLN%
+devenv /%BUILD_CONF% "Release|%TARGET_PLATFORM%" %TERATERMSLN%
 if ERRORLEVEL 1 goto fail
-devenv /%BUILD_CONF% "Release|%TARGET%" %TTSSHSLN%
+devenv /%BUILD_CONF% "Release|%TARGET_PLATFORM%" %TTSSHSLN%
 if ERRORLEVEL 1 goto fail
-devenv /%BUILD_CONF% "Release|%TARGET%" %TTPROXYSLN%
+devenv /%BUILD_CONF% "Release|%TARGET_PLATFORM%" %TTPROXYSLN%
 if ERRORLEVEL 1 goto fail
-devenv /%BUILD_CONF% "Release|%TARGET%" %TTXKANJISLN%
+devenv /%BUILD_CONF% "Release|%TARGET_PLATFORM%" %TTXKANJISLN%
 if ERRORLEVEL 1 goto fail
-devenv /%BUILD_CONF% "Release|%TARGET%" %TTPMENUSLN%
+devenv /%BUILD_CONF% "Release|%TARGET_PLATFORM%" %TTPMENUSLN%
 if ERRORLEVEL 1 goto fail
-devenv /%BUILD_CONF% "Release|%TARGET%" %TTXSAMPLESLN%
+devenv /%BUILD_CONF% "Release|%TARGET_PLATFORM%" %TTXSAMPLESLN%
 if ERRORLEVEL 1 goto fail
-devenv /%BUILD_CONF% "Release|%TARGET%" %CYGWINSLN%
+devenv /%BUILD_CONF% "Release|%TARGET_PLATFORM%" %CYGWINSLN%
 if ERRORLEVEL 1 goto fail
 
 popd

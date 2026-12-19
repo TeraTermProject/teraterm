@@ -34,7 +34,6 @@ my %svninfo = (
 	vcs => '',
 	);
 my $out_isl = "";
-my $architecture = "Win32";		# VS(Win32 / x64 / ARM64) / MinGW(i686 / x86_64)
 
 sub read_toolinfo {
 	my $info = "toolinfo.txt";
@@ -167,8 +166,6 @@ sub write_info_header {
 		print $FD "#undef TERATERM_RELEASE\n";
 	}
 	print $FD "#define BRANCH_NAME \"$svninfo{'name'}\"\n";
-	print $FD "// use predefine macro _M_IX86 or _M_X64 or _M_ARM64\n";
-	print $FD "// #define ARCH \"$architecture\"\n";
 	close($FD);
 }
 
@@ -203,7 +200,6 @@ sub write_info_bat {
 	print $FD "set RELEASE=$svninfo{'release'}\n";
 	print $FD "set DATE=$date\n";
 	print $FD "set TIME=$time\n";
-	print $FD "set ARCHITECTURE=$architecture\n";
 	close($FD);
 }
 
@@ -239,9 +235,6 @@ sub write_info_cmake {
 set(RELEASE $svninfo{'release'})
 set(DATE \"$date\")
 set(TIME \"$time\")
-#if(\${CMAKE_GENERATOR} MATCHES "Visual Studio")
-  set(ARCHITECTURE \"$architecture\")
-#endif()
 EOS
 	close($FD);
 }
@@ -270,8 +263,7 @@ sub write_info_json {
 	}
 	print $FD "  \"RELEASE\": \"$svninfo{'release'}\",\n";
 	print $FD "  \"DATE\": \"$date\",\n";
-	print $FD "  \"TIME\": \"$time\",\n";
-	print $FD "	 \"ARCHITECTURE\":  \"$architecture\"\n";
+	print $FD "  \"TIME\": \"$time\"\n";
 	print $FD "}\n";
 	close($FD);
 }
@@ -295,7 +287,6 @@ sub write_info_isl {
 #define BuildDate \"$date\"
 #define BuildTime \"$time\"
 #define UserName \"$username\"
-;#define Arch \"$architecture\"
 EOS
 
 	open(my $FD, ">:crlf:utf8", $out_isl) or die "error $out_isl";
@@ -348,8 +339,7 @@ GetOptions(
 	'json=s' => \$out_json,
 	'verbose' => \$verbose,
 	'overwrite' => \$overwrite,
-	'isl=s' => \$out_isl,
-	'architecture=s' => \$architecture
+	'isl=s' => \$out_isl
 );
 
 $git =~ s/"//g;
@@ -377,7 +367,6 @@ bat=\"$out_bat\"
 cmake=\"$out_cmake\"
 json=\"$out_json\"
 overwrite $overwrite
-architecture=\"$architecture\"
 EOS
 }
 

@@ -11,13 +11,13 @@ if(MSVC)
           CMAKE_GENERATOR_PLATFORM STREQUAL "ARM64")))
     message(FATAL_ERROR "CMAKE_GENERATOR_PLATFORM must be Win32, x64, or ARM64 (CMAKE_GENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM})")
   endif()
-  set(ARCHITECTURE ${CMAKE_VS_PLATFORM_NAME})
+  set(TARGET_PLATFORM ${CMAKE_VS_PLATFORM_NAME})
 elseif(MINGW)
-  if(((NOT DEFINED ARCHITECTURE) OR
-        (ARCHITECTURE STREQUAL "")) OR
-      (NOT (ARCHITECTURE STREQUAL "i686" OR
-          ARCHITECTURE STREQUAL "x86_64")))
-    message(FATAL_ERROR "ARCHITECTURE must be i686 or x86_64 (CMAKE_GENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM})")
+  if(((NOT DEFINED arch) OR
+        (arch STREQUAL "")) OR
+      (NOT (arch STREQUAL "i686" OR
+          arch STREQUAL "x86_64")))
+    message(FATAL_ERROR "arch must be i686 or x86_64 (arch=${arch})")
   endif()
 else()
   message(FATAL_ERROR "?")
@@ -201,11 +201,11 @@ endif()
 
 if((NOT EXISTS "${CMAKE_BINARY_DIR}/build_config.cmake") OR
     (NOT EXISTS "${CMAKE_BINARY_DIR}/teraterm/common/svnversion.h") OR
-    (NOT EXISTS "${CMAKE_SOURCE_DIR}/buildtools/svnrev/sourcetreeinfo.bat") OR
+    (NOT EXISTS "${CMAKE_SOURCE_DIR}/buildtools/svnrev/sourcetree_info.bat") OR
     (NOT EXISTS "${CMAKE_SOURCE_DIR}/installer/build_config.isl"))
   file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/teraterm/common)
   execute_process(
-    COMMAND ${CMAKE_COMMAND} -DPERL=${PERL} -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -DBINARY_DIR=${CMAKE_BINARY_DIR} -DGIT_EXECUTABLE=${GIT_EXECUTABLE} -DSVN_EXECUTABLE=${Subversion_SVN_EXECUTABLE} -DARCHITECTURE=${ARCHITECTURE} -P svnrev.cmake
+    COMMAND ${CMAKE_COMMAND} -DPERL=${PERL} -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -DBINARY_DIR=${CMAKE_BINARY_DIR} -DGIT_EXECUTABLE=${GIT_EXECUTABLE} -DSVN_EXECUTABLE=${Subversion_SVN_EXECUTABLE} -P svnrev.cmake
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/buildtools/svnrev
     RESULT_VARIABLE rv
   )
@@ -225,22 +225,22 @@ else()
   set(REVISION_TIME_USER "${DATE}_${TIME}-unknown-${USER}")
 endif()
 if(NOT DEFINED SNAPSHOT_DIR)
-  set(SNAPSHOT_DIR "teraterm-${VERSION}-${ARCHITECTURE}-${REVISION_TIME_USER}")
+  set(SNAPSHOT_DIR "teraterm-${VERSION}-${arch}-${REVISION_TIME_USER}")
 endif()
 set(CMAKE_INSTALL_PREFIX "${PROJECT_BINARY_DIR}/${SNAPSHOT_DIR}")
 if(NOT DEFINED SETUP_EXE)
   # not need ".exe"
   if(RELEASE)
-    set(SETUP_EXE "teraterm-${VERSION}-${ARCHITECTURE}")
+    set(SETUP_EXE "teraterm-${VERSION}-${arch}")
   else()
-    set(SETUP_EXE "teraterm-${VERSION}-${ARCHITECTURE}-${REVISION_TIME_USER}")
+    set(SETUP_EXE "teraterm-${VERSION}-${arch}-${REVISION_TIME_USER}")
   endif()
 endif()
 if(NOT DEFINED SETUP_ZIP)
   if(RELEASE)
-    set(SETUP_ZIP "teraterm-${VERSION}-${ARCHITECTURE}.zip")
+    set(SETUP_ZIP "teraterm-${VERSION}-${arch}.zip")
   else()
-    set(SETUP_ZIP "teraterm-${VERSION}-${ARCHITECTURE}-${REVISION_TIME_USER}.zip")
+    set(SETUP_ZIP "teraterm-${VERSION}-${arch}-${REVISION_TIME_USER}.zip")
   endif()
 endif()
 
@@ -278,9 +278,9 @@ configure_file(
 if(CMAKE_HOST_WIN32)
   file(WRITE "${CMAKE_BINARY_DIR}/make_installer_cmake.bat"
     "pushd %~dp0\n"
-    "\"${CMAKE_COMMAND}\" -P \"${CMAKE_SOURCE_DIR}/installer/install.cmake\"\n"
+    "\"${CMAKE_COMMAND}\" -Darch=${arch} -P \"${CMAKE_SOURCE_DIR}/installer/install.cmake\"\n"
     "pause\n")
 else()
   file(WRITE "${CMAKE_BINARY_DIR}/make_installer_cmake.sh"
-    "\"${CMAKE_COMMAND}\" -P \"${CMAKE_SOURCE_DIR}/installer/install.cmake\"\n")
+    "\"${CMAKE_COMMAND}\" -Darch=${arch} -P \"${CMAKE_SOURCE_DIR}/installer/install.cmake\"\n")
 endif()
