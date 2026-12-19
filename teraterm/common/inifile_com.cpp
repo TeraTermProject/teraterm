@@ -39,10 +39,12 @@
 /*検証用*/
 static void dbg_printW(const wchar_t *appW, const wchar_t *keyW, const wchar_t *strW, wchar_t *s)
 {
+#if 0
 	wprintf_s(L"%-10s [%s] k=%s, v=%s\n", s,
 		appW==NULL?L"<NULL>":appW,
 		keyW==NULL?L"<NULL>":keyW,
 		strW==NULL?L"<NULL>":strW);
+#endif
 }
 
 /**
