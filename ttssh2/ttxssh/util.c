@@ -402,6 +402,7 @@ HFONT UTIL_get_lang_fixedfont(HWND hWnd, const wchar_t *UILanguageFile)
  *   - func はさらに別のスレッドで呼ぶ。
  *   - Tera Term のスレッドは、他スレッド/プロセスから SendMessage された
  *     メッセージだけを配送しながら func の完了を待つ (キューのメッセージは取り出さない)。
+ *     入力も待つ対象に入れて、待っている間に「応答なし」と判定されないようにする。
  * func の owner には、作ったウィンドウ (作れなかったときは parent) を渡す。
  */
 #define UTIL_OWNER_WINDOW_CLASS	L"TTSSHDialogOwner"
@@ -512,13 +513,16 @@ void UTIL_call_with_owner_window(HWND parent, UTILOwnerWindowCallback func, void
 	}
 
 	for (;;) {
-		DWORD ret = MsgWaitForMultipleObjects(1, &thread, FALSE, 100, QS_SENDMESSAGE);
+		// 入力 (QS_INPUT) も待つ対象に入れる。送信されたメッセージだけを待っていると、
+		// 5 秒ほどで Windows に「応答なし」と判定されてしまう。
+		DWORD ret = MsgWaitForMultipleObjects(1, &thread, FALSE, 100, QS_SENDMESSAGE | QS_INPUT);
 		if (ret == WAIT_OBJECT_0 || ret == WAIT_FAILED) {
 			break;
 		}
 		// 送信されたメッセージだけを配送する (キューのメッセージは取り出さない)。
-		// 定期的に呼ぶことで「応答なし」扱いにもならない。
 		PeekMessageW(&msg, NULL, 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
+		// 届いた入力は取り出さずに確認済みにして、同じ入力で待ちがすぐに戻り続けないようにする。
+		GetQueueStatus(QS_INPUT);
 	}
 	WaitForSingleObject(thread, INFINITE);
 	CloseHandle(thread);
