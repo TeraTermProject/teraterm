@@ -214,46 +214,99 @@ static long long WriteAll(const wchar_t *filename, BOOL use_if_needed,
 	return ms;
 }
 
+/**
+ *	add, same, update の順に計測する
+ *		add		ファイルがない状態から書き込む
+ *		same	add と同じ値を書き込む
+ *		update	add と違う値を書き込む
+ *
+ *	@param	filename		ini ファイル、あれば消してから計測する
+ *	@param	use_if_needed	WriteAll() と同じ
+ *	@param	count			書き込む回数
+ *	@param	ms				[out] かかった時間(ms)
+ *							add, same, update の順
+ */
+static void MeasureAll(const wchar_t *filename, BOOL use_if_needed,
+					   int count, long long ms[3])
+{
+	DeleteFileW(filename);
+	ms[0] = WriteAll(filename, use_if_needed, 0, &count, 0);
+	ms[1] = WriteAll(filename, use_if_needed, 0, &count, 0);
+	ms[2] = WriteAll(filename, use_if_needed, 1, &count, 0);
+}
+
+/**
+ *	計測の結果を表示する
+ *	各回の時間と、いちばん短い時間を並べる
+ *
+ *	@param	name		関数名
+ *	@param	ms			MeasureAll() で計測した時間(ms)
+ *	@param	rounds		計測した回数
+ *	@param	same_note	same の説明
+ */
+static void PrintResult(const char *name, const long long (*ms)[3],
+						int rounds, const char *same_note)
+{
+	const char *const labels[3] = {"add   ", "same  ", "update"};
+	const char *const notes[3] = {"no file", same_note, "all write"};
+
+	printf("%s\n", name);
+	printf("  %-18s", "");
+	for (int r = 0; r < rounds; r++) {
+		printf(" %6d", r + 1);
+	}
+	printf("    min\n");
+	for (int i = 0; i < 3; i++) {
+		char note[32];
+		snprintf(note, sizeof(note), "(%s)", notes[i]);
+		printf("  %s %-11s", labels[i], note);
+		long long min_ms = ms[0][i];
+		for (int r = 0; r < rounds; r++) {
+			printf(" %6lld", ms[r][i]);
+			if (ms[r][i] < min_ms) {
+				min_ms = ms[r][i];
+			}
+		}
+		printf(" %6lld ms\n", min_ms);
+	}
+}
+
 TEST_F(IniFileTest, Performance)
 {
 	const wchar_t *f = filename.c_str();
-	// 最初の計測を行う時間(ms)
+	// 書き込む回数を決めるための時間(ms)
 	const long long measure_ms = 3 * 1000;
+	// 計測をくり返す回数
+	const int rounds = 3;
 
-	// 2つの関数を同じ条件で計測する
-	//   add    ファイルがない状態から書き込む
-	//   same   add と同じ値を書き込む
-	//   update add と違う値を書き込む
-
-	// WritePrivateProfileStringW()
-	//   add は measure_ms の間に書き込めた回数を数える
-	//   その回数を、ほかの計測の回数にする
+	// 書き込む回数を決める
+	//   WritePrivateProfileStringW() で、ファイルがない状態から
+	//   measure_ms の間に書き込めた回数にする
 	ASSERT_FALSE(Exists());
 	int count = INT_MAX;
-	const long long api_add = WriteAll(f, FALSE, 0, &count, measure_ms);
+	WriteAll(f, FALSE, 0, &count, measure_ms);
 	ASSERT_GT(count, 0);
-	const long long api_same = WriteAll(f, FALSE, 0, &count, 0);
-	const long long api_update = WriteAll(f, FALSE, 1, &count, 0);
 
-	// ファイルがない状態に戻す
-	ASSERT_TRUE(DeleteFileW(f));
-	ASSERT_FALSE(Exists());
-
-	// WritePrivateProfileStringWifNeeded()
-	const long long add = WriteAll(f, TRUE, 0, &count, 0);
-	const long long same = WriteAll(f, TRUE, 0, &count, 0);
-	const long long update = WriteAll(f, TRUE, 1, &count, 0);
+	// 2つの関数を同じ条件で、くり返し計測する
+	//   計測する順序の影響を減らすため、回ごとに順序を入れ替える
+	long long api[rounds][3];
+	long long needed[rounds][3];
+	for (int r = 0; r < rounds; r++) {
+		if (r % 2 == 0) {
+			MeasureAll(f, FALSE, count, api[r]);
+			MeasureAll(f, TRUE, count, needed[r]);
+		}
+		else {
+			MeasureAll(f, TRUE, count, needed[r]);
+			MeasureAll(f, FALSE, count, api[r]);
+		}
+	}
 
 	printf("\n");
 	printf("count %d\n", count);
-	printf("WritePrivateProfileStringW()\n");
-	printf("  add    (no file)      %5lld ms\n", api_add);
-	printf("  same   (all write)    %5lld ms\n", api_same);
-	printf("  update (all write)    %5lld ms\n", api_update);
-	printf("WritePrivateProfileStringWifNeeded()\n");
-	printf("  add    (no file)      %5lld ms\n", add);
-	printf("  same   (no write)     %5lld ms\n", same);
-	printf("  update (all write)    %5lld ms\n", update);
+	PrintResult("WritePrivateProfileStringW()", api, rounds, "all write");
+	PrintResult("WritePrivateProfileStringWifNeeded()", needed, rounds,
+				"no write");
 
 	// 最初と最後のキーを確認する
 	wchar_t *app = NULL;
