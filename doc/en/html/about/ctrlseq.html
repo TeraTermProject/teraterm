@@ -115,7 +115,9 @@
 <tr><td>ESC ]</td>	<td>OSC</td>	<td> Operating System Command. Introduces a <a href="#OSC">OSC Sequence</a>. </td></tr>
 <tr><td>ESC ^</td>	<td>PM</td>	<td> Privacy Message. Introduces a <a href="#PM">PM Sequence</a>. </td></tr>
 <tr><td>ESC _</td>	<td>APC</td>	<td> Application Program Command. Introduces a <a href="#APC">APC Sequence</a>. </td></tr>
-<tr><td>ESC c</td>	<td>RIS</td>	<td> Terminal Full Reset. </td>
+<tr><td id="RIS">ESC c</td>	<td>RIS</td>	<td> Terminal Full Reset. Resets the screen, the scrollback buffer and modes to their initial state.<br>
+  A real terminal also resets its hardware, but Tera Term does not reset the serial port.
+  To reset the serial port, use <a href="../menu/control.html">[Control] Reset port</a>.</td></tr>
 <tr><td>ESC g</td>	<td>-</td>	<td> Visible Bell. </td>
 <tr><td>ESC n</td>	<td>LS2</td>	<td> Maps G2 character set into GL. </td></tr>
 <tr><td>ESC o</td>	<td>LS3</td>	<td> Maps G3 character set into GL. </td></tr>
