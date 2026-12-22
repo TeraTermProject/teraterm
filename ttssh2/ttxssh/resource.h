@@ -247,6 +247,7 @@
 #define IDC_RECEIVEFILE_FROM_LABEL      1254
 #define IDC_SCP_PROGRESS_BYTE_LABEL     1255
 #define IDC_SCP_PROGRESS_TIME_LABEL     1256
+#define IDC_PASSWD_CHANGEREQ_PROMPT     1257
 
 // Next default values for new objects
 //
@@ -254,7 +255,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        118
 #define _APS_NEXT_COMMAND_VALUE         40001
-#define _APS_NEXT_CONTROL_VALUE         1257
+#define _APS_NEXT_CONTROL_VALUE         1258
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif
