@@ -526,14 +526,7 @@ static BOOL cBlowfish_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int b
 
 void CRYPT_set_random_data(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
-	int ret;
-
-	// OpenSSL 1.1.1を使った場合、WindowsMeでは RAND_bytes() の呼び出しで落ちる。
-	logprintf(LOG_LEVEL_VERBOSE, "%s: RAND_bytes call", __FUNCTION__);
-	ret = RAND_bytes(buf, bytes);
-	if (ret < 0) {
-		logprintf(LOG_LEVEL_ERROR, "%s: RAND_bytes error(%d)", __FUNCTION__, ret);
-	}
+	arc4random_buf(buf, bytes);
 }
 
 void CRYPT_initialize_random_numbers(PTInstVar pvar)
@@ -895,15 +888,7 @@ int CRYPT_choose_session_key(PTInstVar pvar,
 
 		free(session_buf);
 
-		// 乱数を取得できなかったときは、そのバッファを鍵として使わない
-		if (RAND_bytes(pvar->crypt_state.sender_cipher_key,
-		               SSH_SESSION_KEY_LENGTH) != 1) {
-			char tmp[80];
-			_snprintf_s(tmp, sizeof(tmp), _TRUNCATE,
-			            "%s: RAND_bytes error", __FUNCTION__);
-			notify_fatal_error(pvar, tmp, TRUE);
-			return 0;
-		}
+		arc4random_buf(pvar->crypt_state.sender_cipher_key, SSH_SESSION_KEY_LENGTH);
 		memcpy(pvar->crypt_state.receiver_cipher_key,
 		       pvar->crypt_state.sender_cipher_key,
 		       SSH_SESSION_KEY_LENGTH);
