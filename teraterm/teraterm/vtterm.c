@@ -5582,7 +5582,7 @@ static int MakeMouseReportStr(char *buff, size_t buffsize, int mb, int x, int y)
 			tmpy[1] = 0;
 		}
 		else {
-			tmpy[0] = ((x >> 6) & 0x1f) | 0xc0;
+			tmpy[0] = ((y >> 6) & 0x1f) | 0xc0;
 			tmpy[1] = (y & 0x3f) | 0x80;
 			tmpy[2] = 0;
 		}
