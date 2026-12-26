@@ -4525,7 +4525,7 @@ public_error:
 					"TTSSH",
 					"MSG_WARNING", L"WARNING",
 					"MSG_SAVE_PRIVATEKEY_EMPTY_WARN", L"Are you sure that you want to use a empty passphrase?",
-					MB_OK | MB_ICONEXCLAMATION
+					MB_YESNO | MB_ICONEXCLAMATION
 				};
 				ret = TTMessageBoxW(dlg, &info, pvar->ts->UILanguageFileW);
 				if (ret == IDNO)
