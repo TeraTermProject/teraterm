@@ -617,7 +617,7 @@ MSG_INI_WRITE_ERROR=ini dosyası yazılamıyor.
 DLG_SENDFILE_READING_METHOD_TITLE=Dosya okuma yöntemi
 DLG_SENDFILE_READING_METHOD_BULK=&Toplu okuma
 DLG_SENDFILE_READING_METHOD_SEQUENTIAL=&Sıralı okuma
-DLG_SENDFILE_READING_METOHD_TOOLTIP=Toplu okuma:\n- Dosyadan okurken gönder.\n- Metin dosyası ACP kodlaması olarak okunur ve otomatik olarak belirlenmez.\nSıralı okuma:\n- Dosya belleğe okunur ve sonra gönderilir.\n- Metin dosyalarının kodlaması otomatik olarak belirlenir.\n
+DLG_SENDFILE_READING_METOHD_TOOLTIP=Toplu okuma:\n- Dosya belleğe okunur ve sonra gönderilir.\n- Metin dosyası ACP kodlaması olarak okunur ve otomatik olarak belirlenmez.\nSıralı okuma:\n- Dosyadan okurken gönder.\n- Metin dosyalarının kodlaması otomatik olarak belirlenir.\n
 DLG_SENDFILE_BINARY=&İkili
 
 ; receivefile
