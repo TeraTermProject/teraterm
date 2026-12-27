@@ -93,6 +93,10 @@
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1576" target="_blank">issue #1576</a>)
       </li>
       <li>
+        Formats in the folder part of the log file name are now also expanded, e.g. <code>%Y%m%d\%H%M%S.log</code>.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/241" target="_blank">issue #241</a>)
+      </li>
+      <li>
         MACRO: Added the &lt;logging dialog show state&gt; parameter to the <a href="../macro/command/logopen.html">logopen</a> command to show the dialog box in its normal state.
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1576" target="_blank">issue #1576</a>)
       </li>
@@ -108,6 +112,11 @@
       <li>
         Fixed an issue where the mouse pointer's Y coordinate was incorrectly reported for rows 96 and beyond in xterm (UTF-8) extended mouse mode.
         (<a href="https://github.com/TeraTermProject/teraterm/issue/1726" target="_blank">issue #1726</a>)
+      </li>
+      <li>
+        Fixed an issue where a folder specified in <a href="../menu/setup-additional-log.html#LogDefaultName">Default log file name</a> was ignored.
+        This bug was introduced in 5.0.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/241" target="_blank">issue #241</a>)
       </li>
     </ul>
   </li>
