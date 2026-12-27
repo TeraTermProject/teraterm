@@ -2987,11 +2987,9 @@ void CVTWindow::OnSysCommand(WPARAM nID, LPARAM lParam)
 		// now getting host address (see CommOpen() in commlib.c)
 		::PostMessage(HVTWin,WM_SYSCOMMAND,nID,lParam);
 	}
-#if 0
 	else {
-		TTCFrameWnd::OnSysCommand(nID,lParam);
+		DefWindowProc(WM_SYSCOMMAND, nID, lParam);
 	}
-#endif
 }
 
 void CVTWindow::OnSysKeyDown(WPARAM nChar, UINT nRepCnt, UINT nFlags)
@@ -5466,7 +5464,6 @@ LRESULT CVTWindow::Proc(UINT msg, WPARAM wp, LPARAM lp)
 		break;
 	case WM_SYSCOMMAND:
 		OnSysCommand(wp, lp);
-		DefWindowProc(msg, wp, lp);
 		break;
 	case WM_SYSKEYDOWN:
 		OnSysKeyDown(wp, LOWORD(lp), HIWORD(lp));
