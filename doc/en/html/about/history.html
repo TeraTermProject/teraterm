@@ -35,12 +35,14 @@
 
 <h3 id="teraterm_5.7.3">YYYY.MM.DD (Ver 5.7.3 not released yet)</h3>
 <ul class="history">
-  <!--li>Changes
+  <li>Changes
     <ul>
       <li>
+        Formats in the folder part of the log file name are now also expanded, e.g. <code>%Y%m%d\%H%M%S.log</code>.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/241" target="_blank">issue #241</a>)
       </li>
     </ul>
-  </li-->
+  </li>
 
   <li>Bug fixes
     <ul>
@@ -54,12 +56,9 @@
         (<a href="https://github.com/TeraTermProject/teraterm/issue/1726" target="_blank">issue #1726</a>)
       </li>
       <li>
-        Fixed an issue where a folder in the log file name was ignored.
-        A folder could not be specified in <a href="../menu/setup-additional-log.html#LogDefaultName">Default log file name</a>,
-        and the folder part of a relative path specified with the <a href="../macro/command/logopen.html">logopen</a> macro command was dropped.
+        Fixed an issue where a folder specified in <a href="../menu/setup-additional-log.html#LogDefaultName">Default log file name</a> was ignored.
         This bug was introduced in 5.0.
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/241" target="_blank">issue #241</a>)<br>
-        Formats can also be used in the folder part, e.g. <code>%Y%m%d\%H%M%S.log</code>.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/241" target="_blank">issue #241</a>)
       </li>
     </ul>
   </li>
