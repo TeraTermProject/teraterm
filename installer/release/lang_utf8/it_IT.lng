@@ -623,7 +623,7 @@ MSG_INI_WRITE_ERROR=Impossibile scrivere il file ini.
 DLG_SENDFILE_READING_METHOD_TITLE=Metodo lettura file
 DLG_SENDFILE_READING_METHOD_BULK=Lett&ura contemporanea
 DLG_SENDFILE_READING_METHOD_SEQUENTIAL=Lettura se&quenziale
-DLG_SENDFILE_READING_METOHD_TOOLTIP=Lettura contemporanea:\n- Invia durante la lettura da un file.\n- Il file testo viene letto come codifica ACP e non è determinata automaticamente.\nLettura sequenziale:\n- Il file è letto in memoria e quindi inviato.\n- La codifica del file testo è determinata automaticamente.\n
+DLG_SENDFILE_READING_METOHD_TOOLTIP=Lettura contemporanea:\n- Il file è letto in memoria e quindi inviato.\n- Il file testo viene letto come codifica ACP e non è determinata automaticamente.\nLettura sequenziale:\n- Invia durante la lettura da un file.\n- La codifica del file testo è determinata automaticamente.\n
 DLG_SENDFILE_BINARY=&Binario
 
 ; receivefile

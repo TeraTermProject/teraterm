@@ -623,7 +623,7 @@ MSG_INI_WRITE_ERROR=இனி கோப்பை எழுத முடியா
 DLG_SENDFILE_READING_METHOD_TITLE=File reading method
 DLG_SENDFILE_READING_METHOD_BULK=B&ulk read
 DLG_SENDFILE_READING_METHOD_SEQUENTIAL=Se&quential read
-DLG_SENDFILE_READING_METOHD_TOOLTIP=Bulk read:\n- Send while reading from a file.\n- Textfile is read as ACP encoding and is not automatically determined.\nSequencal read:\n- File is read into memory and then sent.\n- Encoding of text files is automatically determined.\n
+DLG_SENDFILE_READING_METOHD_TOOLTIP=Bulk read:\n- File is read into memory and then sent.\n- Textfile is read as ACP encoding and is not automatically determined.\nSequential read:\n- Send while reading from a file.\n- Encoding of text files is automatically determined.\n
 DLG_SENDFILE_BINARY=&Binary
 
 ; receivefile
