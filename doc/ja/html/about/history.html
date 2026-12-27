@@ -4536,7 +4536,7 @@
         変更前は、例えば host.example.com のホスト鍵が known_hosts に記録されていても Host.example.com へ接続すると未知のホストとして扱われ、ホスト鍵が重複して追加されていた。
       </li>
       <li>
-        パスワード変更ダイアログに、サーバから送られたメッセージ(パスワードの条件など)を表示するようにした。
+        SSH_MSG_USERAUTH_PASSWD_CHANGEREQ を受信したときのパスワード変更ダイアログに、サーバから送られたプロンプトを表示するようにした。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/101" target="_blank">issue #101</a>)
       </li>
     </ul>
