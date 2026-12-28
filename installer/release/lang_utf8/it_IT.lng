@@ -617,11 +617,19 @@ MSG_INI_ERROR=Tera Term: errore
 MSG_INI_WRITE_ERROR=Impossibile scrivere il file ini.
 
 ; sendfile
+DLG_SENDFILE_FILENAME_TITLE=&Filename (drop file in this dialog)
 DLG_SENDFILE_READING_METHOD_TITLE=Metodo lettura file
 DLG_SENDFILE_READING_METHOD_BULK=Lett&ura contemporanea
 DLG_SENDFILE_READING_METHOD_SEQUENTIAL=Lettura se&quenziale
 DLG_SENDFILE_READING_METOHD_TOOLTIP=Lettura contemporanea:\n- Il file è letto in memoria e quindi inviato.\n- Il file testo viene letto come codifica ACP e non è determinata automaticamente.\nLettura sequenziale:\n- Invia durante la lettura da un file.\n- La codifica del file testo è determinata automaticamente.\n
 DLG_SENDFILE_BINARY=&Binario
+DLG_SENDFILE_DELAYTYPE_TITLE=&Delay type
+DLG_SENDFILE_SEND_SIZE_TITLE=&Send size (bytes)
+DLG_SENDFILE_DELAYTIME_TITLE=D&elay time (ms)
+DLG_SENDFILE_DELAYTYPE_NO_DELAY=no delay
+DLG_SENDFILE_DELAYTYPE_PER_CHAR=per character
+DLG_SENDFILE_DELAYTYPE_PER_LINE=per line
+DLG_SENDFILE_DELAYTYPE_PER_SENDSIZE=per sendsize
 
 ; receivefile
 DLG_RECVFILE_FILENAME_TITLE=&Nome file (trascina il file in questa finestra di dialogo)

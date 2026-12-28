@@ -617,11 +617,19 @@ MSG_INI_ERROR=Tera Term: エラー
 MSG_INI_WRITE_ERROR=iniファイルに書き込みができません
 
 ; sendfile
+DLG_SENDFILE_FILENAME_TITLE=ファイル名(dialogにファイルをドロップ)(&F)
 DLG_SENDFILE_READING_METHOD_TITLE=ファイルの読み込み方法
 DLG_SENDFILE_READING_METHOD_BULK=バルク(一括)読み込み(&U)
 DLG_SENDFILE_READING_METHOD_SEQUENTIAL=シーケンシャル(逐次)読み込み(&Q)
 DLG_SENDFILE_READING_METOHD_TOOLTIP=Bulk read:\n・ファイルをメモリに読み込んでから送信する\n・テキストファイルのエンコードは自動判定される\nSequential read:\n・ファイルから読み込みながら送信する\n・テキストファイルはACPとして読み込み,エンコードは自動判定されない
 DLG_SENDFILE_BINARY=バイナリ(&B)
+DLG_SENDFILE_DELAYTYPE_TITLE=ディレイ処理(&D)
+DLG_SENDFILE_SEND_SIZE_TITLE=送信サイズ(&S) (bytes)
+DLG_SENDFILE_DELAYTIME_TITLE=ディレイ時間(&E) (ms)
+DLG_SENDFILE_DELAYTYPE_NO_DELAY=ディレイなし
+DLG_SENDFILE_DELAYTYPE_PER_CHAR=1文字ごと
+DLG_SENDFILE_DELAYTYPE_PER_LINE=1行ごと
+DLG_SENDFILE_DELAYTYPE_PER_SENDSIZE=指定送信文字数ごと
 
 ; receivefile
 DLG_RECVFILE_FILENAME_TITLE=受信ファイル名(dialogにファイルをドロップ)(&R)

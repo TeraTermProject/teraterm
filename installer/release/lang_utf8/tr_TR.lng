@@ -617,11 +617,19 @@ MSG_INI_ERROR=Tera Term: Hata
 MSG_INI_WRITE_ERROR=ini dosyası yazılamıyor.
 
 ; sendfile
+DLG_SENDFILE_FILENAME_TITLE=&Filename (drop file in this dialog)
 DLG_SENDFILE_READING_METHOD_TITLE=Dosya okuma yöntemi
 DLG_SENDFILE_READING_METHOD_BULK=&Toplu okuma
 DLG_SENDFILE_READING_METHOD_SEQUENTIAL=&Sıralı okuma
 DLG_SENDFILE_READING_METOHD_TOOLTIP=Toplu okuma:\n- Dosya belleğe okunur ve sonra gönderilir.\n- Metin dosyası ACP kodlaması olarak okunur ve otomatik olarak belirlenmez.\nSıralı okuma:\n- Dosyadan okurken gönder.\n- Metin dosyalarının kodlaması otomatik olarak belirlenir.\n
 DLG_SENDFILE_BINARY=&İkili
+DLG_SENDFILE_DELAYTYPE_TITLE=&Delay type
+DLG_SENDFILE_SEND_SIZE_TITLE=&Send size (bytes)
+DLG_SENDFILE_DELAYTIME_TITLE=D&elay time (ms)
+DLG_SENDFILE_DELAYTYPE_NO_DELAY=no delay
+DLG_SENDFILE_DELAYTYPE_PER_CHAR=per character
+DLG_SENDFILE_DELAYTYPE_PER_LINE=per line
+DLG_SENDFILE_DELAYTYPE_PER_SENDSIZE=per sendsize
 
 ; receivefile
 DLG_RECVFILE_FILENAME_TITLE=&Dosya adı (bu iletişim kutusuna dosyayı sürükleyin)
