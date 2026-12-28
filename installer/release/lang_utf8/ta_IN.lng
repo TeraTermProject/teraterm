@@ -534,6 +534,8 @@ DLG_FOPT_TIMESTAMP_UTC=UTC
 DLG_FOPT_TIMESTAMP_ELAPSED_LOGGING=கடந்த நேரம் (பதிவு செய்தல்)
 DLG_FOPT_TIMESTAMP_ELAPSED_CONNECTION=கடந்த நேரம் (இணைப்பு)
 
+DLG_FOPT=விருப்பம்
+
 DLG_XOPT=விருப்பம்
 DLG_XOPT_CHECKSUM=சரிபார்தொகை
 DLG_XOPT_CRC=&சிஆர்சி
