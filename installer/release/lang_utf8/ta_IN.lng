@@ -540,6 +540,8 @@ DLG_FOPT_LOGGINGDIALOG_HIDDEN=மறைக்கப்பட்டது
 DLG_FOPT_LOGGINGDIALOG_MINIMIZED=சிறிதாக்கப்பட்டது
 DLG_FOPT_LOGGINGDIALOG_NORMAL=இயல்பானது
 
+DLG_FOPT=விருப்பம்
+
 DLG_XOPT=விருப்பம்
 DLG_XOPT_CHECKSUM=சரிபார்தொகை
 DLG_XOPT_CRC=&சிஆர்சி
