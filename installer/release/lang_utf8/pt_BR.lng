@@ -183,6 +183,7 @@ DLG_TABSHEET_TITLE_FONT=Fonte
 DLG_TABSHEET_TITLE_ENCODING=Codificação
 DLG_TABSHEET_TITLE_THEME=Tema
 DLG_TABSHEET_TITLE_MOUSE=Mouse
+DLG_TABSHEET_TITLE_FONT_TEK=Font(TEK)
 
 DLG_TAB_GENERAL_CLICKURL=&Ativar URL clicável
 DLG_TAB_GENERAL_DISABLESENDBREAK=Desativar atalho para &enviar break
@@ -290,6 +291,7 @@ DLG_TAB_FONT_VTWINFONT=Fonte da &janela VT
 DLG_TAB_FONT_BTN_SELECT=&Selecionar...
 DLG_TAB_FONT_VTFONT_TITLE=API para desenho
 DLG_TAB_FONT_DLGFONT=Fonte do &diálogo
+DLG_TAB_FONT_TEKFONT=TEK Font
 DLG_TAB_FONT_BTN_DEFAULT=&Padrão
 DLG_TAB_FONT_CODEPAGE_LABEL=&Página de código para conversão de caracteres(Auto when 0, %d)
 DLG_TAB_FONT_LIST_PRO_FONTS_VT=Listar fontes &proporcionais no diálogo de fontes
