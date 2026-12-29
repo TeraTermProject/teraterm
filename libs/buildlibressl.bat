@@ -5,11 +5,11 @@ pushd libressl
 
 
 rem architecture for VsDevCmd.bat
-if "%TARGET%" == "" (set TARGET=Win32)
-if "%TARGET%" == "Win32" (set ARCHITECTURE=x86)
-if "%TARGET%" == "x64"   (set ARCHITECTURE=x64)
-if "%TARGET%" == "ARM64" (set ARCHITECTURE=arm64)
-if "%TARGET%" == "ARM64" if "%HOST_ARCHITECTURE%" == "" (set HOST_ARCHITECTURE=amd64)
+if "%TARGET_PLATFORM%" == "" (set TARGET_PLATFORM=Win32)
+if "%TARGET_PLATFORM%" == "Win32" (set ARCHITECTURE=x86)
+if "%TARGET_PLATFORM%" == "x64"   (set ARCHITECTURE=x64)
+if "%TARGET_PLATFORM%" == "ARM64" (set ARCHITECTURE=arm64)
+if "%TARGET_PLATFORM%" == "ARM64" if "%HOST_ARCHITECTURE%" == "" (set HOST_ARCHITECTURE=amd64)
 
 
 rem Find Visual Studio
@@ -46,22 +46,22 @@ goto fail
 
 rem Generate Makefile
 :vs2019
-set CMAKE_PARAMETER=-G "Visual Studio 16 2019" -A %TARGET% -B build\%TARGET%
+set CMAKE_PARAMETER=-G "Visual Studio 16 2019" -A %TARGET_PLATFORM% -B build\%TARGET_PLATFORM%
 goto gen_end
 
 :vs2022
-set CMAKE_PARAMETER=-G "Visual Studio 17 2022" -A %TARGET% -B build\%TARGET%
+set CMAKE_PARAMETER=-G "Visual Studio 17 2022" -A %TARGET_PLATFORM% -B build\%TARGET_PLATFORM%
 goto gen_end
 
 :vs2026
-set CMAKE_PARAMETER=-G "Visual Studio 18 2026" -A %TARGET% -B build\%TARGET%
+set CMAKE_PARAMETER=-G "Visual Studio 18 2026" -A %TARGET_PLATFORM% -B build\%TARGET_PLATFORM%
 goto gen_end
 
 :gen_end
 
 cmake -DMSVC=on -DUSE_STATIC_MSVC_RUNTIMES=on %CMAKE_PARAMETER%
-cmake --build build\%TARGET% --target crypto --config Debug
-cmake --build build\%TARGET% --target crypto --config Release
+cmake --build build\%TARGET_PLATFORM% --target crypto --config Debug
+cmake --build build\%TARGET_PLATFORM% --target crypto --config Release
 
 
 :end

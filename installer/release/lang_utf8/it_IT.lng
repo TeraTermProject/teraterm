@@ -1,6 +1,6 @@
 ﻿[Info]
 language=Italian
-date=2026-11-15 by TeraTerm Project
+date=2026-12-29 by TeraTerm Project
 contributor=R.B. (2026-12-10)
 
 [Tera Term]
@@ -184,6 +184,7 @@ DLG_TABSHEET_TITLE_ENCODING=Codifica
 DLG_TABSHEET_TITLE_THEME=Tema
 DLG_TABSHEET_TITLE_MOUSE=Mouse
 DLG_TABSHEET_TITLE_FONT_TEK=Font (TEK)
+DLG_TABSHEET_TITLE_UI=UI
 
 DLG_TAB_GENERAL_CLICKURL=Abilita URL cliccabil&e
 DLG_TAB_GENERAL_DISABLESENDBREAK=Disabilita a&cceleratore invio break
@@ -337,6 +338,7 @@ DLG_FILETRANS_FILENAME=Nome file:
 DLG_FILETRANS_FULLPATH=Percorso completo:
 DLG_FILETRANS_TRNAS=Byte trasferiti:
 DLG_FILETRANS_ELAPSED=Tempo trascorso:
+DLG_FILETRANS_HIDEDIALOG=Nascon&di finestra
 DLG_FILETRANS_START=&Avvia
 DLG_FILETRANS_PAUSE=&Ferma
 DLG_FILETRANS_CLOSE=Chiudi
@@ -467,13 +469,19 @@ DLG_TERM_KANJISEND=Codifica (trasmissio&ne)
 DLG_TERM_KANASEND=Kana me&zza larghezza
 DLG_TERM_KIN=Kanji i&n:
 DLG_TERM_KOUT=Kanji &out:
+DLG_ENCODING_KANJI=R&eceive
+DLG_ENCODING_KANJISEND=Tra&nsmit (Use different encoding)
 DLG_CODING_DECSP_UNICODE_TO_DEC=Mappatura Unicode in DEC grafica speciale
 DLG_CODING_UNICODE_TO_DEC_BOXDRAWING=Carattere disegno box (U+2500-U+257F)
 DLG_CODING_UNICODE_TO_DEC_PUNCTUATION=Punteggiatura, elementi blocco, ombra
 DLG_CODING_UNICODE_TO_DEC_MIDDLEDOT=Punti mezzani (U+00B7,U+2024,U+2219)
-DLG_CODING_DEC_TO_UNICODE=Mappatura DEC grafica speciale in Unicode
+DLG_CODING_DECSP_DEC_TO_UNICODE=Mappatura DEC grafica speciale in Unicode
 DLG_CODING_DECSP_DO_NOT_MAP=Non mappare
+DLG_ENCODING_AMBIGUOUS_CHAR_WIDTH=Ambiguous Characters width
+DLG_ENCODING_EMOJI_CHAR_WIDTH=Override Emoji Characters width
 DLG_ENCODING_CHAR_WIDTH_PER_CHAR=Sostituisci larghezza carattere per carattere
+DLG_ENCODING_JIS_RCV=Receive
+DLG_ENCODING_JIS_SEND=Transmit
 DLG_WIN_TITLE=Finestra
 DLG_WIN_TEK_TITLE=Finestra (TEK)
 DLG_WIN_TITLELABEL=&Titolo:
@@ -539,6 +547,8 @@ DLG_FOPT_LOGGINGDIALOG=&Finestra registrazione
 DLG_FOPT_LOGGINGDIALOG_HIDDEN=Nascosta
 DLG_FOPT_LOGGINGDIALOG_MINIMIZED=Ridotta a icona
 DLG_FOPT_LOGGINGDIALOG_NORMAL=Normale
+
+DLG_FOPT=Opzione
 
 DLG_XOPT=Opzione
 DLG_XOPT_CHECKSUM=Check&sum
@@ -620,11 +630,19 @@ MSG_INI_ERROR=Tera Term: errore
 MSG_INI_WRITE_ERROR=Impossibile scrivere il file ini.
 
 ; sendfile
+DLG_SENDFILE_FILENAME_TITLE=&Filename (drop file in this dialog)
 DLG_SENDFILE_READING_METHOD_TITLE=Metodo lettura file
 DLG_SENDFILE_READING_METHOD_BULK=Lett&ura contemporanea
 DLG_SENDFILE_READING_METHOD_SEQUENTIAL=Lettura se&quenziale
-DLG_SENDFILE_READING_METOHD_TOOLTIP=Lettura contemporanea:\n- Invia durante la lettura da un file.\n- Il file testo viene letto come codifica ACP e non è determinata automaticamente.\nLettura sequenziale:\n- Il file è letto in memoria e quindi inviato.\n- La codifica del file testo è determinata automaticamente.\n
+DLG_SENDFILE_READING_METOHD_TOOLTIP=Lettura contemporanea:\n- Il file è letto in memoria e quindi inviato.\n- La codifica del file testo è determinata automaticamente.\nLettura sequenziale:\n- Invia durante la lettura da un file.\n- Il file testo viene letto come codifica ACP e non è determinata automaticamente.\n
 DLG_SENDFILE_BINARY=&Binario
+DLG_SENDFILE_DELAYTYPE_TITLE=&Delay type
+DLG_SENDFILE_SEND_SIZE_TITLE=&Send size (bytes)
+DLG_SENDFILE_DELAYTIME_TITLE=D&elay time (ms)
+DLG_SENDFILE_DELAYTYPE_NO_DELAY=no delay
+DLG_SENDFILE_DELAYTYPE_PER_CHAR=per character
+DLG_SENDFILE_DELAYTYPE_PER_LINE=per line
+DLG_SENDFILE_DELAYTYPE_PER_SENDSIZE=per sendsize
 
 ; receivefile
 DLG_RECVFILE_FILENAME_TITLE=&Nome file (trascina il file in questa finestra di dialogo)
@@ -658,6 +676,7 @@ MENU_SSH=SS&H...
 MENU_SSH_AUTH=Autenticazione SSH...
 MENU_SSH_FORWARD=In&oltro SSH...
 MENU_SSH_KEYGEN=Gene&razione chiave SSH...
+MENU_SSH_SCP=SS&H SCP...
 
 ; dlg about
 DLG_ABOUT_TITLE=Info su TTSSH
@@ -1062,6 +1081,7 @@ MSG_SSH_SCP_FILEOPEN_WRITE_ERROR=Impossibile aprire il file in scrittura: %s %s
 MSG_SSH_SCP_CONFIRM_TITLE=TTSSH: conferma
 MSG_SSH_SCP_ERROR_TITLE=TTSSH: errore SCP
 MSG_SSH_SCP_ERROR_INIT_TITLE=TTSSH: errore SCP (SCP_INIT)
+MSG_SSH_SCP_ERROR_MISC=%s
 
 ; ttxssh.c
 MSG_UNKNOWN_OPTION_ERROR=Opzione riga di comando non riconosciuta: %s
@@ -1257,7 +1277,7 @@ MSG_ERROR_WINCLASS=Impossibile registrare la classe finestra.\n
 FILEDLG_MACRO_TITLE=Selezione file macro
 FILEDLG_MACRO_FILTER=File macro file (*.ttl)\0*.ttl\0Tutti i file (*.*)\0*.*\0\0
 FILEDLG_KEY_TITLE=Selezione file chiave privata
-FILEDLG_KEY_FILTER=File identità\0identity;id_rsa;id_dsa\0identità (RSA1)\0identità\0id_rsa (SSH2)\0id_rsa\0id_dsa (SSH2)\0id_dsa\0Tutti i file (*.*)\0*.*\0\0
+FILEDLG_KEY_FILTER=File identità\0identity;id_rsa;id_dsa\0identità (RSA1)\0identity\0id_rsa (SSH2)\0id_rsa\0id_dsa (SSH2)\0id_dsa\0Tutti i file (*.*)\0*.*\0\0
 FILEDLG_TERATERM_TITLE=Selezione file eseguibile Tera Term
 FILEDLG_TERATERM_FILTER=File eseguibile (*.exe)\0*.exe\0Tutti i file (*.*)\0*.*\0\0
 FILEDLG_INI_TITLE=Selezione file configurazione

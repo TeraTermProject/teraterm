@@ -12,9 +12,6 @@ set(SVNVERSION_H ${CMAKE_BINARY_DIR}/teraterm/common/svnversion.h)
 set(BUILD_CONFIG ${CMAKE_BINARY_DIR}/build_config.cmake)
 set(SOURCETREEINFO ${CMAKE_CURRENT_LIST_DIR}/sourcetree_info.bat)
 set(BUILD_CONFIG_ISL ${SOURCE_DIR}/installer/build_config.isl)
-if(NOT (DEFINED ARCHITECTURE))
-  set(ARCHITECTURE "Win32")
-endif()
 
 unset(ARGS)
 if((DEFINED SVN_EXECUTABLE) AND (DEFINED ${SVN_EXECUTABLE}))
@@ -51,7 +48,6 @@ execute_process(
   --cmake ${BUILD_CONFIG}
   --bat ${SOURCETREEINFO}
   --isl ${BUILD_CONFIG_ISL}
-  --architecture ${ARCHITECTURE}
   #--verbose
   WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
   RESULT_VARIABLE rv
@@ -63,7 +59,6 @@ execute_process(
   --cmake ${BUILD_CONFIG}
   --bat ${SOURCETREEINFO}
   --isl ${BUILD_CONFIG_ISL}
-  --architecture ${ARCHITECTURE}
   #--verbose
   WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
   RESULT_VARIABLE rv

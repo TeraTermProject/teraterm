@@ -14,9 +14,9 @@ rem  - Output/build/teraterm_common
 setlocal
 
 
-rem TARGET for package
+rem TARGET_PLATFORM for package
 rem build_common.bat ‚Å‚Í Win32 ‚ðŽg‚¤
-set TARGET=Win32
+set TARGET_PLATFORM=Win32
 
 
 rem architecture for VsDevCmd.bat
@@ -84,9 +84,9 @@ goto vsend
 :vsend
 
 rem Build cygtool.dll
-devenv /%BUILD_CONF% "Release|%TARGET%" /project common_static %TERATERMSLN%
+devenv /%BUILD_CONF% "Release|%TARGET_PLATFORM%" /project common_static %TERATERMSLN%
 if ERRORLEVEL 1 goto fail
-devenv /%BUILD_CONF% "Release|%TARGET%" /project cygtool %CYGWINSLN%
+devenv /%BUILD_CONF% "Release|%TARGET_PLATFORM%" /project cygtool %CYGWINSLN%
 if ERRORLEVEL 1 goto fail
 
 
@@ -135,7 +135,7 @@ mkdir %dst%
 copy /y ..\doc\ja\teratermj.chm %dst%
 copy /y ..\doc\en\teraterm.chm %dst%
 
-copy /y ..\cygwin\Release.%TARGET%\cygtool.dll %dst%
+copy /y ..\cygwin\Release.%TARGET_PLATFORM%\cygtool.dll %dst%
 
 copy /y ..\cygwin\cygterm\cygterm.cfg %dst%
 copy /y "..\cygwin\cygterm\cygterm+.tar.gz" %dst%

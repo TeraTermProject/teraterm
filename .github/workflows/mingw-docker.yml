@@ -9,6 +9,10 @@ permissions:
 
 jobs:
   build_mingw:
+    strategy:
+      matrix:
+        arch: [i686]
+
     runs-on: ubuntu-latest
 
     steps:
@@ -61,8 +65,8 @@ jobs:
         DATE_TIME=${{ fromJson(steps.read_buildinfo.outputs.json).DATE }}_${{ fromJson(steps.read_buildinfo.outputs.json).TIME }}
         VCSVERSION=${{ fromJson(steps.read_buildinfo.outputs.json).GITVERSION }}
         RELEASE=${{ fromJson(steps.read_buildinfo.outputs.json).RELEASE }}
-        SNAPSHOT_OUTPUT=teraterm-${VERSION}-i686-${DATE_TIME}-${VCSVERSION}-mingw-snapshot
-        RELEASE_OUTPUT=teraterm-${VERSION}-i686-mingw
+        SNAPSHOT_OUTPUT=teraterm-${VERSION}-${{ matrix.arch }}-${DATE_TIME}-${VCSVERSION}-mingw-snapshot
+        RELEASE_OUTPUT=teraterm-${VERSION}-${{ matrix.arch }}-mingw
         if [ "$RELEASE" = "0" ]; then
           OUTPUT=${SNAPSHOT_OUTPUT}
         else
@@ -84,13 +88,13 @@ jobs:
           bash -c '
             set -ex
             cd libs
-            cmake -DCMAKE_GENERATOR="Unix Makefiles" -DARCHITECTURE=i686 -P buildall.cmake
+            cmake -DCMAKE_GENERATOR="Unix Makefiles" -Darch=${{ matrix.arch }} -P buildall.cmake
             cd ..
             mkdir build
             cd build
             cmake .. -G "Unix Makefiles" \
               -DCMAKE_TOOLCHAIN_FILE=../mingw.toolchain.cmake \
-              -DARCHITECTURE=i686 \
+              -Darch=${{ matrix.arch }} \
               -DSUPPORT_OLD_WINDOWS=on \
               -DCMAKE_BUILD_TYPE=Release
             make -j $(nproc)

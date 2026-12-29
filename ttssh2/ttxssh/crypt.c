@@ -217,6 +217,7 @@ BOOL CRYPT_encrypt_aead(PTInstVar pvar, unsigned char *data, unsigned int bytes,
 		            get_cipher_name(pvar->crypt_state.sender_cipher),
 		            bytes, block_size);
 		notify_fatal_error(pvar, tmp, TRUE);
+		SecureZeroMemory(data, aadlen + bytes + authlen);
 		return FALSE;
 	}
 
@@ -245,7 +246,7 @@ BOOL CRYPT_encrypt_aead(PTInstVar pvar, unsigned char *data, unsigned int bytes,
 	if (!EVP_CIPHER_CTX_ctrl(cc->evp, EVP_CTRL_GCM_IV_GEN, 1, lastiv))
 		goto err;
 
-	if (aadlen && !EVP_Cipher(cc->evp, NULL, data, aadlen) < 0)
+	if (aadlen && EVP_Cipher(cc->evp, NULL, data, aadlen) < 0)
 		goto err;
 
 	// AES-GCM では aadlen を暗号化しないので、その先だけ暗号化する
@@ -267,6 +268,8 @@ err:
 	_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
 	            get_cipher_name(pvar->crypt_state.sender_cipher));
 	notify_fatal_error(pvar, tmp, TRUE);
+	// 暗号化できなかったデータが平文のまま送信されないようにする。
+	SecureZeroMemory(data, aadlen + bytes + authlen);
 	return FALSE;
 }
 
@@ -279,8 +282,10 @@ BOOL CRYPT_decrypt_aead(PTInstVar pvar, unsigned char *data, unsigned int bytes,
 	struct sshcipher_ctx *cc = pvar->cc[MODE_IN];
 	unsigned int newbuff_len = bytes;
 
+	// 長さ 0 を成功にすると、認証データ(AEAD tag)を検証しないまま
+	// 受け入れてしまう
 	if (bytes == 0)
-		return TRUE;
+		goto err;
 
 	if (bytes % block_size) {
 		UTIL_get_lang_msg("MSG_DECRYPT_ERROR1", pvar, "%s decrypt error(1): bytes %d (%d)");
@@ -317,7 +322,7 @@ BOOL CRYPT_decrypt_aead(PTInstVar pvar, unsigned char *data, unsigned int bytes,
 	if (!EVP_CIPHER_CTX_ctrl(cc->evp, EVP_CTRL_GCM_SET_TAG, authlen, data+aadlen+bytes))
 		goto err;
 
-	if (aadlen && !EVP_Cipher(cc->evp, NULL, data, aadlen) < 0)
+	if (aadlen && EVP_Cipher(cc->evp, NULL, data, aadlen) < 0)
 		goto err;
 
 	// AES-GCM では aadlen を暗号化しないので、その先だけ復号する
@@ -339,18 +344,19 @@ err:
 	return FALSE;
 }
 
-static void no_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL no_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
+	return TRUE;
 }
 
-static void crypt_SSH2_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL crypt_SSH2_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	unsigned char *newbuff;
 	int block_size = pvar->ssh2_keys[MODE_OUT].enc.block_size;
 	char tmp[80];
 
 	if (bytes == 0)
-		return;
+		return TRUE;
 
 	if (bytes % block_size) {
 		UTIL_get_lang_msg("MSG_ENCRYPT_ERROR1", pvar,
@@ -358,13 +364,16 @@ static void crypt_SSH2_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int 
 		_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
 		            get_cipher_name(pvar->crypt_state.sender_cipher),
 		            bytes, block_size);
-		notify_fatal_error(pvar, tmp, TRUE);
-		return;
+		goto err;
 	}
 
 	if (bytes > encbufflen) {
-		if ((newbuff = realloc(encbuff, bytes)) == NULL)
-			return;
+		if ((newbuff = realloc(encbuff, bytes)) == NULL) {
+			UTIL_get_lang_msg("MSG_ENCRYPT_ERROR2", pvar, "%s encrypt error(2)");
+			_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
+			            get_cipher_name(pvar->crypt_state.sender_cipher));
+			goto err;
+		}
 		encbuff = newbuff;
 		encbufflen = bytes;
 	}
@@ -373,20 +382,27 @@ static void crypt_SSH2_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int 
 		UTIL_get_lang_msg("MSG_ENCRYPT_ERROR2", pvar, "%s encrypt error(2)");
 		_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
 		            get_cipher_name(pvar->crypt_state.sender_cipher));
-		notify_fatal_error(pvar, tmp, TRUE);
-	} else {
-		memcpy(buf, encbuff, bytes);
+		goto err;
 	}
+	memcpy(buf, encbuff, bytes);
+	return TRUE;
+
+err:
+	notify_fatal_error(pvar, tmp, TRUE);
+	// 呼び出し元は FALSE を見て送信をやめる。
+	// 念のため、暗号化できなかったデータを平文のまま残さない。
+	SecureZeroMemory(buf, bytes);
+	return FALSE;
 }
 
-static void crypt_SSH2_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL crypt_SSH2_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	unsigned char *newbuff;
 	int block_size = pvar->ssh2_keys[MODE_IN].enc.block_size;
 	char tmp[80];
 
 	if (bytes == 0)
-		return;
+		return TRUE;
 
 	if (bytes % block_size) {
 		UTIL_get_lang_msg("MSG_DECRYPT_ERROR1", pvar,
@@ -394,13 +410,16 @@ static void crypt_SSH2_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int 
 		_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
 		            get_cipher_name(pvar->crypt_state.receiver_cipher),
 		            bytes, block_size);
-		notify_fatal_error(pvar, tmp, TRUE);
-		return;
+		goto err;
 	}
 
 	if (bytes > encbufflen) {
-		if ((newbuff = malloc(bytes)) == NULL)
-			return;
+		if ((newbuff = realloc(encbuff, bytes)) == NULL) {
+			UTIL_get_lang_msg("MSG_DECRYPT_ERROR2", pvar, "%s decrypt error(2)");
+			_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
+			            get_cipher_name(pvar->crypt_state.receiver_cipher));
+			goto err;
+		}
 		encbuff = newbuff;
 		encbufflen = bytes;
 	}
@@ -409,13 +428,20 @@ static void crypt_SSH2_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int 
 		UTIL_get_lang_msg("MSG_DECRYPT_ERROR2", pvar, "%s decrypt error(2)");
 		_snprintf_s(tmp, sizeof(tmp), _TRUNCATE, pvar->UIMsg,
 		            get_cipher_name(pvar->crypt_state.receiver_cipher));
-		notify_fatal_error(pvar, tmp, TRUE);
-	} else {
-		memcpy(buf, encbuff, bytes);
+		goto err;
 	}
+	memcpy(buf, encbuff, bytes);
+	return TRUE;
+
+err:
+	notify_fatal_error(pvar, tmp, TRUE);
+	// 呼び出し元は FALSE を見て処理をやめる。
+	// 念のため、復号できなかったデータを残さない。
+	SecureZeroMemory(buf, bytes);
+	return FALSE;
 }
 
-static void c3DES_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL c3DES_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	Cipher3DESState *encryptstate = &pvar->crypt_state.enc.c3DES;
 
@@ -425,9 +451,10 @@ static void c3DES_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes
 	                 &encryptstate->k2, &encryptstate->ivec2, DES_DECRYPT);
 	DES_ncbc_encrypt(buf, buf, bytes,
 	                 &encryptstate->k3, &encryptstate->ivec3, DES_ENCRYPT);
+	return TRUE;
 }
 
-static void c3DES_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL c3DES_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	Cipher3DESState *decryptstate = &pvar->crypt_state.dec.c3DES;
 
@@ -437,22 +464,25 @@ static void c3DES_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes
 	                 &decryptstate->k2, &decryptstate->ivec2, DES_ENCRYPT);
 	DES_ncbc_encrypt(buf, buf, bytes,
 	                 &decryptstate->k1, &decryptstate->ivec1, DES_DECRYPT);
+	return TRUE;
 }
 
-static void cDES_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL cDES_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	CipherDESState *encryptstate = &pvar->crypt_state.enc.cDES;
 
 	DES_ncbc_encrypt(buf, buf, bytes,
 	                 &encryptstate->k, &encryptstate->ivec, DES_ENCRYPT);
+	return TRUE;
 }
 
-static void cDES_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL cDES_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	CipherDESState *decryptstate = &pvar->crypt_state.dec.cDES;
 
 	DES_ncbc_encrypt(buf, buf, bytes,
 	                 &decryptstate->k, &decryptstate->ivec, DES_DECRYPT);
+	return TRUE;
 }
 
 static void flip_endianness(unsigned char *cbuf, unsigned int bytes)
@@ -470,7 +500,7 @@ static void flip_endianness(unsigned char *cbuf, unsigned int bytes)
 	}
 }
 
-static void cBlowfish_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL cBlowfish_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	CipherBlowfishState *encryptstate =
 		&pvar->crypt_state.enc.cBlowfish;
@@ -479,9 +509,10 @@ static void cBlowfish_encrypt(PTInstVar pvar, unsigned char *buf, unsigned int b
 	BF_cbc_encrypt(buf, buf, bytes, &encryptstate->k, encryptstate->ivec,
 	               BF_ENCRYPT);
 	flip_endianness(buf, bytes);
+	return TRUE;
 }
 
-static void cBlowfish_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
+static BOOL cBlowfish_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
 	CipherBlowfishState *decryptstate =
 		&pvar->crypt_state.dec.cBlowfish;
@@ -490,18 +521,12 @@ static void cBlowfish_decrypt(PTInstVar pvar, unsigned char *buf, unsigned int b
 	BF_cbc_encrypt(buf, buf, bytes, &decryptstate->k, decryptstate->ivec,
 	               BF_DECRYPT);
 	flip_endianness(buf, bytes);
+	return TRUE;
 }
 
 void CRYPT_set_random_data(PTInstVar pvar, unsigned char *buf, unsigned int bytes)
 {
-	int ret;
-
-	// OpenSSL 1.1.1を使った場合、WindowsMeでは RAND_bytes() の呼び出しで落ちる。
-	logprintf(LOG_LEVEL_VERBOSE, "%s: RAND_bytes call", __FUNCTION__);
-	ret = RAND_bytes(buf, bytes);
-	if (ret < 0) {
-		logprintf(LOG_LEVEL_ERROR, "%s: RAND_bytes error(%d)", __FUNCTION__, ret);
-	}
+	arc4random_buf(buf, bytes);
 }
 
 void CRYPT_initialize_random_numbers(PTInstVar pvar)
@@ -863,8 +888,7 @@ int CRYPT_choose_session_key(PTInstVar pvar,
 
 		free(session_buf);
 
-		RAND_bytes(pvar->crypt_state.sender_cipher_key,
-		           SSH_SESSION_KEY_LENGTH);
+		arc4random_buf(pvar->crypt_state.sender_cipher_key, SSH_SESSION_KEY_LENGTH);
 		memcpy(pvar->crypt_state.receiver_cipher_key,
 		       pvar->crypt_state.sender_cipher_key,
 		       SSH_SESSION_KEY_LENGTH);
@@ -1045,11 +1069,14 @@ BOOL CRYPT_start_encryption(PTInstVar pvar, int sender_flag, int receiver_flag)
 			if (cipher) {
 				pvar->crypt_state.sender_cipher = get_cipher_id(pvar->kex->ciphers[MODE_OUT]);
 				enc = &pvar->ssh2_keys[MODE_OUT].enc;
-				cipher_init_SSH2(&pvar->cc[MODE_OUT], cipher,
-				                 enc->key, enc->key_len,
-				                 enc->iv, enc->iv_len,
-				                 CIPHER_ENCRYPT,
-				                 pvar);
+				if (cipher_init_SSH2(&pvar->cc[MODE_OUT], cipher,
+				                     enc->key, enc->key_len,
+				                     enc->iv, enc->iv_len,
+				                     CIPHER_ENCRYPT,
+				                     pvar) != 0) {
+					// エラーは cipher_init_SSH2() が通知済み
+					return FALSE;
+				}
 				pvar->crypt_state.encrypt = crypt_SSH2_encrypt;
 			}
 			else {
@@ -1091,11 +1118,14 @@ BOOL CRYPT_start_encryption(PTInstVar pvar, int sender_flag, int receiver_flag)
 			if (cipher) {
 				pvar->crypt_state.receiver_cipher = get_cipher_id(pvar->kex->ciphers[MODE_IN]);
 				enc = &pvar->ssh2_keys[MODE_IN].enc;
-				cipher_init_SSH2(&pvar->cc[MODE_IN], cipher,
-				                 enc->key, enc->key_len,
-				                 enc->iv, enc->iv_len,
-				                 CIPHER_DECRYPT,
-				                 pvar);
+				if (cipher_init_SSH2(&pvar->cc[MODE_IN], cipher,
+				                     enc->key, enc->key_len,
+				                     enc->iv, enc->iv_len,
+				                     CIPHER_DECRYPT,
+				                     pvar) != 0) {
+					// エラーは cipher_init_SSH2() が通知済み
+					return FALSE;
+				}
 				pvar->crypt_state.decrypt = crypt_SSH2_decrypt;
 			}
 			else {

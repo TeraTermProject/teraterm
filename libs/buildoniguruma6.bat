@@ -5,11 +5,11 @@ pushd oniguruma
 
 
 rem architecture for VsDevCmd.bat
-if "%TARGET%" == "" (set TARGET=Win32)
-if "%TARGET%" == "Win32" (set ARCHITECTURE=x86)
-if "%TARGET%" == "x64"   (set ARCHITECTURE=x64)
-if "%TARGET%" == "ARM64" (set ARCHITECTURE=arm64)
-if "%TARGET%" == "ARM64" if "%HOST_ARCHITECTURE%" == "" (set HOST_ARCHITECTURE=amd64)
+if "%TARGET_PLATFORM%" == "" (set TARGET_PLATFORM=Win32)
+if "%TARGET_PLATFORM%" == "Win32" (set ARCHITECTURE=x86)
+if "%TARGET_PLATFORM%" == "x64"   (set ARCHITECTURE=x64)
+if "%TARGET_PLATFORM%" == "ARM64" (set ARCHITECTURE=arm64)
+if "%TARGET_PLATFORM%" == "ARM64" if "%HOST_ARCHITECTURE%" == "" (set HOST_ARCHITECTURE=amd64)
 
 
 rem Find Visual Studio
@@ -46,23 +46,23 @@ goto fail
 
 rem Generate Makefile
 :vs2019
-cmake -G "Visual Studio 16 2019" -A %TARGET% -DBUILD_SHARED_LIBS=OFF -DMSVC_STATIC_RUNTIME=ON -S . -B build\%TARGET%
+cmake -G "Visual Studio 16 2019" -A %TARGET_PLATFORM% -DBUILD_SHARED_LIBS=OFF -DMSVC_STATIC_RUNTIME=ON -S . -B build\%TARGET_PLATFORM%
 goto gen_end
 
 :vs2022
-cmake -G "Visual Studio 17 2022" -A %TARGET% -DBUILD_SHARED_LIBS=OFF -DMSVC_STATIC_RUNTIME=ON -S . -B build\%TARGET%
+cmake -G "Visual Studio 17 2022" -A %TARGET_PLATFORM% -DBUILD_SHARED_LIBS=OFF -DMSVC_STATIC_RUNTIME=ON -S . -B build\%TARGET_PLATFORM%
 goto gen_end
 
 :vs2026
-cmake -G "Visual Studio 18 2026" -A %TARGET% -DBUILD_SHARED_LIBS=OFF -DMSVC_STATIC_RUNTIME=ON -S . -B build\%TARGET% -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+cmake -G "Visual Studio 18 2026" -A %TARGET_PLATFORM% -DBUILD_SHARED_LIBS=OFF -DMSVC_STATIC_RUNTIME=ON -S . -B build\%TARGET_PLATFORM% -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 goto gen_end
 
 :gen_end
 
 
 rem Build
-cmake --build build\%TARGET% --target onig --config Debug
-cmake --build build\%TARGET% --target onig --config Release
+cmake --build build\%TARGET_PLATFORM% --target onig --config Debug
+cmake --build build\%TARGET_PLATFORM% --target onig --config Release
 
 
 :end

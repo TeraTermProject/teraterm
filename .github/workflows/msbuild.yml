@@ -10,6 +10,7 @@ permissions:
 
 env:
   NOPAUSE: 1
+  KEEP_BUILDINFO: 1
   ORGANIZATION_ID: ${{ vars.ORGANIZATION_ID }}
   PROJECT_SLUG: teraterm
   SIGNING_POLICY_SLUG: ${{ vars.SIGNING_POLICY_SLUG }}
@@ -199,6 +200,7 @@ jobs:
         cp teraterm/common/svnversion.h installer/buildinfo/
         cp buildtools/svnrev/build_config.cmake installer/buildinfo/
         cp buildtools/svnrev/build_config.json installer/buildinfo/
+        cp buildtools/svnrev/sourcetree_info.bat installer/buildinfo/
 
     - name: Upload to artifacts (buildinfo)
       uses: actions/upload-artifact@v7
@@ -230,12 +232,6 @@ jobs:
           - windows: windows-2025
             VS_VERSION: 18
             VS_NAME: 2026
-          - arch: x86
-            TARGET: Win32
-          - arch: x64
-            TARGET: x64
-          - arch: arm64
-            TARGET: ARM64
 
     runs-on: ${{ matrix.windows }}
 
@@ -243,7 +239,6 @@ jobs:
 
     env:
       VS_VERSION: ${{ matrix.VS_VERSION }}
-      TARGET: ${{ matrix.TARGET }}
       arch: ${{ matrix.arch }}
 
     steps:
@@ -312,6 +307,7 @@ jobs:
         cp installer/buildinfo/svnversion.h teraterm/common/
         cp installer/buildinfo/build_config.cmake buildtools/svnrev/
         cp installer/buildinfo/build_config.json buildtools/svnrev/
+        cp installer/buildinfo/sourcetree_info.bat buildtools/svnrev/
 
     - name: Read buildinfo.json
       id: read_buildinfo

@@ -239,7 +239,7 @@ wchar_t *CLogPropPageDlg::MakePreviewStr(const wchar_t *format, const wchar_t *U
 		free(msg);
 	}
 
-	if (isInvalidFileNameCharW(format)) {
+	if (isInvalidPathCharW(format)) {
 		wchar_t *msg;
 		GetI18nStrWW("Tera Term", "MSG_LOGFILE_INVALID_CHAR_ERROR",
 					 L"Invalid character is included in log file name.",
@@ -407,6 +407,7 @@ void CLogPropPageDlg::OnOKLogFilename()
 			"MSG_LOGFILE_INVALID_CHAR_ERROR", L"Invalid character is included in log file name.",
 			MB_ICONEXCLAMATION };
 		TTMessageBoxW(m_hWnd, &info, ts.UILanguageFileW);
+		free(def_name);
 		return;
 	}
 
@@ -415,6 +416,7 @@ void CLogPropPageDlg::OnOKLogFilename()
 	localtime_s(&tm_local, & time_local);
 	// 時刻文字列に変換
 	wchar_t buf2[MAX_PATH];
+	buf2[0] = 0;
 	if (wcslen(def_name) != 0 && wcsftime(buf2, _countof(buf2), def_name, &tm_local) == 0) {
 		static const TTMessageBoxInfoW info = {
 			"Tera Term",
@@ -426,9 +428,9 @@ void CLogPropPageDlg::OnOKLogFilename()
 		return;
 	}
 
-	wchar_t *buf3 = replaceInvalidFileNameCharW(buf2, '_');
+	wchar_t *buf3 = replaceInvalidPathCharW(buf2, '_');
 
-	if (isInvalidFileNameCharW(buf3)) {
+	if (isInvalidPathCharW(buf3)) {
 		static const TTMessageBoxInfoW info = {
 			"Tera Term",
 			"MSG_ERROR", L"ERROR",

@@ -1,6 +1,6 @@
 ﻿[Info]
 language=Tamil(தமிழ்)
-date=2026-11-15 by TeraTerm Project
+date=2026-12-29 by TeraTerm Project
 contributor=திட்டத்தால் புதுப்பிக்கப்பட்டது (2024-02-24)
 
 [Tera Term]
@@ -184,6 +184,7 @@ DLG_TABSHEET_TITLE_ENCODING=Encoding
 DLG_TABSHEET_TITLE_THEME=Theme
 DLG_TABSHEET_TITLE_MOUSE=Mouse
 DLG_TABSHEET_TITLE_FONT_TEK=Font(TEK)
+DLG_TABSHEET_TITLE_UI=UI
 
 DLG_TAB_GENERAL_CLICKURL=&சொடுக்கம் செய்யக்கூடிய முகவரியை இயக்கு
 DLG_TAB_GENERAL_DISABLESENDBREAK=முடுக்கியை முடக்கு & இடைவெளியை அனுப்பு
@@ -337,6 +338,7 @@ DLG_FILETRANS_FILENAME=கோப்பின் பெயர்:
 DLG_FILETRANS_FULLPATH=முழுப்பாதை:
 DLG_FILETRANS_TRNAS=பைட்டுகள் மாற்றப்பட்டன:
 DLG_FILETRANS_ELAPSED=கடந்த நேரம்:
+DLG_FILETRANS_HIDEDIALOG=மறை &உரையாடல்
 DLG_FILETRANS_START=&தொடங்கு
 DLG_FILETRANS_PAUSE=இடைநிறுத்து
 DLG_FILETRANS_CLOSE=மூடு
@@ -467,13 +469,19 @@ DLG_TERM_KANJISEND=குறியீடு (அனுப்பு)
 DLG_TERM_KANASEND=அரை அகல கனா
 DLG_TERM_KIN=காஞ்சி-உள்:
 DLG_TERM_KOUT=காஞ்சி-&வெளி:
+DLG_ENCODING_KANJI=R&eceive
+DLG_ENCODING_KANJISEND=Tra&nsmit (Use different encoding)
 DLG_CODING_DECSP_UNICODE_TO_DEC=ஒருங்குறி முதல் பதின்மம் சிறப்பு வரைகலை வரைதல்
 DLG_CODING_UNICODE_TO_DEC_BOXDRAWING=பெட்டி வரைதல் எழுத்து (U+2500-U+257F)
 DLG_CODING_UNICODE_TO_DEC_PUNCTUATION=நிறுத்தம், தொகுதி கூறுகள், நிழல்
 DLG_CODING_UNICODE_TO_DEC_MIDDLEDOT=மத்திய புள்ளிகள் (U+00B7,U+2024,U+2219)
 DLG_CODING_DECSP_DEC_TO_UNICODE=பதின்மம் சிறப்பு வரைகலை ஒருங்குறிக்கு வரைபடம்
 DLG_CODING_DECSP_DO_NOT_MAP=Do not mapping
+DLG_ENCODING_AMBIGUOUS_CHAR_WIDTH=Ambiguous Characters width
+DLG_ENCODING_EMOJI_CHAR_WIDTH=Override Emoji Characters width
 DLG_ENCODING_CHAR_WIDTH_PER_CHAR=Override character width per character
+DLG_ENCODING_JIS_RCV=Receive
+DLG_ENCODING_JIS_SEND=Transmit
 DLG_WIN_TITLE=சாளர
 DLG_WIN_TEK_TITLE=Window(TEK)
 DLG_WIN_TITLELABEL=&தலைப்பு:
@@ -539,6 +547,8 @@ DLG_FOPT_LOGGINGDIALOG=பதிவு உரையாடல்(&D)
 DLG_FOPT_LOGGINGDIALOG_HIDDEN=மறைக்கப்பட்டது
 DLG_FOPT_LOGGINGDIALOG_MINIMIZED=சிறிதாக்கப்பட்டது
 DLG_FOPT_LOGGINGDIALOG_NORMAL=இயல்பானது
+
+DLG_FOPT=விருப்பம்
 
 DLG_XOPT=விருப்பம்
 DLG_XOPT_CHECKSUM=சரிபார்தொகை
@@ -620,11 +630,19 @@ MSG_INI_ERROR=தேரா முனை: பிழை
 MSG_INI_WRITE_ERROR=இனி கோப்பை எழுத முடியாது.
 
 ; sendfile
+DLG_SENDFILE_FILENAME_TITLE=&Filename (drop file in this dialog)
 DLG_SENDFILE_READING_METHOD_TITLE=File reading method
 DLG_SENDFILE_READING_METHOD_BULK=B&ulk read
 DLG_SENDFILE_READING_METHOD_SEQUENTIAL=Se&quential read
-DLG_SENDFILE_READING_METOHD_TOOLTIP=Bulk read:\n- Send while reading from a file.\n- Textfile is read as ACP encoding and is not automatically determined.\nSequencal read:\n- File is read into memory and then sent.\n- Encoding of text files is automatically determined.\n
+DLG_SENDFILE_READING_METOHD_TOOLTIP=Bulk read:\n- File is read into memory and then sent.\n- Encoding of text files is automatically determined.\nSequential read:\n- Send while reading from a file.\n- Textfile is read as ACP encoding and is not automatically determined.\n
 DLG_SENDFILE_BINARY=&Binary
+DLG_SENDFILE_DELAYTYPE_TITLE=&Delay type
+DLG_SENDFILE_SEND_SIZE_TITLE=&Send size (bytes)
+DLG_SENDFILE_DELAYTIME_TITLE=D&elay time (ms)
+DLG_SENDFILE_DELAYTYPE_NO_DELAY=no delay
+DLG_SENDFILE_DELAYTYPE_PER_CHAR=per character
+DLG_SENDFILE_DELAYTYPE_PER_LINE=per line
+DLG_SENDFILE_DELAYTYPE_PER_SENDSIZE=per sendsize
 
 ; receivefile
 DLG_RECVFILE_FILENAME_TITLE=&கோப்பு பெயர் (இந்த உரையாடல் பெட்டியில் கோப்பை இழுக்கவும்)
@@ -658,6 +676,7 @@ MENU_SSH=பாஓடு...
 MENU_SSH_AUTH=பாஓடு &அங்கீகாரம்...
 MENU_SSH_FORWARD=பாஓடு முன்னோக்கி...
 MENU_SSH_KEYGEN=பாஓடு திறவுகோல்உருவாக்கி...
+MENU_SSH_SCP=SS&H SCP...
 
 ; dlg about
 DLG_ABOUT_TITLE=தேமுபாஓடு பற்றி
@@ -851,7 +870,7 @@ MSG_SAVE_KEY_WRITEFILE_ERROR=திறவுகோல் கோப்பை எ�
 MSG_SAVE_PRIVATE_KEY_MISMATCH_ERROR=இரண்டு கடவுச்சொற்கள் பொருந்தவில்லை.
 MSG_SAVE_PRIVATEKEY_EMPTY_WARN=வெற்று கடவுச்சொற்றொடரைப் பயன்படுத்த விரும்புகிறீர்களா?
 FILEDLG_SAVE_PRIVATEKEY_TITLE=தனிப்பட்ட திறவுகோலை இவ்வாறு சேமி:
-FILEDLG_SAVE_PRIVATEKEY_RSA1_FILTER=பாஓடு1 ஆர்ச்ஏ திறவுகோல்(அடையாளம்)\0அடையாளம்\0அனைத்து கோப்புகளும்(*.*)\0*.*\0\0
+FILEDLG_SAVE_PRIVATEKEY_RSA1_FILTER=பாஓடு1 ஆர்ச்ஏ திறவுகோல்(அடையாளம்)\0identity\0அனைத்து கோப்புகளும்(*.*)\0*.*\0\0
 FILEDLG_SAVE_PRIVATEKEY_RSA_FILTER=பாஓடு2 ஆர்ச்ஏ திறவுகோல்(id_rsa)\0id_rsa\0அனைத்து கோப்புகளும்(*.*)\0*.*\0\0
 FILEDLG_SAVE_PRIVATEKEY_DSA_FILTER=பாஓடு2 டிஎச்எ திறவுகோல்(id_dsa)\0id_dsa\0அனைத்து கோப்புகளும்(*.*)\0*.*\0\0
 FILEDLG_SAVE_PRIVATEKEY_ECDSA_FILTER=பாஓடு2 இசிடிஎச்எ திறவுகோல்(id_ecdsa)\0id_ecdsa\0அனைத்து கோப்புகளும்(*.*)\0*.*\0\0
@@ -1062,6 +1081,7 @@ MSG_SSH_SCP_FILEOPEN_WRITE_ERROR=எழுதுவதற்கான கோப�
 MSG_SSH_SCP_CONFIRM_TITLE=தேமுபாஓடு: உறுதிப்படுத்தவும்
 MSG_SSH_SCP_ERROR_TITLE=தேமுபாஓடு: பாநகல் பிழை
 MSG_SSH_SCP_ERROR_INIT_TITLE=தேமுபாஓடு: பாநகல் பிழை (பாநகல்_துவக்கம்)
+MSG_SSH_SCP_ERROR_MISC=%s
 
 ; ttxssh.c
 MSG_UNKNOWN_OPTION_ERROR=அங்கீகரிக்கப்படாத கட்டளை வரி விருப்பம்: %s
@@ -1257,7 +1277,7 @@ MSG_ERROR_WINCLASS=சாளர வகுப்பை பதிவு செய�
 FILEDLG_MACRO_TITLE=பெரிய கோப்பைக் குறிப்பிடுகிறது
 FILEDLG_MACRO_FILTER=பெரிய கோப்பு(*.ttl)\0*.ttl\0அனைத்து கோப்புகள்(*.*)\0*.*\0\0
 FILEDLG_KEY_TITLE=தனிப்பட்டதிறவுகோல் கோப்பைக் குறிப்பிடுகிறது
-FILEDLG_KEY_FILTER=அடையாளக் கோப்புகள்\0அடையாளம்;அடையாள_ஆர்எச்ஏ;அடையாள_டிஎச்ஏ\0அடையாளம்(ஆர்எச்ஏ1)\0அடையாளம்\0அடையாள_ஆர்எச்ஏ(பாஓடு2)\0அடையாள_ஆர்எச்ஏ\0அடையாள_டிஎச்ஏ(பாஓடு2)\0அடையாள_டிஎச்ஏ\0அனைத்தும்(*.*)\0*.*\0\0
+FILEDLG_KEY_FILTER=அடையாளக் கோப்புகள்\0identity;id_rsa;id_dsa\0அடையாளம்(ஆர்எச்ஏ1)\0identity\0அடையாள_ஆர்எச்ஏ(பாஓடு2)\0id_rsa\0அடையாள_டிஎச்ஏ(பாஓடு2)\0id_dsa\0அனைத்தும்(*.*)\0*.*\0\0
 FILEDLG_TERATERM_TITLE=தேரா முடியைக் குறிப்பிடுகிறது
 FILEDLG_TERATERM_FILTER=இயக்கு கோப்பு(*.exe)\0*.exe\0அனைத்து கோப்புகள்(*.*)\0*.*\0\0
 FILEDLG_INI_TITLE=கட்டமைப்பு கோப்பைக் குறிப்பிடுகிறது

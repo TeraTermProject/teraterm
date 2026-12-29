@@ -247,7 +247,11 @@ int PKT_recv(PTInstVar pvar, char *buf, int buflen)
 					 * AEAD でなく E&M (aadlen が 0) の時は、暗号化されているパケット長を
 					 * 知る必要が有るため、先頭の 1 ブロックだけ事前に復号する。
 					 */
-					SSH_predecrypt_packet(pvar, data);
+					if (!SSH_predecrypt_packet(pvar, data)) {
+						// 復号に失敗 (エラーは通知済み)
+						// 復号できていないパケット長を使わない
+						return amount_in_buf;
+					}
 					pvar->pkt_state.predecrypted_packet = TRUE;
 
 					pktsize = get_uint32_MSBfirst(data);

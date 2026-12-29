@@ -106,7 +106,7 @@ BOOL CFileTransDlg::Create(HINSTANCE hInstance, CFileTransDlg::Info *info)
 	hwnd = GetForegroundWindow();
 	if (OpId == OpLog) { // parent window is desktop
 		Ok = TTCDialog::Create(hInstance, GetDesktopWindow(), IDD_FILETRANSDLG);
-		HWND HControl = ::GetDlgItem(m_hWnd, IDC_TRANSHIDEDLG);
+		HWND HControl = ::GetDlgItem(m_hWnd, IDC_TRANS_HIDEDLG);
 		::ShowWindow(HControl, SW_SHOW);
 	}
 	else { // parent window is VT window
@@ -216,7 +216,7 @@ BOOL CFileTransDlg::OnInitDialog()
 		{ IDC_FULLPATH_LABEL, "DLG_FILETRANS_FULLPATH" },
 		{ IDC_TRANS_TRANS, "DLG_FILETRANS_TRNAS" },
 		{ IDC_TRANS_ELAPSED, "DLG_FILETRANS_ELAPSED" },
-		{ IDC_TRANSHIDEDLG, "DLG_FOPT_HIDEDIALOG" },
+		{ IDC_TRANS_HIDEDLG, "DLG_FILETRANS_HIDEDIALOG" },
 		{ IDCANCEL, "DLG_FILETRANS_CLOSE" },
 		{ IDC_TRANSPAUSESTART, "DLG_FILETRANS_PAUSE" },
 		{ IDC_TRANSHELP, "BTN_HELP" },
@@ -276,7 +276,7 @@ BOOL CFileTransDlg::OnCommand(WPARAM wParam, LPARAM lParam)
 				::PostMessage(HMainWin, WM_USER_DLGHELP2, HlpFileSend, 0);
 			}
 			return TRUE;
-		case IDC_TRANSHIDEDLG:
+		case IDC_TRANS_HIDEDLG:
 			ShowWindow(SW_HIDE);
 			return TRUE;
 		default:

@@ -161,9 +161,16 @@ void SSH2_update_kex_myproposal(PTInstVar pvar)
 			// キー再作成の場合には、接続時に pvar->settings から組み立てられた myproposal を書き換える。
 			//   pvar->settings が 接続時に myproposal を作成したときの値から変わっていない保証がない。
 			//   再度組み立てるのではなく既存の myproposal を書き換えることにした。
-			int pos = strlen(myproposal[PROPOSAL_KEX_ALGS]) - strlen(",ext-info-c,kex-strict-c-v00@openssh.com");
-			if (strcmp(myproposal[PROPOSAL_KEX_ALGS] + pos, ",ext-info-c,kex-strict-c-v00@openssh.com") == 0) {
-				myproposal[PROPOSAL_KEX_ALGS][pos] = '\0';
+			//   2回目以降のキー再作成では、すでに取り除かれている。
+			//   残りが短いと位置が負になるので、長さを先に確認する。
+			static const char ext_suffix[] = ",ext-info-c,kex-strict-c-v00@openssh.com";
+			size_t len = strlen(myproposal[PROPOSAL_KEX_ALGS]);
+			size_t suffix_len = sizeof(ext_suffix) - 1;
+			if (len >= suffix_len) {
+				size_t pos = len - suffix_len;
+				if (strcmp(myproposal[PROPOSAL_KEX_ALGS] + pos, ext_suffix) == 0) {
+					myproposal[PROPOSAL_KEX_ALGS][pos] = '\0';
+				}
 			}
 		}
 		return;
@@ -597,7 +604,10 @@ kex_dh_compute_key(kex *kex, BIGNUM *dh_pub, buffer_t *out)
 	}
 	r = buffer_put_bignum2(out, shared_secret);
  out:
-	SecureZeroMemory(kbuf, klen);
+	if (kbuf != NULL) {
+		SecureZeroMemory(kbuf, klen);
+		free(kbuf);
+	}
 	BN_clear_free(shared_secret);
 	return r;
 }
@@ -649,10 +659,6 @@ kex_dh_dec(kex *kex, buffer_t *dh_blob,
 	*shared_secretp = NULL;
 
 	if ((buf = buffer_init()) == NULL) {
-		r = SSH_ERR_ALLOC_FAIL;
-		goto out;
-	}
-	if ((dh_pub = BN_new()) == NULL) {
 		r = SSH_ERR_ALLOC_FAIL;
 		goto out;
 	}
@@ -876,8 +882,10 @@ kex_ecdh_keypair(kex *kex)
 	//   X:    m bytes
 	//   Y:    m bytes
 
-	if (buffer_put_ec(buf, public_key, group) != 0)
+	if (buffer_put_ec(buf, public_key, group) != 0) {
+		r = SSH_ERR_LIBCRYPTO_ERROR;
 		goto out;
+	}
 
 	kex->ec_client_key = client_key;
 	kex->ec_group = group;
@@ -946,7 +954,10 @@ kex_ecdh_dec_key_group(kex *kex, buffer_t *ec_blob,
  out:
 	EC_POINT_clear_free(dh_pub);
 	BN_clear_free(shared_secret);
-	SecureZeroMemory(kbuf, klen);
+	if (kbuf != NULL) {
+		SecureZeroMemory(kbuf, klen);
+		free(kbuf);
+	}
 	buffer_free(buf);
 	return r;
 }
@@ -1623,10 +1634,12 @@ derive_key(PTInstVar pvar, int id, int need, u_char *hash, u_int hashlen,
 	int have;
 	int mdsz;
 	u_char *digest = NULL;
+	size_t digest_size = 0;
 
 	if ((mdsz = ssh_digest_bytes(kex->hash_alg)) == 0)
 		goto skip;
-	if ((digest = calloc(1, roundup(need, mdsz))) == NULL)
+	digest_size = roundup(need, mdsz);
+	if ((digest = calloc(1, digest_size)) == NULL)
 		goto skip;
 
 	/* K1 = HASH(K || H || "A" || session_id) */
@@ -1656,19 +1669,29 @@ derive_key(PTInstVar pvar, int id, int need, u_char *hash, u_int hashlen,
 		    ssh_digest_final(hashctx, digest + have, mdsz) != 0) {
 			goto skip;
 		}
+		ssh_digest_free(hashctx);
+		hashctx = NULL;
 	}
-	ssh_digest_free(hashctx);
-	hashctx = NULL;
+
+	return digest;
 
 skip:
-	return digest;
+	// 失敗したときは、0 や途中までの値を鍵として返さない
+	ssh_digest_free(hashctx);
+	if (digest != NULL) {
+		SecureZeroMemory(digest, digest_size);
+		free(digest);
+	}
+	return NULL;
 }
 
 /*
  * 鍵交換の結果から各鍵を生成し newkeys にセットして戻す。
+ *
+ * 戻り値: 0 で成功、0 以外は失敗 (newkeys は変更しない)
  */
 // from kex.c OpenSSH 7.9p1
-void
+int
 kex_derive_keys(PTInstVar pvar, SSHKeys *newkeys, u_char *hash, u_int hashlen,
     buffer_t *shared_secret)
 {
@@ -1679,6 +1702,14 @@ kex_derive_keys(PTInstVar pvar, SSHKeys *newkeys, u_char *hash, u_int hashlen,
 	for (i = 0; i < NKEYS; i++) {
 		keys[i] = derive_key(pvar, 'A'+i, pvar->kex->we_need, hash, hashlen, shared_secret);
 		//debug_print(i, keys[i], pvar->kex->we_need);
+		if (keys[i] == NULL) {
+			// 生成できなかった鍵があるときは、どの鍵もセットしない
+			while (--i >= 0) {
+				SecureZeroMemory(keys[i], pvar->kex->we_need);
+				free(keys[i]);
+			}
+			return SSH_ERR_LIBCRYPTO_ERROR;
+		}
 	}
 
 	for (mode = 0; mode < MODE_MAX; mode++) {
@@ -1696,4 +1727,6 @@ kex_derive_keys(PTInstVar pvar, SSHKeys *newkeys, u_char *hash, u_int hashlen,
 		//debug_print(21 + mode*3, newkeys[mode]->enc.key, 24);
 		//debug_print(22 + mode*3, newkeys[mode]->mac.key, 24);
 	}
+
+	return 0;
 }

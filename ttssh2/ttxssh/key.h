@@ -37,7 +37,8 @@
 
 int key_verify(Key *key,
                unsigned char *signature, unsigned int signaturelen,
-               unsigned char *data, unsigned int datalen, ssh_keyalgo key_algo);
+               unsigned char *data, unsigned int datalen,
+               ssh_keyalgo key_algo, BOOL allow_short_rsa);
 RSA *duplicate_RSA(RSA *src);
 DSA *duplicate_DSA(DSA *src);
 unsigned char *duplicate_ED25519_PK(unsigned char *src);
@@ -71,5 +72,10 @@ int key_ec_validate_private(EC_KEY *key);
 int key_ec_validate_public(const EC_GROUP *group, const EC_POINT *public);
 
 int update_client_input_hostkeys(PTInstVar pvar, char *dataptr, int datalen);
+
+int
+ssh_rsa_complete_crt_parameters(const BIGNUM *rsa_d, const BIGNUM *rsa_p,
+    const BIGNUM *rsa_q, const BIGNUM *rsa_iqmp, BIGNUM **rsa_dmp1,
+    BIGNUM **rsa_dmq1);
 
 #endif /* __KEY_H_ */

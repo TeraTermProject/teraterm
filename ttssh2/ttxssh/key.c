@@ -78,82 +78,109 @@ struct hostkeys_update_ctx {
 // DSS
 //
 
-int ssh_dss_verify(DSA *key,
-                   u_char *signature, u_int signaturelen,
-                   u_char *data, u_int datalen)
+// from OpenSSH 9.9p1 ssh-dss.c
+int ssh_dss_verify(Key *key,
+                   u_char *sig, u_int siglen,
+                   u_char *data, u_int dlen)
 {
-	DSA_SIG *sig;
-	unsigned char digest[SSH_DIGEST_MAX_LENGTH], *sigblob;
-	unsigned int len, dlen;
-	int ret = -1;
-	char *ptr;
-	BIGNUM *r, *s;
+	DSA_SIG *dsig = NULL;
+	BIGNUM *sig_r = NULL, *sig_s = NULL;
+	u_char digest[SSH_DIGEST_MAX_LENGTH], *sigblob = NULL;
+	size_t len = 0, hlen = ssh_digest_bytes(SSH_DIGEST_SHA1);
+	int ret = SSH_ERR_INTERNAL_ERROR;
+	buffer_t *b = NULL;
+	char *ktype = NULL;
 
-	OpenSSL_add_all_digests();
+	if (key == NULL || key->dsa == NULL ||
+	    key->type != KEY_DSA ||
+	    sig == NULL || siglen == 0)
+		return SSH_ERR_INVALID_ARGUMENT;
+	if (hlen == 0)
+		return SSH_ERR_INTERNAL_ERROR;
 
-	if (key == NULL) {
-		ret = -2;
-		goto error;
-	}
+	if (siglen == SIGBLOB_LEN) {
+		// workaround for SSH-2.0-2.0* and SSH-2.0-2.1*
+		if ((sigblob = malloc(SIGBLOB_LEN)) == NULL)
+			return SSH_ERR_ALLOC_FAIL;
 
-	ptr = signature;
-
-	// step1
-	if (signaturelen == 0x28) {
-		// workaround for SSH-2.0-2.0* and SSH-2.0-2.1* (2006.11.18 maya)
-		ptr -= 4;
+		memcpy(sigblob, sig, SIGBLOB_LEN);
+		len = SIGBLOB_LEN;
 	}
 	else {
-		len = get_uint32_MSBfirst(ptr);
-		ptr += 4;
-		if (strncmp("ssh-dss", ptr, len) != 0) {
-			ret = -3;
-			goto error;
+		/* fetch signature */
+		if ((b = buffer_init()) == NULL)
+			return SSH_ERR_ALLOC_FAIL;
+		if ((ret = buffer_put(b, sig, siglen)) != 0)
+			goto out;
+		buffer_rewind(b);
+
+		if (buffer_get_cstring(b, &ktype, NULL) != 0 ||
+		    buffer_get_string(b, &sigblob, &len) != 0) {
+			ret = SSH_ERR_INVALID_FORMAT;
+			goto out;
 		}
-		ptr += len;
+		if (strcmp("ssh-dss", ktype) != 0) {
+			ret = SSH_ERR_KEY_TYPE_MISMATCH;
+			goto out;
+		}
+		if (buffer_remain_len(b) != 0) {
+			ret = SSH_ERR_UNEXPECTED_TRAILING_DATA;
+			goto out;
+		}
 	}
 
-	// step2
-	len = get_uint32_MSBfirst(ptr);
-	ptr += 4;
-	sigblob = ptr;
-	ptr += len;
-
 	if (len != SIGBLOB_LEN) {
-		ret = -4;
-		goto error;
+		ret = SSH_ERR_INVALID_FORMAT;
+		goto out;
 	}
 
 	/* parse signature */
-	if ((sig = DSA_SIG_new()) == NULL) {
-		ret = -5;
-		goto error;
+	if ((dsig = DSA_SIG_new()) == NULL ||
+	    (sig_r = BN_new()) == NULL ||
+	    (sig_s = BN_new()) == NULL) {
+		ret = SSH_ERR_ALLOC_FAIL;
+		goto out;
 	}
-	if ((r = BN_new()) == NULL) {
-		ret = -6;
-		goto error;
+	if ((BN_bin2bn(sigblob, INTBLOB_LEN, sig_r) == NULL) ||
+	    (BN_bin2bn(sigblob + INTBLOB_LEN, INTBLOB_LEN, sig_s) == NULL)) {
+		ret = SSH_ERR_LIBCRYPTO_ERROR;
+		goto out;
 	}
-	if ((s = BN_new()) == NULL) {
-		ret = -7;
-		goto error;
+	if (!DSA_SIG_set0(dsig, sig_r, sig_s)) {
+		ret = SSH_ERR_LIBCRYPTO_ERROR;
+		goto out;
 	}
-	DSA_SIG_set0(sig, r, s);
-	BN_bin2bn(sigblob, INTBLOB_LEN, r);
-	BN_bin2bn(sigblob+ INTBLOB_LEN, INTBLOB_LEN, s);
+	sig_r = sig_s = NULL; /* transferred */
 
 	/* sha1 the data */
-	if (ssh_digest_memory(SSH_DIGEST_SHA1, data, datalen, digest, sizeof(digest)) != 0) {
-		ret = -8;
-		goto error;
+	if ((ret = ssh_digest_memory(SSH_DIGEST_SHA1, data, dlen,
+	    digest, sizeof(digest))) != 0)
+		goto out;
+
+	switch (DSA_do_verify(digest, (int)hlen, dsig, key->dsa)) {
+		case 1:
+			ret = 0;
+			break;
+		case 0:
+			ret = SSH_ERR_SIGNATURE_INVALID;
+			goto out;
+		default:
+			ret = SSH_ERR_LIBCRYPTO_ERROR;
+			goto out;
 	}
-	dlen = ssh_digest_bytes(SSH_DIGEST_SHA1);
 
-	ret = DSA_do_verify(digest, dlen, sig, key);
+  out:
 	SecureZeroMemory(digest, sizeof(digest));
+	DSA_SIG_free(dsig);
+	BN_clear_free(sig_r);
+	BN_clear_free(sig_s);
+	buffer_free(b);
+	free(ktype);
+	if (sigblob != NULL) {
+		SecureZeroMemory(sigblob, len);
+		free(sigblob);
+	}
 
-	DSA_SIG_free(sig);
-
-error:
 	return ret;
 }
 
@@ -224,341 +251,411 @@ static const u_char id_md5[] = {
 	0x04, 0x10  /* Octet string, length 0x10 (16), followed by md5 hash */
 };
 
-static int openssh_RSA_verify(int type, u_char *hash, u_int hashlen,
-                              u_char *sigbuf, u_int siglen, RSA *rsa)
+// from OpenSSH 10.4p1 sshkey.c
+static const EVP_MD *
+ssh_digest_to_md(int hash_alg)
 {
-	u_int ret, rsasize, oidlen = 0, hlen = 0;
-	int len;
-	const u_char *oid = NULL;
-	u_char *decrypted = NULL;
-
-	ret = 0;
-	switch (type) {
-	case NID_sha1:
-		oid = id_sha1;
-		oidlen = sizeof(id_sha1);
-		hlen = 20;
-		break;
-	case NID_md5:
-		oid = id_md5;
-		oidlen = sizeof(id_md5);
-		hlen = 16;
-		break;
-	case NID_sha256:
-		oid = id_sha256;
-		oidlen = sizeof(id_sha256);
-		hlen = 32;
-		break;
-	case NID_sha512:
-		oid = id_sha512;
-		oidlen = sizeof(id_sha512);
-		hlen = 64;
-		break;
-	default:
-		goto done;
-		break;
+	switch (hash_alg) {
+	case SSH_DIGEST_SHA1:
+		return EVP_sha1();
+	case SSH_DIGEST_SHA256:
+		return EVP_sha256();
+	case SSH_DIGEST_SHA384:
+		return EVP_sha384();
+	case SSH_DIGEST_SHA512:
+		return EVP_sha512();
+	case SSH_DIGEST_RIPEMD160:
+		return EVP_ripemd160();
 	}
-	if (hashlen != hlen) {
-		//error("bad hashlen");
-		goto done;
-	}
-	rsasize = RSA_size(rsa);
-	if (siglen == 0 || siglen > rsasize) {
-		//error("bad siglen");
-		goto done;
-	}
-	decrypted = malloc(rsasize);
-	if (decrypted == NULL)
-		return 0; // error
-
-	if ((len = RSA_public_decrypt(siglen, sigbuf, decrypted, rsa,
-	                              RSA_PKCS1_PADDING)) < 0) {
-			//error("RSA_public_decrypt failed: %s",
-			//    ERR_error_string(ERR_get_error(), NULL));
-			goto done;
-		}
-		if (len != hlen + oidlen) {
-			//error("bad decrypted len: %d != %d + %d", len, hlen, oidlen);
-			goto done;
-		}
-		if (memcmp(decrypted, oid, oidlen) != 0) {
-			//error("oid mismatch");
-			goto done;
-		}
-		if (memcmp(decrypted + oidlen, hash, hlen) != 0) {
-			//error("hash mismatch");
-			goto done;
-		}
-		ret = 1;
-done:
-		if (decrypted)
-			free(decrypted);
-		return ret;
+	return NULL;
 }
 
-int ssh_rsa_verify(RSA *key,
-                   u_char *signature, u_int signaturelen,
-                   u_char *data, u_int datalen, ssh_keyalgo keyalgo)
+// from OpenSSH 10.4p1 sshkey.c
+int
+sshkey_pkey_digest_verify(EVP_PKEY *pkey, int hash_alg, const u_char *data,
+    size_t datalen, u_char *sigbuf, size_t siglen)
 {
-	u_char digest[SSH_DIGEST_MAX_LENGTH], *sigblob;
-	u_int len, dlen, modlen;
-	int ret = SSH_ERR_INTERNAL_ERROR, nid;
-	char *ptr, *algo_name;
-	BIGNUM *n;
-	digest_algorithm hash_alg;
+	EVP_MD_CTX *ctx = NULL;
+	int ret = SSH_ERR_INTERNAL_ERROR;
+	const EVP_MD *evpmd;
 
-	OpenSSL_add_all_digests();
-
-	if (key == NULL) {
-		ret = SSH_ERR_INVALID_ARGUMENT;
-		goto error;
+	if ((evpmd = ssh_digest_to_md(hash_alg)) == NULL)
+		return SSH_ERR_INVALID_ARGUMENT;
+	if ((ctx = EVP_MD_CTX_new()) == NULL)
+		return SSH_ERR_ALLOC_FAIL;
+	if (EVP_DigestVerifyInit(ctx, NULL, evpmd, NULL, pkey) != 1) {
+		ret = SSH_ERR_LIBCRYPTO_ERROR;
+		goto out;
 	}
-
-	RSA_get0_key(key, &n, NULL, NULL);
-	if (BN_num_bits(n) < SSH_RSA_MINIMUM_MODULUS_SIZE) {
-		ret = SSH_ERR_KEY_LENGTH;
-		goto error;
-	}
-	//debug_print(41, signature, signaturelen);
-	ptr = signature;
-	algo_name = get_ssh2_hostkey_algorithm_name(keyalgo);
-
-	// step1
-	len = get_uint32_MSBfirst(ptr);
-	ptr += 4;
-	if (strncmp(algo_name, ptr, len) != 0) {
-		logprintf(10, "%s: signature type mismatch: sig: %s, hostkey: %s", __FUNCTION__, ptr, algo_name);
-		ret = SSH_ERR_KEY_TYPE_MISMATCH;
-		goto error;
-	}
-	ptr += len;
-
-	// step2
-	len = get_uint32_MSBfirst(ptr);
-	ptr += 4;
-	sigblob = ptr;
-	ptr += len;
-#if 0
-	rlen = get_uint32_MSBfirst(ptr);
-	if (rlen != 0) {
-		return -1;
-	}
-#endif
-
-	/* RSA_verify expects a signature of RSA_size */
-	modlen = RSA_size(key);
-	if (len > modlen) {
-		ret = SSH_ERR_KEY_BITS_MISMATCH;
-		goto error;
-
-	} else if (len < modlen) {
-		u_int diff = modlen - len;
-		sigblob = realloc(sigblob, modlen);
-		memmove(sigblob + diff, sigblob, len);
-		memset(sigblob, 0, diff);
-		len = modlen;
-	}
-
-	nid = get_ssh2_key_hashtype(keyalgo);
-	hash_alg = get_ssh2_key_hash_alg(keyalgo);
-	if ((ret = ssh_digest_memory(hash_alg, data, datalen, digest, sizeof(digest))) != 0) {
-		logprintf(10, "%s: ssh_digest_memory %d failed", __FUNCTION__, hash_alg);
-		goto error;
-	}
-	dlen = ssh_digest_bytes(hash_alg);
-
-	if (openssh_RSA_verify(nid, digest, dlen, sigblob, len, key) != 1) {
+	switch (EVP_DigestVerify(ctx, sigbuf, siglen, data, datalen)) {
+	case 1:
+		ret = 0;
+		break;
+	case 0:
 		ret = SSH_ERR_SIGNATURE_INVALID;
+		break;
+	default:
+		ret = SSH_ERR_LIBCRYPTO_ERROR;
+		break;
 	}
-	ret = 0;
 
-	SecureZeroMemory(sigblob, len);
-	//free(sigblob);
-	//debug("ssh_rsa_verify: signature %scorrect", (ret==0) ? "in" : "");
-
-error:
-	SecureZeroMemory(digest, sizeof(digest));
-
+ out:
+	EVP_MD_CTX_free(ctx);
 	return ret;
 }
 
-int ssh_ecdsa_verify(EC_KEY *key, ssh_keytype keytype,
-                     u_char *signature, u_int signaturelen,
-                     u_char *data, u_int datalen)
+// from OpenSSH 10.4p1 ssh-rsa.c
+/*
+ * Returns the hash algorithm ID for a given algorithm identifier as used
+ * inside the signature blob,
+ */
+static int
+rsa_hash_id_from_ident(const char *ident)
 {
+	if (strcmp(ident, "ssh-rsa") == 0)
+		return SSH_DIGEST_SHA1;
+	if (strcmp(ident, "rsa-sha2-256") == 0)
+		return SSH_DIGEST_SHA256;
+	if (strcmp(ident, "rsa-sha2-512") == 0)
+		return SSH_DIGEST_SHA512;
+	return -1;
+}
+
+// from OpenSSH 10.4p1 ssh-rsa.c
+int ssh_rsa_verify(Key *key,
+                   u_char *sig, u_int siglen,
+                   u_char *data, u_int dlen,
+                   ssh_keyalgo keyalgo, BOOL allow_short)
+{
+	char *sigtype = NULL;
+	// digest_algorithm hash_alg;
+	int hash_alg, ret = SSH_ERR_INTERNAL_ERROR;
+	size_t len = 0, diff, modlen, rsasize;
 	buffer_t *b = NULL;
-	char *ktype = NULL;
-	ECDSA_SIG *sig = NULL;
-	unsigned char digest[SSH_DIGEST_MAX_LENGTH];
-	unsigned int len, dlen;
-	int ret = SSH_ERR_INTERNAL_ERROR;
-	digest_algorithm hash_alg;
-	BIGNUM *r, *s;
+	u_char *osigblob, *sigblob = NULL;
+	EVP_PKEY *pkey = NULL;
 
-	OpenSSL_add_all_digests();
+	if (key == NULL || key->rsa == NULL ||
+	    key->type != KEY_RSA ||
+	    sig == NULL || siglen == 0) {
+		return SSH_ERR_INVALID_ARGUMENT;
+	}
 
-	if (key == NULL) {
-		ret = SSH_ERR_INVALID_ARGUMENT;
-		goto error;
+	// 渡されるのが RSA なので変換
+	if ((pkey = EVP_PKEY_new()) == NULL) {
+		ret = SSH_ERR_ALLOC_FAIL;
+		goto out;
+	}
+	if (EVP_PKEY_set1_RSA(pkey, key->rsa) != 1) {
+		ret = SSH_ERR_LIBCRYPTO_ERROR;
+		goto out;
+	}
+
+	/*
+	 * allow_short が TRUE のとき、鍵が SSH_RSA_MINIMUM_MODULUS_SIZE より短くても
+	 * エラーにしない。署名の検証は行う。
+	 */
+	if (!allow_short && EVP_PKEY_bits(pkey) < SSH_RSA_MINIMUM_MODULUS_SIZE) {
+		ret = SSH_ERR_KEY_LENGTH;
+		goto out;
 	}
 
 	b = buffer_init();
 	if (b == NULL) {
 		ret = SSH_ERR_ALLOC_FAIL;
-		goto error;
+		goto out;
 	}
-
-	if ((ret = buffer_put(b, signature, signaturelen)) != 0)
-		goto error;
+	if ((ret = buffer_put(b, sig, siglen)) != 0) {
+		goto out;
+	}
 	buffer_rewind(b);
 
-	if ((ret = buffer_get_string(b, &ktype, NULL)) != 0)
-		goto error;
-	if (strcmp(get_ssh2_hostkey_type_name(keytype), ktype) != 0) {
+	if (buffer_get_cstring(b, &sigtype, NULL) != 0) {
+		ret = SSH_ERR_INVALID_FORMAT;
+		goto out;
+	}
+	if ((hash_alg = rsa_hash_id_from_ident(sigtype)) == -1) {
 		ret = SSH_ERR_KEY_TYPE_MISMATCH;
-		goto error;
+		goto out;
 	}
-
-	if (buffer_get_int(b, &len) != 0) {
-		ret = SSH_ERR_UNEXPECTED_TRAILING_DATA;
-		goto error;
-	}
-
-	/* parse signature */
-	if ((sig = ECDSA_SIG_new()) == NULL) {
-		ret = SSH_ERR_ALLOC_FAIL;
-		goto error;
-	}
-	if ((r = BN_new()) == NULL) {
-		ret = SSH_ERR_ALLOC_FAIL;
-		goto error;
-	}
-	if ((s = BN_new()) == NULL) {
-		ret = SSH_ERR_ALLOC_FAIL;
-		goto error;
-	}
-
-	ECDSA_SIG_set0(sig, r, s);
-	if ((ret = buffer_get_bignum2(b, &r)) != 0 ||
-	    (ret = buffer_get_bignum2(b, &s)) != 0) {
-		goto error;
-	}
-
-	/* hash the data */
-	hash_alg = keytype_to_hash_alg(keytype);
-	if ((ret = ssh_digest_memory(hash_alg, data, datalen, digest, sizeof(digest))) != 0) {
-		goto error;
-	}
-	dlen = ssh_digest_bytes(hash_alg);
-
-	if (ECDSA_do_verify(digest, dlen, sig, key) != 1) {
+	if (hash_alg != get_ssh2_key_hash_alg(keyalgo)) {
 		ret = SSH_ERR_SIGNATURE_INVALID;
+		goto out;
 	}
-	ret = 0;
 
-error:
+	if (buffer_get_string(b, &sigblob, &len) != 0) {
+		ret = SSH_ERR_INVALID_FORMAT;
+		goto out;
+	}
+	if (buffer_remain_len(b) != 0) {
+		ret = SSH_ERR_UNEXPECTED_TRAILING_DATA;
+		goto out;
+	}
+
+	/* RSA_verify expects a signature of RSA_size */
+	modlen = EVP_PKEY_size(pkey);
+	if (len > modlen) {
+		ret = SSH_ERR_KEY_BITS_MISMATCH;
+		goto out;
+	} else if (len < modlen) {
+		diff = modlen - len;
+		osigblob = sigblob;
+		if ((sigblob = realloc(sigblob, modlen)) == NULL) {
+			sigblob = osigblob; /* put it back for clear/free */
+			ret = SSH_ERR_ALLOC_FAIL;
+			goto out;
+		}
+		memmove(sigblob + diff, sigblob, len);
+		SecureZeroMemory(sigblob, diff);
+		len = modlen;
+	}
+
+	rsasize = EVP_PKEY_size(pkey);
+	if (rsasize <= 0 || rsasize > BUFFER_MAX_BIGNUM ||
+	    len == 0 || len > rsasize) {
+		ret = SSH_ERR_INVALID_ARGUMENT;
+		goto out;
+	}
+	ret = sshkey_pkey_digest_verify(pkey, hash_alg, data, dlen,
+	    sigblob, len);
+
+ out:
+	if (sigblob != NULL) {
+		SecureZeroMemory(sigblob, len);
+		free(sigblob);
+	}
+	free(sigtype);
 	buffer_free(b);
-	ECDSA_SIG_free(sig);
-	SecureZeroMemory(digest, sizeof(digest));
-	free(ktype);
+	EVP_PKEY_free(pkey);
 
 	return ret;
 }
 
-static int ssh_ed25519_verify(Key *key, unsigned char *signature, unsigned int signaturelen,
-                              unsigned char *data, unsigned int datalen)
+// from OpenSSH 10.4p1 ssh-ecdsa.c
+int ssh_ecdsa_verify(Key *key,
+                     u_char *sig, u_int siglen,
+                     u_char *data, u_int dlen)
+{
+	ECDSA_SIG *esig = NULL;
+	BIGNUM *sig_r = NULL, *sig_s = NULL;
+	digest_algorithm hash_alg;
+	int len = 0;
+	int ret = SSH_ERR_INTERNAL_ERROR;
+	buffer_t *b = NULL, *sigbuf = NULL;
+	char *ktype = NULL;
+	unsigned char *sigb = NULL, *cp;
+	EVP_PKEY *pkey = NULL;
+
+	if (key == NULL || key->ecdsa == NULL ||
+	    (key->type != KEY_ECDSA256 &&
+	     key->type != KEY_ECDSA384 &&
+	     key->type != KEY_ECDSA521) ||
+	    sig == NULL || siglen == 0) {
+		ret = SSH_ERR_INVALID_ARGUMENT;
+		goto out;
+	}
+	if ((hash_alg = keytype_to_hash_alg(key->type)) == SSH_DIGEST_MAX) {
+		ret = SSH_ERR_INTERNAL_ERROR;
+		goto out;
+	}
+
+	// 渡されるのが EC_KEY なので変換
+	if ((pkey = EVP_PKEY_new()) == NULL) {
+		ret = SSH_ERR_ALLOC_FAIL;
+		goto out;
+	}
+	if (EVP_PKEY_set1_EC_KEY(pkey, key->ecdsa) != 1) {
+		ret = SSH_ERR_LIBCRYPTO_ERROR;
+		goto out;
+	}
+
+	/* fetch signature */
+	b = buffer_init();
+	sigbuf = buffer_init();
+	if (b == NULL || sigbuf == NULL) {
+		ret = SSH_ERR_ALLOC_FAIL;
+		goto out;
+	}
+	if ((ret = buffer_put(b, sig, siglen)) != 0) {
+		goto out;
+	}
+	buffer_rewind(b);
+
+	if (buffer_get_cstring(b, &ktype, NULL) != 0 ||
+	    buffer_get_stringb(b, sigbuf) != 0) {
+		ret = SSH_ERR_INVALID_FORMAT;
+		goto out;
+	}
+	if (strcmp(get_ssh2_hostkey_type_name(key->type), ktype) != 0) {
+		ret = SSH_ERR_KEY_TYPE_MISMATCH;
+		goto out;
+	}
+	if (buffer_remain_len(b) != 0) {
+		ret = SSH_ERR_UNEXPECTED_TRAILING_DATA;
+		goto out;
+	}
+
+	/* parse signature */
+	if ((ret = buffer_get_bignum2(sigbuf, &sig_r)) != 0 ||
+	    (ret = buffer_get_bignum2(sigbuf, &sig_s)) != 0) {
+		ret = SSH_ERR_INVALID_FORMAT;
+		goto out;
+	}
+	if (buffer_remain_len(sigbuf) != 0) {
+		ret = SSH_ERR_UNEXPECTED_TRAILING_DATA;
+		goto out;
+	}
+
+	if ((esig = ECDSA_SIG_new()) == NULL) {
+		ret = SSH_ERR_ALLOC_FAIL;
+		goto out;
+	}
+	if (!ECDSA_SIG_set0(esig, sig_r, sig_s)) {
+		ret = SSH_ERR_LIBCRYPTO_ERROR;
+		goto out;
+	}
+	sig_r = sig_s = NULL; /* transferred */
+
+	if ((len = i2d_ECDSA_SIG(esig, NULL)) <= 0) {
+		len = 0;
+		ret = SSH_ERR_LIBCRYPTO_ERROR;
+		goto out;
+	}
+	if ((sigb = calloc(1, len)) == NULL) {
+		ret = SSH_ERR_ALLOC_FAIL;
+		goto out;
+	}
+	cp = sigb; /* ASN1_item_i2d increments the pointer past the object */
+	if (i2d_ECDSA_SIG(esig, &cp) != len) {
+		ret = SSH_ERR_LIBCRYPTO_ERROR;
+		goto out;
+	}
+	if ((ret = sshkey_pkey_digest_verify(pkey, hash_alg, data, dlen, sigb, len)) != 0)
+		goto out;
+	/* success */
+out:
+	if (sigb != NULL) {
+		SecureZeroMemory(sigb, len);
+		free(sigb);
+	}
+	buffer_free(sigbuf);
+	buffer_free(b);
+	ECDSA_SIG_free(esig);
+	BN_clear_free(sig_r);
+	BN_clear_free(sig_s);
+	free(ktype);
+	EVP_PKEY_free(pkey);
+
+	return ret;
+}
+
+// from OpenSSH 10.4p1 ssh-ed25519.c
+static int ssh_ed25519_verify(Key *key, unsigned char *sig, unsigned int siglen,
+                              unsigned char *data, unsigned int dlen)
 {
 	buffer_t *b = NULL;
 	char *ktype = NULL;
-	unsigned char *sigblob = NULL, *sm = NULL, *m = NULL;
+	const u_char *sigblob = NULL;
+	unsigned char *sm = NULL, *m = NULL;
 	size_t len;
-	unsigned long long smlen, mlen;
-	int rlen, ret, r = SSH_ERR_INTERNAL_ERROR;
+	unsigned long long smlen = 0, mlen = 0;
+	int r, ret;
+
+	if (key == NULL ||
+	    key->type != KEY_ED25519 ||
+	    key->ed25519_pk == NULL ||
+	    dlen >= INT_MAX - crypto_sign_ed25519_BYTES ||
+	    sig == NULL || siglen == 0) {
+		return SSH_ERR_INVALID_ARGUMENT;
+	}
 
 	b = buffer_init();
 	if (b == NULL) {
 		r = SSH_ERR_ALLOC_FAIL;
-		goto error;
+		goto out;
 	}
-
-	if ((r = buffer_put(b, signature, signaturelen)) != 0)
-		goto error;
+	if ((r = buffer_put(b, sig, siglen)) != 0) {
+		goto out;
+	}
 	buffer_rewind(b);
-	if ((r = buffer_get_string(b, &ktype, NULL)) != 0)
-		goto error;
+
+	if ((r = buffer_get_cstring(b, &ktype, NULL)) != 0 ||
+	    (r = buffer_get_string_direct(b, &sigblob, &len)) != 0) {
+		goto out;
+	}
 	if (strcmp("ssh-ed25519", ktype) != 0) {
 		r = SSH_ERR_KEY_TYPE_MISMATCH;
-		goto error;
+		goto out;
 	}
-	if ((r = buffer_get_string(b, &sigblob, &len)) != 0)
-		goto error;
-	rlen = buffer_remain_len(b);
-	if (rlen != 0) {
+	if (buffer_remain_len(b) != 0) {
 		r = SSH_ERR_UNEXPECTED_TRAILING_DATA;
-		goto error;
+		goto out;
 	}
 	if (len > crypto_sign_ed25519_BYTES) {
 		r = SSH_ERR_INVALID_FORMAT;
-		goto error;
+		goto out;
 	}
-
-	smlen = len + datalen;
-	sm = malloc((size_t)smlen);
-	memcpy(sm, sigblob, len);
-	memcpy(sm+len, data, datalen);
+	if (dlen >= SIZE_MAX - len) {
+		r = SSH_ERR_INVALID_ARGUMENT;
+		goto out;
+	}
+	smlen = len + dlen;
 	mlen = smlen;
-	m = malloc((size_t)mlen);
-
+	if ((sm = malloc((size_t)smlen)) == NULL || (m = malloc((size_t)mlen)) == NULL) {
+		r = SSH_ERR_ALLOC_FAIL;
+		goto out;
+	}
+	memcpy(sm, sigblob, len);
+	memcpy(sm + len, data, dlen);
 	if ((ret = crypto_sign_ed25519_open(m, &mlen, sm, smlen,
 	    key->ed25519_pk)) != 0) {
 		//debug2("%s: crypto_sign_ed25519_open failed: %d",
 		//    __func__, ret);
 	}
-	if (ret == 0 && mlen != datalen) {
-		//debug2("%s: crypto_sign_ed25519_open "
-		//    "mlen != datalen (%llu != %u)", __func__, mlen, datalen);
+	if (ret != 0 || mlen != dlen) {
 		r = SSH_ERR_SIGNATURE_INVALID;
+		goto out;
 	}
 	/* XXX compare 'm' and 'data' ? */
+	/* success */
 	r = 0;
-
-error:
-	buffer_free(b);
-	free(ktype);
-
-	if (sigblob) {
-		SecureZeroMemory(sigblob, len);
-		free(sigblob);
-	}
-	if (sm) {
+ out:
+	if (sm != NULL) {
 		SecureZeroMemory(sm, (size_t)smlen);
 		free(sm);
 	}
-	if (m) {
-		SecureZeroMemory(m, (size_t)smlen); /* NB. mlen may be invalid if ret != 0 */
+	if (m != NULL) {
+		SecureZeroMemory(m, (size_t)smlen); /* NB. mlen may be invalid if r != 0 */
 		free(m);
 	}
+	buffer_free(b);
+	free(ktype);
 
 	return r;
 }
 
+/*
+ * allow_short_rsa が TRUE のとき、短い RSA 鍵でもエラーにしない。
+ * 署名の検証は行う。
+ */
 int key_verify(Key *key,
                unsigned char *signature, unsigned int signaturelen,
-               unsigned char *data, unsigned int datalen, ssh_keyalgo keyalgo)
+               unsigned char *data, unsigned int datalen,
+               ssh_keyalgo keyalgo, BOOL allow_short_rsa)
 {
 	int ret = SSH_ERR_INTERNAL_ERROR;
 
 	switch (key->type) {
 	case KEY_RSA:
-		ret = ssh_rsa_verify(key->rsa, signature, signaturelen, data, datalen, keyalgo);
+		ret = ssh_rsa_verify(key, signature, signaturelen, data, datalen, keyalgo, allow_short_rsa);
 		break;
 	case KEY_DSA:
-		ret = ssh_dss_verify(key->dsa, signature, signaturelen, data, datalen);
+		ret = ssh_dss_verify(key, signature, signaturelen, data, datalen);
 		break;
 	case KEY_ECDSA256:
 	case KEY_ECDSA384:
 	case KEY_ECDSA521:
-		ret = ssh_ecdsa_verify(key->ecdsa, key->type, signature, signaturelen, data, datalen);
+		ret = ssh_ecdsa_verify(key, signature, signaturelen, data, datalen);
 		break;
 	case KEY_ED25519:
 		ret = ssh_ed25519_verify(key, signature, signaturelen, data, datalen);
@@ -1367,7 +1464,7 @@ Key *key_from_blob(char *data, int blen)
 	ssh_keytype type;
 	unsigned char *pk = NULL;
 	BIGNUM *e = NULL, *n = NULL;
-	BIGNUM *p, *dsa_q, *g, *pub_key;
+	BIGNUM *p = NULL, *dsa_q = NULL, *g = NULL, *pub_key = NULL;
 
 	if (data == NULL)
 		goto error;
@@ -1396,17 +1493,16 @@ Key *key_from_blob(char *data, int blen)
 		if (rsa == NULL) {
 			goto error;
 		}
-		n = BN_new();
-		e = BN_new();
-		RSA_set0_key(rsa, n, e, NULL);
-		if (n == NULL || e == NULL) {
-			goto error;
-		}
 
 		if (buffer_get_bignum2(b, &e) != 0 ||
 		    buffer_get_bignum2(b, &n) != 0) {
 			goto error;
 		}
+
+		if (!RSA_set0_key(rsa, n, e, NULL)) {
+			goto error;
+		}
+		e = n = NULL; /* transferred */
 
 		hostkey->type = type;
 		hostkey->rsa = rsa;
@@ -1417,18 +1513,6 @@ Key *key_from_blob(char *data, int blen)
 		if (dsa == NULL) {
 			goto error;
 		}
-		p = BN_new();
-		dsa_q = BN_new();
-		g = BN_new();
-		pub_key = BN_new();
-		DSA_set0_pqg(dsa, p, dsa_q, g);
-		DSA_set0_key(dsa, pub_key, NULL);
-		if (p == NULL ||
-		    dsa_q == NULL ||
-		    g == NULL ||
-		    pub_key == NULL) {
-			goto error;
-		}
 
 		if (buffer_get_bignum2(b, &p) != 0 ||
 		    buffer_get_bignum2(b, &dsa_q) != 0 ||
@@ -1436,6 +1520,15 @@ Key *key_from_blob(char *data, int blen)
 		    buffer_get_bignum2(b, &pub_key) != 0) {
 			goto error;
 		}
+
+		if (!DSA_set0_pqg(dsa, p, dsa_q, g)) {
+			goto error;
+		}
+		p = dsa_q = g = NULL; /* transferred */
+		if (!DSA_set0_key(dsa, pub_key, NULL)) {
+			goto error;
+		}
+		pub_key = NULL; /* transferred */
 
 		hostkey->type = type;
 		hostkey->dsa = dsa;
@@ -1498,10 +1591,18 @@ error:
 	buffer_free(b);
 	free(ktype);
 
+	BN_clear_free(e);
+	BN_clear_free(n);
 	if (rsa != NULL)
 		RSA_free(rsa);
+
+	BN_clear_free(p);
+	BN_clear_free(dsa_q);
+	BN_clear_free(g);
+	BN_clear_free(pub_key);
 	if (dsa != NULL)
 		DSA_free(dsa);
+
 	if (ecdsa != NULL)
 		EC_KEY_free(ecdsa);
 
@@ -1949,33 +2050,44 @@ out:
 	return r;
 }
 
-/* calculate p-1 and q-1 */
-static void rsa_generate_additional_parameters(RSA *rsa)
+// from OpenSSH 10.4p1 ssh-rsa.c
+int
+ssh_rsa_complete_crt_parameters(const BIGNUM *rsa_d, const BIGNUM *rsa_p,
+    const BIGNUM *rsa_q, const BIGNUM *rsa_iqmp, BIGNUM **rsa_dmp1,
+    BIGNUM **rsa_dmq1)
 {
-	BIGNUM *aux = NULL;
+	BIGNUM *aux = NULL, *d_consttime = NULL;
 	BN_CTX *ctx = NULL;
-	BIGNUM *e, *n, *d, *dmp1, *dmq1, *iqmp, *p, *q;
+	int r;
 
-	if ((aux = BN_new()) == NULL)
-		goto error;
+	*rsa_dmq1 = *rsa_dmp1 = NULL;
 	if ((ctx = BN_CTX_new()) == NULL)
-		goto error;
+		return SSH_ERR_ALLOC_FAIL;
+	if ((aux = BN_new()) == NULL ||
+	    (*rsa_dmq1 = BN_new()) == NULL ||
+	    (*rsa_dmp1 = BN_new()) == NULL)
+		return SSH_ERR_ALLOC_FAIL;
+	if ((d_consttime = BN_dup(rsa_d)) == NULL) {
+		r = SSH_ERR_ALLOC_FAIL;
+		goto out;
+	}
+	BN_set_flags(aux, BN_FLG_CONSTTIME);
+	BN_set_flags(d_consttime, BN_FLG_CONSTTIME);
 
-	RSA_get0_key(rsa, &n, &e, &d);
-	RSA_get0_factors(rsa, &p, &q);
-	RSA_get0_crt_params(rsa, &dmp1, &dmq1, &iqmp);
-
-	if ((BN_sub(aux, q, BN_value_one()) == 0) ||
-	    (BN_mod(dmq1, d, aux, ctx) == 0) ||
-	    (BN_sub(aux, p, BN_value_one()) == 0) ||
-	    (BN_mod(dmp1, d, aux, ctx) == 0))
-		goto error;
-
-error:
-	if (aux)
-		BN_clear_free(aux);
-	if (ctx)
-		BN_CTX_free(ctx);
+	if ((BN_sub(aux, rsa_q, BN_value_one()) == 0) ||
+	    (BN_mod(*rsa_dmq1, d_consttime, aux, ctx) == 0) ||
+	    (BN_sub(aux, rsa_p, BN_value_one()) == 0) ||
+	    (BN_mod(*rsa_dmp1, d_consttime, aux, ctx) == 0)) {
+		r = SSH_ERR_LIBCRYPTO_ERROR;
+		goto out;
+	}
+	/* success */
+	r = 0;
+out:
+	BN_clear_free(aux);
+	BN_clear_free(d_consttime);
+	BN_CTX_free(ctx);
+	return r;
 }
 
 Key *key_private_deserialize(buffer_t *blob)
@@ -1985,8 +2097,10 @@ Key *key_private_deserialize(buffer_t *blob)
 	Key *k = NULL;
 	size_t pklen, sklen;
 	int type;
-	BIGNUM *e, *n, *d, *dmp1, *dmq1, *iqmp, *p, *q;
-	BIGNUM *g, *pub_key, *priv_key;
+	BIGNUM *e = NULL, *n = NULL, *d = NULL;
+	BIGNUM *dmp1 = NULL, *dmq1 = NULL, *iqmp = NULL;
+	BIGNUM *p = NULL, *q = NULL;
+	BIGNUM *g = NULL, *pub_key = NULL, *priv_key = NULL;
 
 	if (buffer_get_string(blob, &type_name, NULL) != 0)
 		goto error;
@@ -1995,30 +2109,49 @@ Key *key_private_deserialize(buffer_t *blob)
 	type = get_hostkey_type_from_name(type_name);
 
 	k = key_new_private(type);
+	if (k == NULL)
+		goto error;
 
 	switch (type) {
 		case KEY_RSA:
-			RSA_get0_key(k->rsa, &n, &e, &d);
-			RSA_get0_factors(k->rsa, &p, &q);
-			RSA_get0_crt_params(k->rsa, &dmp1, &dmq1, &iqmp);
-
+			// from OpenSSH 10.4p1 ssh-rsa.c
 			if (buffer_get_bignum2(blob, &n) != 0 ||
-			    buffer_get_bignum2(blob, &e) != 0 ||
-			    buffer_get_bignum2(blob, &d) != 0 ||
+				buffer_get_bignum2(blob, &e) != 0) {
+				goto error;
+			}
+			if (!RSA_set0_key(k->rsa, n, e, NULL)) {
+				goto error;
+			}
+			n = e = NULL; /* transferred */
+			if (buffer_get_bignum2(blob, &d) != 0 ||
 			    buffer_get_bignum2(blob, &iqmp) != 0 ||
 			    buffer_get_bignum2(blob, &p) != 0 ||
 			    buffer_get_bignum2(blob, &q) != 0) {
 				goto error;
 			}
+			if (ssh_rsa_complete_crt_parameters(d, p, q, iqmp, &dmp1, &dmq1) != 0) {
+				goto error;
+			}
+			if (!RSA_set0_key(k->rsa, NULL, NULL, d)) {
+				goto error;
+			}
+			d = NULL; /* transferred */
+			if (!RSA_set0_factors(k->rsa, p, q)) {
+				goto error;
+			}
+			p = q = NULL; /* transferred */
+			if (!RSA_set0_crt_params(k->rsa, dmp1, dmq1, iqmp)) {
+				goto error;
+			}
+			dmp1 = dmq1 = iqmp = NULL;
+			if (RSA_blinding_on(k->rsa, NULL) != 1) {
+				goto error;
+			}
 
-			/* Generate additional parameters */
-			rsa_generate_additional_parameters(k->rsa);
 			break;
 
 		case KEY_DSA:
-			DSA_get0_pqg(k->dsa, &p, &q, &g);
-			DSA_get0_key(k->dsa, &pub_key, &priv_key);
-
+			// from OpenSSH 9.9p1 ssh-dss.c
 			if (buffer_get_bignum2(blob, &p) != 0 ||
 			    buffer_get_bignum2(blob, &q) != 0 ||
 			    buffer_get_bignum2(blob, &g) != 0 ||
@@ -2026,6 +2159,18 @@ Key *key_private_deserialize(buffer_t *blob)
 			    buffer_get_bignum2(blob, &priv_key) != 0) {
 				goto error;
 			}
+			if (!DSA_set0_pqg(k->dsa, p, q, g)) {
+				goto error;
+			}
+			p = q = g = NULL; /* transferred */
+			if (!DSA_set0_key(k->dsa, pub_key, NULL)) {
+				goto error;
+			}
+			pub_key = NULL; /* transferred */
+			if (!DSA_set0_key(k->dsa, NULL, priv_key)) {
+				goto error;
+			}
+			priv_key = NULL; /* transferred */
 
 			break;
 
@@ -2050,8 +2195,6 @@ Key *key_private_deserialize(buffer_t *blob)
 			if ((k->ecdsa = EC_KEY_new_by_curve_name(nid)) == NULL)
 				goto ecdsa_error;
 			if ((q = EC_POINT_new(EC_KEY_get0_group(k->ecdsa))) == NULL)
-				goto ecdsa_error;
-			if ((exponent = BN_new()) == NULL)
 				goto ecdsa_error;
 
 			if (buffer_get_ec(blob, q, EC_KEY_get0_group(k->ecdsa)) != 0 ||
@@ -2095,19 +2238,23 @@ ecdsa_error:
 			break;
 	}
 
-	/* enable blinding */
-	switch (k->type) {
-		case KEY_RSA1:
-		case KEY_RSA:
-			if (RSA_blinding_on(k->rsa, NULL) != 1)
-				goto error;
-			break;
-	}
-
 	success = 1;
 
 error:
 	free(type_name);
+
+	BN_clear_free(n);
+	BN_clear_free(e);
+	BN_clear_free(d);
+	BN_clear_free(iqmp);
+	BN_clear_free(p);
+	BN_clear_free(q);
+	BN_clear_free(dmp1);
+	BN_clear_free(dmq1);
+
+	BN_clear_free(g);
+	BN_clear_free(pub_key);
+	BN_clear_free(priv_key);
 
 	if (success == 0) {
 		key_free(k);
@@ -2556,7 +2703,9 @@ static void client_global_hostkeys_private_confirm(PTInstVar pvar, int type, u_i
 		}
 		// 手抜き。hostkey algorithm を使うのは RSA の時のみなので、
 		// とりあえず KEY_ALGO_RSA を指定しておく。
-		ret = key_verify(ctx->keys[i], sig, siglen, buffer_ptr(b), buffer_len(b), KEY_ALGO_RSA);
+		ret = key_verify(ctx->keys[i], sig, siglen,
+		                 buffer_ptr(b), buffer_len(b), KEY_ALGO_RSA,
+		                 pvar->settings.EnableRsaShortKeyServer);
 		free(sig);
 		sig = NULL;
 		if (ret != 0) {

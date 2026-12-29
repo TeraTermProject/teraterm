@@ -2898,14 +2898,14 @@ static int get_keys_file_name(HWND parent, char *buf, int bufsize,
 {
 	wchar_t *title;
 	if (readonly) {
-		GetI18nStrWW("TTSSH", "MSG_OPEN_KNOWNHOSTS_RO_TITLE",
-					 L"Choose a read-only known-hosts file to add",
-					 pvar->ts->UILanguageFileW, &title);
+		GetI18nStrWW("TTSSH", "FILEDLG_OPEN_KNOWNHOSTS_RO_TITLE",
+		             L"Choose a read-only known-hosts file to add",
+		             pvar->ts->UILanguageFileW, &title);
 	}
 	else {
-		GetI18nStrWW("TTSSH", "MSG_OPEN_KNOWNHOSTS_RW_TITLE",
-					 L"Choose a read/write known-hosts file",
-					 pvar->ts->UILanguageFileW, &title);
+		GetI18nStrWW("TTSSH", "FILEDLG_OPEN_KNOWNHOSTS_RW_TITLE",
+		             L"Choose a read/write known-hosts file",
+		             pvar->ts->UILanguageFileW, &title);
 	}
 
 	TTOPENFILENAMEW params = {0};
@@ -4525,7 +4525,7 @@ public_error:
 					"TTSSH",
 					"MSG_WARNING", L"WARNING",
 					"MSG_SAVE_PRIVATEKEY_EMPTY_WARN", L"Are you sure that you want to use a empty passphrase?",
-					MB_OK | MB_ICONEXCLAMATION
+					MB_YESNO | MB_ICONEXCLAMATION
 				};
 				ret = TTMessageBoxW(dlg, &info, pvar->ts->UILanguageFileW);
 				if (ret == IDNO)

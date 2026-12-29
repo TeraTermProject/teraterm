@@ -129,7 +129,7 @@ X11AuthData *X11_load_local_auth_data(int screen_num)
 	auth_data->spoofed_protocol = _strdup("MIT-MAGIC-COOKIE-1");
 	auth_data->spoofed_data_len = 16;
 	auth_data->spoofed_data = malloc(auth_data->spoofed_data_len);
-	RAND_bytes(auth_data->spoofed_data, auth_data->spoofed_data_len);
+	arc4random_buf(auth_data->spoofed_data, auth_data->spoofed_data_len);
 
 	return auth_data;
 }

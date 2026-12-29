@@ -111,12 +111,16 @@ _rs_stir(void)
 	u_char rnd[KEYSZ + IVSZ];
 
 #ifndef LIBRESSL_VERSION_NUMBER
+	/*
+	 * 乱数を取得できないまま続けると、初期化されていない状態から
+	 * 予測可能な値を返してしまう。OpenSSH と同じく、ここで終了する。
+	 */
 	if (RAND_bytes(rnd, sizeof(rnd)) <= 0) {
-		return;
+		abort();
 	}
 #else
 	if (getentropy(rnd, sizeof(rnd)) == -1) {
-		return;
+		abort();
 	}
 #endif
 

@@ -1,4 +1,4 @@
-﻿name: Bulid with cmake (experimental)
+name: Bulid with cmake (experimental)
 on:
   workflow_dispatch:
 
@@ -12,7 +12,14 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        arch: [win32, x64, arm64]
+        arch: [x86, x64, arm64]
+        include:
+        - arch: x86
+          TARGET_PLATFORM: Win32
+        - arch: x64
+          TARGET_PLATFORM: x64
+        - arch: arm64
+          TARGET_PLATFORM: ARM64
     runs-on: windows-2025
     steps:
       - name: Checkout
@@ -36,11 +43,11 @@ jobs:
           cmake -P install_cygwin.cmake
           cd ..
           cd libs
-          cmake -DCMAKE_GENERATOR="Visual Studio 18 2026" -DARCHITECTURE=${{ matrix.arch }} -P buildall.cmake
+          cmake -DCMAKE_GENERATOR="Visual Studio 18 2026" -DTARGET_PLATFORM=${{ matrix.TARGET_PLATFORM }} -P buildall.cmake
           cd ..
           mkdir build
           cd build
-          cmake .. -G "Visual Studio 18 2026" -A ${{ matrix.arch }}
+          cmake .. -G "Visual Studio 18 2026" -A ${{ matrix.TARGET_PLATFORM }} -Darch=${{ matrix.arch }}
           cmake --build . --config Release
           cmake --build . --config Release --target install
           cmake --build . --config Release --target inno_setup

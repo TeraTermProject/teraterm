@@ -1,9 +1,9 @@
 ﻿# for SFMT
-# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DARCHITECTURE=Win32 -P buildsfmt.cmake
-# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DARCHITECTURE=x64   -P buildsfmt.cmake
-# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DARCHITECTURE=ARM64 -P buildsfmt.cmake
-# cmake -DCMAKE_GENERATOR="Unix Makefiles" -DARCHITECTURE=x86_64 -P buildsfmt.cmake
-# cmake -DCMAKE_GENERATOR="Unix Makefiles" -DARCHITECTURE=i686 -P buildsfmt.cmake
+# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DTARGET_PLATFORM=Win32 -P buildsfmt.cmake
+# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DTARGET_PLATFORM=x64   -P buildsfmt.cmake
+# cmake -DCMAKE_GENERATOR="Visual Studio 17 2022" -DTARGET_PLATFORM=ARM64 -P buildsfmt.cmake
+# cmake -DCMAKE_GENERATOR="Unix Makefiles" -Darch=x86_64 -P buildsfmt.cmake
+# cmake -DCMAKE_GENERATOR="Unix Makefiles" -Darch=i686 -P buildsfmt.cmake
 
 include(script_support.cmake)
 
@@ -103,8 +103,8 @@ file(MAKE_DIRECTORY "${BUILD_DIR}")
 if("${CMAKE_GENERATOR}" MATCHES "Visual Studio")
   # multi-configuration
   unset(GENERATE_OPTIONS)
-  if(DEFINED ARCHITECTURE)
-    list(APPEND GENERATE_OPTIONS "-A" ${ARCHITECTURE})
+  if(DEFINED TARGET_PLATFORM)
+    list(APPEND GENERATE_OPTIONS "-A" ${TARGET_PLATFORM})
   endif()
   list(APPEND GENERATE_OPTIONS "-DCMAKE_INSTALL_PREFIX=${INSTALL_DIR}")
   list(APPEND GENERATE_OPTIONS "-DCMAKE_TOOLCHAIN_FILE=${CMAKE_CURRENT_LIST_DIR}/VSToolchain.cmake")
@@ -120,7 +120,7 @@ if("${CMAKE_GENERATOR}" MATCHES "Visual Studio")
 else()
   # single-configuration
   unset(GENERATE_OPTIONS)
-  list(APPEND GENERATE_OPTIONS "-DARCHITECTURE=${ARCHITECTURE}")
+  list(APPEND GENERATE_OPTIONS "-Darch=${arch}")
   if(CMAKE_HOST_UNIX)
     list(APPEND GENERATE_OPTIONS "-DCMAKE_TOOLCHAIN_FILE=${CMAKE_CURRENT_LIST_DIR}/../mingw.toolchain.cmake")
   endif(CMAKE_HOST_UNIX)
