@@ -1,6 +1,6 @@
 ﻿[Info]
 language=Spanish
-date=2026-07-18 by TeraTerm Project
+date=2026-12-29 by TeraTerm Project
 contributor=Filiberto Olguin Ascona (2022-05-26)
 
 [Tera Term]
@@ -184,6 +184,7 @@ DLG_TABSHEET_TITLE_ENCODING=Encoding
 DLG_TABSHEET_TITLE_THEME=Theme
 DLG_TABSHEET_TITLE_MOUSE=Mouse
 DLG_TABSHEET_TITLE_FONT_TEK=Font(TEK)
+DLG_TABSHEET_TITLE_UI=UI
 
 DLG_TAB_GENERAL_CLICKURL=&Enable clickable URL
 DLG_TAB_GENERAL_DISABLESENDBREAK=Disable accelerator &send break
@@ -337,6 +338,7 @@ DLG_FILETRANS_FILENAME=Filename:
 DLG_FILETRANS_FULLPATH=Fullpath:
 DLG_FILETRANS_TRNAS=Bytes transfered:
 DLG_FILETRANS_ELAPSED=Elapsed time:
+DLG_FILETRANS_HIDEDIALOG=Hide &dialog
 DLG_FILETRANS_START=&Start
 DLG_FILETRANS_PAUSE=Pau&se
 DLG_FILETRANS_CLOSE=Close
@@ -370,7 +372,7 @@ TOOLTIP_TITLEBAR_OPACITY=Opacity %.1f %%
 ; commonlib.c
 MSG_WINSOCK_ERROR=Cannot use winsock
 MSG_INVALID_HOST_ERROR=Invalid host
-MSG_CANTOPEN_ERROR=Cannot open %s
+MSG_CANTOPEN_ERROR=Cannot open %s. (0x%08x)
 MSG_CANTOPEN_ERROR_NOTFOUND=Cannot open %s. Not found.
 MSG_CANTOPEN_ERROR_DENIED=Cannot open %s. Access denied.
 MSG_CANTOPEN_ERROR_PIPEBUSY=Cannot open %s. Pipe is busy.
@@ -465,13 +467,19 @@ DLG_TERM_KANJISEND=Encoding (tra&nsmit)
 DLG_TERM_KANASEND=7&bit katakana
 DLG_TERM_KIN=Kanji-i&n:
 DLG_TERM_KOUT=Kanji-&out:
+DLG_ENCODING_KANJI=R&eceive
+DLG_ENCODING_KANJISEND=Tra&nsmit (Use different encoding)
 DLG_CODING_DECSP_UNICODE_TO_DEC=Mapping Unicode to DEC Special Graphics
 DLG_CODING_UNICODE_TO_DEC_BOXDRAWING=Box-drawing character (U+2500-U+257F)
 DLG_CODING_UNICODE_TO_DEC_PUNCTUATION=Punctuation, Block Elements, Shade
 DLG_CODING_UNICODE_TO_DEC_MIDDLEDOT=Middle dots (U+00B7,U+2024,U+2219)
 DLG_CODING_DECSP_DEC_TO_UNICODE=Mapping DEC Special Graphics to Unicode
 DLG_CODING_DECSP_DO_NOT_MAP=Do not mapping
+DLG_ENCODING_AMBIGUOUS_CHAR_WIDTH=Ambiguous Characters width
+DLG_ENCODING_EMOJI_CHAR_WIDTH=Override Emoji Characters width
 DLG_ENCODING_CHAR_WIDTH_PER_CHAR=Override character width per character
+DLG_ENCODING_JIS_RCV=Receive
+DLG_ENCODING_JIS_SEND=Transmit
 DLG_WIN_TITLE=Window
 DLG_WIN_TEK_TITLE=Window(TEK)
 DLG_WIN_TITLELABEL=&Title:
@@ -533,6 +541,8 @@ DLG_FOPT_TIMESTAMP_LOCAL=Local Time
 DLG_FOPT_TIMESTAMP_UTC=UTC
 DLG_FOPT_TIMESTAMP_ELAPSED_LOGGING=Elapsed Time (Logging)
 DLG_FOPT_TIMESTAMP_ELAPSED_CONNECTION=Elapsed Time (Connection)
+
+DLG_FOPT=Option
 
 DLG_XOPT=Option
 DLG_XOPT_CHECKSUM=Check&sum
@@ -614,11 +624,19 @@ MSG_INI_ERROR=Tera Term: Error
 MSG_INI_WRITE_ERROR=Cannot write ini file.
 
 ; sendfile
+DLG_SENDFILE_FILENAME_TITLE=&Filename (drop file in this dialog)
 DLG_SENDFILE_READING_METHOD_TITLE=File reading method
 DLG_SENDFILE_READING_METHOD_BULK=B&ulk read
 DLG_SENDFILE_READING_METHOD_SEQUENTIAL=Se&quential read
-DLG_SENDFILE_READING_METOHD_TOOLTIP=Bulk read:\n- Send while reading from a file.\n- Textfile is read as ACP encoding and is not automatically determined.\nSequencal read:\n- File is read into memory and then sent.\n- Encoding of text files is automatically determined.\n
+DLG_SENDFILE_READING_METOHD_TOOLTIP=Bulk read:\n- File is read into memory and then sent.\n- Encoding of text files is automatically determined.\nSequential read:\n- Send while reading from a file.\n- Textfile is read as ACP encoding and is not automatically determined.\n
 DLG_SENDFILE_BINARY=&Binary
+DLG_SENDFILE_DELAYTYPE_TITLE=&Delay type
+DLG_SENDFILE_SEND_SIZE_TITLE=&Send size (bytes)
+DLG_SENDFILE_DELAYTIME_TITLE=D&elay time (ms)
+DLG_SENDFILE_DELAYTYPE_NO_DELAY=no delay
+DLG_SENDFILE_DELAYTYPE_PER_CHAR=per character
+DLG_SENDFILE_DELAYTYPE_PER_LINE=per line
+DLG_SENDFILE_DELAYTYPE_PER_SENDSIZE=per sendsize
 
 ; receivefile
 DLG_RECVFILE_FILENAME_TITLE=&Nombre de archivo (arrastre el archivo a este cuadro de diálogo)
@@ -652,6 +670,7 @@ MENU_SSH=SS&H...
 MENU_SSH_AUTH=SSH &Authentication...
 MENU_SSH_FORWARD=SSH F&orwarding...
 MENU_SSH_KEYGEN=SSH KeyGe&nerator...
+MENU_SSH_SCP=SS&H SCP...
 
 ; dlg about
 DLG_ABOUT_TITLE=About TTSSH
@@ -748,7 +767,7 @@ MSG_NOAUTHMETHOD_ERROR=Server does not support any of the authentication options
 
 ; dlg diff key
 DLG_DIFFERENTKEY_TITLE=SECURITY WARNING
-DLG_DIFFERENTKEY_WARNING=Your known hosts list has an entry for the server "####################################", but the machine you have contacted has presented a DIFFERENT KEY to the one in your known hosts list. A hostile machine may be pretending to be the server.
+DLG_DIFFERENTKEY_WARNING=Your known hosts list has an entry for the server "%s", but the machine you have contacted has presented a DIFFERENT KEY to the one in your known hosts list. A hostile machine may be pretending to be the server.
 DLG_DIFFERENTKEY_WARNING2=If you choose to add this new key to the known hosts list and continue, then you will not receive this warning again.
 DLG_DIFFERENTKEY_FINGERPRINT=The server's host key fingerprint is:
 DLG_DIFFERENTKEY_FP_HASH_ALGORITHM=Fingerprint hash algorithm:
@@ -756,7 +775,7 @@ DLG_DIFFERENTKEY_REPLACE=&Replace the existing key with this new key
 
 ; dlg diff type key
 DLG_DIFFERENTTYPEKEY_TITLE=SECURITY WARNING
-DLG_DIFFERENTTYPEKEY_WARNING=Your known hosts list has an entry for the server "####################################", but the machine you have contacted has presented a DIFFERENT TYPE KEY to the one in your known hosts list. A hostile machine may be pretending to be the server.
+DLG_DIFFERENTTYPEKEY_WARNING=Your known hosts list has an entry for the server "%s", but the machine you have contacted has presented a DIFFERENT TYPE KEY to the one in your known hosts list. A hostile machine may be pretending to be the server.
 DLG_DIFFERENTTYPEKEY_WARNING2=If you choose to add this new key to the known hosts list and continue, then you will not receive this warning again.
 DLG_DIFFERENTTYPEKEY_FINGERPRINT=The server's host key fingerprint is:
 DLG_DIFFERENTTYPEKEY_FP_HASH_ALGORITHM=Fingerprint hash algorithm:
@@ -839,7 +858,7 @@ FILEDLG_SAVE_PUBLICKEY_RSA1_FILTER=SSH1 RSA key(identity.pub)\0identity.pub\0All
 FILEDLG_SAVE_PUBLICKEY_RSA_FILTER=SSH2 RSA key(id_rsa.pub)\0id_rsa.pub\0All Files(*.*)\0*.*\0\0
 FILEDLG_SAVE_PUBLICKEY_DSA_FILTER=SSH2 DSA key(id_dsa.pub)\0id_dsa.pub\0All Files(*.*)\0*.*\0\0
 FILEDLG_SAVE_PUBLICKEY_ECDSA_FILTER=SSH2 ECDSA key(id_ecdsa.pub)\0id_ecdsa.pub\0All Files(*.*)\0*.*\0\0
-FILEDLG_SAVE_PUBLICKEY_ED25519_FILTER=SSH2 ED25519 key(id_ed25519.pub)\\0id_ed25519.pub\\0All Files(*.*)\\0*.*\\0\\0
+FILEDLG_SAVE_PUBLICKEY_ED25519_FILTER=SSH2 ED25519 key(id_ed25519.pub)\0id_ed25519.pub\0All Files(*.*)\0*.*\0\0
 MSG_SAVE_KEY_OPENFILE_ERROR=Can't open key file
 MSG_SAVE_KEY_WRITEFILE_ERROR=Can't write key file
 MSG_SAVE_PRIVATE_KEY_MISMATCH_ERROR=Two passphrases don't match.
@@ -849,7 +868,7 @@ FILEDLG_SAVE_PRIVATEKEY_RSA1_FILTER=SSH1 RSA key(identity)\0identity\0All Files(
 FILEDLG_SAVE_PRIVATEKEY_RSA_FILTER=SSH2 RSA key(id_rsa)\0id_rsa\0All Files(*.*)\0*.*\0\0
 FILEDLG_SAVE_PRIVATEKEY_DSA_FILTER=SSH2 DSA key(id_dsa)\0id_dsa\0All Files(*.*)\0*.*\0\0
 FILEDLG_SAVE_PRIVATEKEY_ECDSA_FILTER=SSH2 ECDSA key(id_ecdsa)\0id_ecdsa\0All Files(*.*)\0*.*\0\0
-FILEDLG_SAVE_PRIVATEKEY_ED25519_FILTER=SSH2 ED25519 key(id_ed25519)\\0id_ed25519\\0All Files(*.*)\\0*.*\\0\\0
+FILEDLG_SAVE_PRIVATEKEY_ED25519_FILTER=SSH2 ED25519 key(id_ed25519)\0id_ed25519\0All Files(*.*)\0*.*\0\0
 
 ; dlg setup
 DLG_SSHSETUP_TITLE=TTSSH: Setup
@@ -912,7 +931,7 @@ MSG_PASSCHG_MISMATCH=Mismatch; try again.
 
 ; dlg unknown host
 DLG_UNKNOWNHOST_TITLE=SECURITY WARNING
-DLG_UNKNOWNHOST_WARNING=There is no entry for the server "#####################################" in your list of known hosts. The machine you have contacted may be a hostile machine pretending to be the server.
+DLG_UNKNOWNHOST_WARNING=There is no entry for the server "%s" in your list of known hosts. The machine you have contacted may be a hostile machine pretending to be the server.
 DLG_UNKNOWNHOST_WARNING2=If you choose to add this machine to the known hosts list and continue, then you will not receive this warning again.
 DLG_UNKNOWNHOST_FINGERPRINT=The server's host key fingerprint is:
 DLG_UNKNOWNHOST_FP_HASH_ALGORITHM=Fingerprint hash algorithm:
@@ -972,8 +991,8 @@ MSG_FWD_MACHINEDOWN_ERROR=The machine could not be contacted (possibly the machi
 MSG_FWD_ADDRNOTFOUND_ERROR=No address was found for the machine
 MSG_FWD_CONNECT_ERROR=The forwarding connection could not be established
 MSG_FWD_CHANNEL_ERROR=Communications error %s forwarded local %s.\n%s (code %d).\nThe forwarded connection will be closed.
-MSG_FWD_CHANNEL_OPEN_X_ERROR=The server attempted to forward a connection through this machine.\nIt requested a connection to the X server on %s (display %d:%d).\n%s.\nThe forwarded connection will be closed.
-MSG_FWD_CHANNEL_OPEN_ERROR=The server attempted to forward a connection through this machine.\nIt requested a connection to %s (port %s).\n%s.\nThe forwarded connection will be closed.
+MSG_FWD_CHANNEL_OPEN_X_ERROR=The server attempted to forward a connection through this machine.\nIt requested a connection to the X server on %s (display %d:%d).\n%s(code %d).\nThe forwarded connection will be closed.
+MSG_FWD_CHANNEL_OPEN_ERROR=The server attempted to forward a connection through this machine.\nIt requested a connection to %s (port %s).\n%s(code %d).\nThe forwarded connection will be closed.
 DLG_FWDMON_TITLE=TTSSH Port Forwarding Monitor
 MSG_FWD_HOSTILE_ATTACK_ERROR=Host with IP number %s tried to connect to forwarded local port %d.\nThis could be some kind of hostile attack.
 MSG_FWD_SOCKET_ERROR=Some socket(s) required for port forwarding could not be initialized.\nSome port forwarding services may not be available.\n(errno %d)
@@ -1056,6 +1075,7 @@ MSG_SSH_SCP_FILEOPEN_WRITE_ERROR=Can't open file for writing: %s %s
 MSG_SSH_SCP_CONFIRM_TITLE=TTSSH: confirm
 MSG_SSH_SCP_ERROR_TITLE=TTSSH: SCP error
 MSG_SSH_SCP_ERROR_INIT_TITLE=TTSSH: SCP error (SCP_INIT)
+MSG_SSH_SCP_ERROR_MISC=%s
 
 ; ttxssh.c
 MSG_UNKNOWN_OPTION_ERROR=Unrecognized command-line option: %s

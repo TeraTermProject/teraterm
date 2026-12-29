@@ -1,6 +1,6 @@
 ﻿[Info]
 language=German
-date=2026-07-18 by TeraTerm Project
+date=2026-12-29 by TeraTerm Project
 contributor=Frederik Schwarzer (2010-05-17)
 
 [Tera Term]
@@ -184,6 +184,7 @@ DLG_TABSHEET_TITLE_ENCODING=Encoding
 DLG_TABSHEET_TITLE_THEME=Theme
 DLG_TABSHEET_TITLE_MOUSE=Mouse
 DLG_TABSHEET_TITLE_FONT_TEK=Font(TEK)
+DLG_TABSHEET_TITLE_UI=UI
 
 DLG_TAB_GENERAL_CLICKURL=&Klickbare URL
 DLG_TAB_GENERAL_DISABLESENDBREAK=Disable accelerator &send break
@@ -337,6 +338,7 @@ DLG_FILETRANS_FILENAME=Dateiname:
 DLG_FILETRANS_FULLPATH=Vollständiger Pfad:
 DLG_FILETRANS_TRNAS=Bytes übertragen:
 DLG_FILETRANS_ELAPSED=Elapsed time:
+DLG_FILETRANS_HIDEDIALOG=&Dialog ausblenden
 DLG_FILETRANS_START=&Start
 DLG_FILETRANS_PAUSE=Pau&se
 DLG_FILETRANS_CLOSE=Schließen
@@ -465,13 +467,19 @@ DLG_TERM_KANJISEND=Encoding (tra&nsmit)
 DLG_TERM_KANASEND=Half-wi&dth kana
 DLG_TERM_KIN=Kanji-i&n:
 DLG_TERM_KOUT=Kanji-&out:
+DLG_ENCODING_KANJI=R&eceive
+DLG_ENCODING_KANJISEND=Tra&nsmit (Use different encoding)
 DLG_CODING_DECSP_UNICODE_TO_DEC=Mapping Unicode to DEC Special Graphics
 DLG_CODING_UNICODE_TO_DEC_BOXDRAWING=Box-drawing character (U+2500-U+257F)
 DLG_CODING_UNICODE_TO_DEC_PUNCTUATION=Punctuation, Block Elements, Shade
 DLG_CODING_UNICODE_TO_DEC_MIDDLEDOT=Middle dots (U+00B7,U+2024,U+2219)
 DLG_CODING_DECSP_DEC_TO_UNICODE=Mapping DEC Special Graphics to Unicode
 DLG_CODING_DECSP_DO_NOT_MAP=Do not mapping
+DLG_ENCODING_AMBIGUOUS_CHAR_WIDTH=Ambiguous Characters width
+DLG_ENCODING_EMOJI_CHAR_WIDTH=Override Emoji Characters width
 DLG_ENCODING_CHAR_WIDTH_PER_CHAR=Override character width per character
+DLG_ENCODING_JIS_RCV=Receive
+DLG_ENCODING_JIS_SEND=Transmit
 DLG_WIN_TITLE=Fenster
 DLG_WIN_TEK_TITLE=Window(TEK)
 DLG_WIN_TITLELABEL=Titel
@@ -533,6 +541,8 @@ DLG_FOPT_TIMESTAMP_LOCAL=Local Time
 DLG_FOPT_TIMESTAMP_UTC=UTC
 DLG_FOPT_TIMESTAMP_ELAPSED_LOGGING=Elapsed Time (Logging)
 DLG_FOPT_TIMESTAMP_ELAPSED_CONNECTION=Elapsed Time (Connection)
+
+DLG_FOPT=Option
 
 DLG_XOPT=Option
 DLG_XOPT_CHECKSUM=Check&summe
@@ -614,11 +624,19 @@ MSG_INI_ERROR=Tera Term: Error
 MSG_INI_WRITE_ERROR=Cannot write ini file.
 
 ; sendfile
+DLG_SENDFILE_FILENAME_TITLE=&Filename (drop file in this dialog)
 DLG_SENDFILE_READING_METHOD_TITLE=File reading method
 DLG_SENDFILE_READING_METHOD_BULK=B&ulk read
 DLG_SENDFILE_READING_METHOD_SEQUENTIAL=Se&quential read
-DLG_SENDFILE_READING_METOHD_TOOLTIP=Bulk read:\n- Send while reading from a file.\n- Textfile is read as ACP encoding and is not automatically determined.\nSequencal read:\n- File is read into memory and then sent.\n- Encoding of text files is automatically determined.\n
+DLG_SENDFILE_READING_METOHD_TOOLTIP=Bulk read:\n- File is read into memory and then sent.\n- Encoding of text files is automatically determined.\nSequential read:\n- Send while reading from a file.\n- Textfile is read as ACP encoding and is not automatically determined.\n
 DLG_SENDFILE_BINARY=&Binary
+DLG_SENDFILE_DELAYTYPE_TITLE=&Delay type
+DLG_SENDFILE_SEND_SIZE_TITLE=&Send size (bytes)
+DLG_SENDFILE_DELAYTIME_TITLE=D&elay time (ms)
+DLG_SENDFILE_DELAYTYPE_NO_DELAY=no delay
+DLG_SENDFILE_DELAYTYPE_PER_CHAR=per character
+DLG_SENDFILE_DELAYTYPE_PER_LINE=per line
+DLG_SENDFILE_DELAYTYPE_PER_SENDSIZE=per sendsize
 
 ; receivefile
 DLG_RECVFILE_FILENAME_TITLE=&Dateiname (Datei in dieses Dialogfeld ziehen)
@@ -652,6 +670,7 @@ MENU_SSH=&SSH
 MENU_SSH_AUTH=&SSH-Authentifikation
 MENU_SSH_FORWARD=&SSH-Portforwarding
 MENU_SSH_KEYGEN=&SSH-Keygenerator
+MENU_SSH_SCP=SS&H SCP...
 
 ; dlg about
 DLG_ABOUT_TITLE=Über TTSSH
@@ -1059,6 +1078,7 @@ MSG_SSH_SCP_FILEOPEN_WRITE_ERROR=Can't open file for writing: %s %s
 MSG_SSH_SCP_CONFIRM_TITLE=TTSSH: confirm
 MSG_SSH_SCP_ERROR_TITLE=TTSSH: SCP error
 MSG_SSH_SCP_ERROR_INIT_TITLE=TTSSH: SCP error (SCP_INIT)
+MSG_SSH_SCP_ERROR_MISC=%s
 
 ; ttxssh.c
 MSG_UNKNOWN_OPTION_ERROR=Unbekannte Befehlszeilen-Option: %s

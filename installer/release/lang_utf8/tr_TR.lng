@@ -1,6 +1,6 @@
 ﻿[Info]
 language=Turkish
-date=2026-07-18 by TeraTerm Project
+date=2026-12-29 by TeraTerm Project
 contributor= Mehmet Cagri Aksoy (2025-08-04)
 
 [Tera Term]
@@ -184,6 +184,7 @@ DLG_TABSHEET_TITLE_ENCODING=Kodlama
 DLG_TABSHEET_TITLE_THEME=Tema
 DLG_TABSHEET_TITLE_MOUSE=Fare
 DLG_TABSHEET_TITLE_FONT_TEK=Yazı Tipi(TEK)
+DLG_TABSHEET_TITLE_UI=UI
 
 DLG_TAB_GENERAL_CLICKURL=&Tıklanabilir URL'yi etkinleştir
 DLG_TAB_GENERAL_DISABLESENDBREAK=Hızlandırıcı &break göndermeyi devre dışı bırak
@@ -337,6 +338,7 @@ DLG_FILETRANS_FILENAME=Dosya adı:
 DLG_FILETRANS_FULLPATH=Tam yol:
 DLG_FILETRANS_TRNAS=Aktarılan bayt:
 DLG_FILETRANS_ELAPSED=Geçen süre:
+DLG_FILETRANS_HIDEDIALOG=İletişim kutusunu &gizle
 DLG_FILETRANS_START=&Başlat
 DLG_FILETRANS_PAUSE=&Duraklat
 DLG_FILETRANS_CLOSE=Kapat
@@ -465,13 +467,19 @@ DLG_TERM_KANJISEND=Kodlama (gön&der)
 DLG_TERM_KANASEND=Yarı ge&nişlik kana
 DLG_TERM_KIN=Kanji-&giriş:
 DLG_TERM_KOUT=Kanji-&çıkış:
+DLG_ENCODING_KANJI=R&eceive
+DLG_ENCODING_KANJISEND=Tra&nsmit (Use different encoding)
 DLG_CODING_DECSP_UNICODE_TO_DEC=Unicode'dan DEC Özel Grafiklere Eşleme
 DLG_CODING_UNICODE_TO_DEC_BOXDRAWING=Kutu çizim karakteri (U+2500-U+257F)
 DLG_CODING_UNICODE_TO_DEC_PUNCTUATION=Noktalama, Blok Öğeleri, Gölge
 DLG_CODING_UNICODE_TO_DEC_MIDDLEDOT=Orta noktalar (U+00B7,U+2024,U+2219)
 DLG_CODING_DECSP_DEC_TO_UNICODE=DEC Özel Grafiklerden Unicode'a Eşleme
 DLG_CODING_DECSP_DO_NOT_MAP=Eşleme yapma
+DLG_ENCODING_AMBIGUOUS_CHAR_WIDTH=Ambiguous Characters width
+DLG_ENCODING_EMOJI_CHAR_WIDTH=Override Emoji Characters width
 DLG_ENCODING_CHAR_WIDTH_PER_CHAR=Override character width per character
+DLG_ENCODING_JIS_RCV=Receive
+DLG_ENCODING_JIS_SEND=Transmit
 DLG_WIN_TITLE=Pencere
 DLG_WIN_TEK_TITLE=Pencere(TEK)
 DLG_WIN_TITLELABEL=&Başlık:
@@ -533,6 +541,8 @@ DLG_FOPT_TIMESTAMP_LOCAL=Yerel Zaman
 DLG_FOPT_TIMESTAMP_UTC=UTC
 DLG_FOPT_TIMESTAMP_ELAPSED_LOGGING=Geçen Süre (Kayıt)
 DLG_FOPT_TIMESTAMP_ELAPSED_CONNECTION=Geçen Süre (Bağlantı)
+
+DLG_FOPT=Seçenek
 
 DLG_XOPT=Seçenek
 DLG_XOPT_CHECKSUM=Kontrol &toplamı
@@ -614,11 +624,19 @@ MSG_INI_ERROR=Tera Term: Hata
 MSG_INI_WRITE_ERROR=ini dosyası yazılamıyor.
 
 ; sendfile
+DLG_SENDFILE_FILENAME_TITLE=&Filename (drop file in this dialog)
 DLG_SENDFILE_READING_METHOD_TITLE=Dosya okuma yöntemi
 DLG_SENDFILE_READING_METHOD_BULK=&Toplu okuma
 DLG_SENDFILE_READING_METHOD_SEQUENTIAL=&Sıralı okuma
-DLG_SENDFILE_READING_METOHD_TOOLTIP=Toplu okuma:\n- Dosyadan okurken gönder.\n- Metin dosyası ACP kodlaması olarak okunur ve otomatik olarak belirlenmez.\nSıralı okuma:\n- Dosya belleğe okunur ve sonra gönderilir.\n- Metin dosyalarının kodlaması otomatik olarak belirlenir.\n
+DLG_SENDFILE_READING_METOHD_TOOLTIP=Toplu okuma:\n- Dosya belleğe okunur ve sonra gönderilir.\n- Metin dosyalarının kodlaması otomatik olarak belirlenir.\nSıralı okuma:\n- Dosyadan okurken gönder.\n- Metin dosyası ACP kodlaması olarak okunur ve otomatik olarak belirlenmez.\n
 DLG_SENDFILE_BINARY=&İkili
+DLG_SENDFILE_DELAYTYPE_TITLE=&Delay type
+DLG_SENDFILE_SEND_SIZE_TITLE=&Send size (bytes)
+DLG_SENDFILE_DELAYTIME_TITLE=D&elay time (ms)
+DLG_SENDFILE_DELAYTYPE_NO_DELAY=no delay
+DLG_SENDFILE_DELAYTYPE_PER_CHAR=per character
+DLG_SENDFILE_DELAYTYPE_PER_LINE=per line
+DLG_SENDFILE_DELAYTYPE_PER_SENDSIZE=per sendsize
 
 ; receivefile
 DLG_RECVFILE_FILENAME_TITLE=&Dosya adı (bu iletişim kutusuna dosyayı sürükleyin)
@@ -652,6 +670,7 @@ MENU_SSH=SS&H...
 MENU_SSH_AUTH=SSH &Kimlik Doğrulama...
 MENU_SSH_FORWARD=SSH Y&önlendirme...
 MENU_SSH_KEYGEN=SSH Anahtar Ü&reteci...
+MENU_SSH_SCP=SS&H SCP...
 
 ; dlg about
 DLG_ABOUT_TITLE=TTSSH Hakkında
@@ -1056,6 +1075,7 @@ MSG_SSH_SCP_FILEOPEN_WRITE_ERROR=Yazma için dosya açılamıyor: %s %s
 MSG_SSH_SCP_CONFIRM_TITLE=TTSSH: onayla
 MSG_SSH_SCP_ERROR_TITLE=TTSSH: SCP hatası
 MSG_SSH_SCP_ERROR_INIT_TITLE=TTSSH: SCP hatası (SCP_INIT)
+MSG_SSH_SCP_ERROR_MISC=%s
 
 ; ttxssh.c
 MSG_UNKNOWN_OPTION_ERROR=Tanınmayan komut satırı seçeneği: %s
