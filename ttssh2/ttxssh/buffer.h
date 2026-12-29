@@ -32,6 +32,10 @@
 #include <openssl/ec.h>
 #include <zlib.h>
 
+// from OpenSSH 10.4p1 sshbuf.h
+#define BUFFER_MAX_BIGNUM (16384 / 8)          /* Max bignum *bytes* */
+#define BUFFER_MAX_ECPOINT ((528 * 2 / 8) + 1) /* Max EC point *bytes* */
+
 typedef struct buffer buffer_t;
 
 buffer_t *buffer_init(void);
