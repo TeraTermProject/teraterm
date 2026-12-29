@@ -81,7 +81,10 @@ typedef union {
   CipherBlowfishState cBlowfish;
 } CRYPTCipherState;
 
-typedef void (* CRYPTCryptFun)(PTInstVar pvar, unsigned char *buf, unsigned int bytes);
+// 暗号化、復号を行う関数
+//   戻り値: TRUE で成功、FALSE で失敗 (エラーは関数の中で通知済み)
+//   失敗したとき、呼び出し元は buf を送信、処理してはいけない
+typedef BOOL (* CRYPTCryptFun)(PTInstVar pvar, unsigned char *buf, unsigned int bytes);
 
 typedef struct {
   CRYPTDetectAttack detect_attack_statics;

@@ -1099,7 +1099,10 @@ static int prep_packet_ssh1(PTInstVar pvar, char *data, unsigned int len, unsign
 		notify_fatal_error(pvar, pvar->UIMsg, TRUE);
 	}
 
-	CRYPT_decrypt(pvar, pvar->ssh_state.payload, len);
+	if (!CRYPT_decrypt(pvar, pvar->ssh_state.payload, len)) {
+		// 復号に失敗 (エラーは通知済み)
+		return SSH_MSG_NONE;
+	}
 	/* PKT guarantees that the data is always 4-byte aligned */
 	if (do_crc(pvar->ssh_state.payload, len - 4) != get_uint32_MSBfirst(pvar->ssh_state.payload + len - 4)) {
 		UTIL_get_lang_msg("MSG_SSH_CORRUPTDATA_ERROR", pvar, "Detected corrupted data; connection terminating.");
@@ -1151,9 +1154,23 @@ static int prep_packet_ssh1(PTInstVar pvar, char *data, unsigned int len, unsign
  *   authlen - 認証データ(AEAD tag)長
  */
 
+// SSH2 のパケット長 (先頭のパケット長領域を除く) の最小値
+//   padding_length (1バイト) + 最小の padding (4バイト)
+#define SSH2_PACKET_LENGTH_MIN 5
+
 static int prep_packet_ssh2(PTInstVar pvar, char *data, unsigned int len, unsigned int aadlen, unsigned int authlen)
 {
 	unsigned int padding_length;
+
+	// パケット長は padding_length (1バイト) と最小の padding (4バイト) を
+	// 含むので、5 未満にはならない。 cf. RFC 4253 6. Binary Packet Protocol
+	// 短いパケットを通すと、復号と MAC (認証データ) の検証を行わないまま
+	// 中身を処理してしまう。
+	if (len < SSH2_PACKET_LENGTH_MIN) {
+		UTIL_get_lang_msg("MSG_SSH_CORRUPTDATA_ERROR", pvar, "Detected corrupted data; connection terminating.");
+		notify_fatal_error(pvar, pvar->UIMsg, TRUE);
+		return SSH_MSG_NONE;
+	}
 
 	if (authlen > 0) {
 		if (!CRYPT_decrypt_aead(pvar, data, len, aadlen, authlen)) {
@@ -1171,7 +1188,10 @@ static int prep_packet_ssh2(PTInstVar pvar, char *data, unsigned int len, unsign
 		}
 
 		// パケット長部分(先頭4バイト)は暗号化されていないので、そこをスキップして復号する。
-		CRYPT_decrypt(pvar, data + 4, len);
+		if (!CRYPT_decrypt(pvar, data + 4, len)) {
+			// 復号に失敗 (エラーは通知済み)
+			return SSH_MSG_NONE;
+		}
 	}
 	else {
 		// E&M では先頭部分が事前復号されている。
@@ -1179,7 +1199,11 @@ static int prep_packet_ssh2(PTInstVar pvar, char *data, unsigned int len, unsign
 		unsigned int already_decrypted = get_predecryption_amount(pvar);
 
 		// 事前復号された部分をスキップして、残りの部分を復号する。
-		CRYPT_decrypt(pvar, data + already_decrypted, (4 + len) - already_decrypted);
+		if (!CRYPT_decrypt(pvar, data + already_decrypted,
+		                   (4 + len) - already_decrypted)) {
+			// 復号に失敗 (エラーは通知済み)
+			return SSH_MSG_NONE;
+		}
 
 		// E&M では復号後に MAC の検証を行う。
 		if (!CRYPT_verify_receiver_MAC(pvar, pvar->ssh_state.receiver_sequence_number, data, len + 4, data + len + 4)) {
@@ -1402,7 +1426,10 @@ void finish_send_packet_special(PTInstVar pvar, int skip_compress)
 			memset(data + 4, 0, padding);
 		}
 		set_uint32(data + data_length - 4, do_crc(data + 4, data_length - 8));
-		CRYPT_encrypt(pvar, data + 4, data_length - 4);
+		if (!CRYPT_encrypt(pvar, data + 4, data_length - 4)) {
+			// 暗号化に失敗したパケットは送信しない (エラーは通知済み)
+			return;
+		}
 	} else { //for SSH2(yutaka)
 		unsigned int block_size = CRYPT_get_encryption_block_size(pvar);
 		unsigned int packet_length;
@@ -1496,12 +1523,20 @@ void finish_send_packet_special(PTInstVar pvar, int skip_compress)
 
 		if (authlen > 0) {
 			// パケット暗号化と MAC の計算
-			CRYPT_encrypt_aead(pvar, data, encryption_size, aadlen, authlen);
+			if (!CRYPT_encrypt_aead(pvar, data, encryption_size, aadlen, authlen)) {
+				// 暗号化に失敗したパケットは送信しない
+				buffer_free(msg);
+				return;
+			}
 			maclen = authlen;
 		}
 		else if (aadlen) {
 			// パケット暗号化（aadlenより後ろだけ）
-			CRYPT_encrypt(pvar, data + aadlen, encryption_size);
+			if (!CRYPT_encrypt(pvar, data + aadlen, encryption_size)) {
+				// 暗号化に失敗したパケットは送信しない (エラーは通知済み)
+				buffer_free(msg);
+				return;
+			}
 
 			// EtM では暗号化後に MAC を計算する
 			ret = CRYPT_build_sender_MAC(pvar, pvar->ssh_state.sender_sequence_number,
@@ -1519,7 +1554,11 @@ void finish_send_packet_special(PTInstVar pvar, int skip_compress)
 			}
 
 			// パケット暗号化
-			CRYPT_encrypt(pvar, data, encryption_size);
+			if (!CRYPT_encrypt(pvar, data, encryption_size)) {
+				// 暗号化に失敗したパケットは送信しない (エラーは通知済み)
+				buffer_free(msg);
+				return;
+			}
 		}
 
 		data_length = encryption_size + aadlen + maclen;
@@ -3403,12 +3442,14 @@ unsigned int SSH_get_min_packet_size(PTInstVar pvar)
 }
 
 /* data is guaranteed to be at least SSH_get_min_packet_size bytes long
-   at least 5 bytes must be decrypted */
-void SSH_predecrypt_packet(PTInstVar pvar, char *data)
+   at least 5 bytes must be decrypted
+   戻り値: TRUE で成功、FALSE で失敗 (エラーは通知済み) */
+BOOL SSH_predecrypt_packet(PTInstVar pvar, char *data)
 {
 	if (SSHv2(pvar)) {
-		CRYPT_decrypt(pvar, data, get_predecryption_amount(pvar));
+		return CRYPT_decrypt(pvar, data, get_predecryption_amount(pvar));
 	}
+	return TRUE;
 }
 
 unsigned int SSH_get_clear_MAC_size(PTInstVar pvar)
@@ -3742,20 +3783,20 @@ void SSH_end(PTInstVar pvar)
 		for (mode = 0 ; mode < MODE_MAX ; mode++) {
 			if (pvar->ssh2_keys[mode].enc.iv != NULL) {
 				SecureZeroMemory(pvar->ssh2_keys[mode].enc.iv,
-				                 sizeof(pvar->ssh2_keys[mode].enc.iv));
+				                 pvar->ssh2_keys[mode].enc.iv_len);
 				free(pvar->ssh2_keys[mode].enc.iv);
 				pvar->ssh2_keys[mode].enc.iv = NULL;
 			}
 			if (pvar->ssh2_keys[mode].enc.key != NULL) {
 				SecureZeroMemory(pvar->ssh2_keys[mode].enc.key,
-				                 sizeof(pvar->ssh2_keys[mode].enc.key));
+				                 pvar->ssh2_keys[mode].enc.key_len);
 				free(pvar->ssh2_keys[mode].enc.key);
 				pvar->ssh2_keys[mode].enc.key = NULL;
 			}
 			mac_clear(&pvar->ssh2_keys[mode].mac);
 			if (pvar->ssh2_keys[mode].mac.key != NULL) {
 				SecureZeroMemory(pvar->ssh2_keys[mode].mac.key,
-				                 sizeof(pvar->ssh2_keys[mode].mac.key));
+				                 pvar->ssh2_keys[mode].mac.key_len);
 				free(pvar->ssh2_keys[mode].mac.key);
 				pvar->ssh2_keys[mode].mac.key = NULL;
 			}
@@ -5958,17 +5999,27 @@ static void ssh2_set_newkeys(PTInstVar pvar, int mode)
 {
 	// free already allocated buffer
 	if (pvar->ssh2_keys[mode].enc.iv != NULL) {
+		SecureZeroMemory(pvar->ssh2_keys[mode].enc.iv,
+		                 pvar->ssh2_keys[mode].enc.iv_len);
 		free(pvar->ssh2_keys[mode].enc.iv);
 	}
 	if (pvar->ssh2_keys[mode].enc.key != NULL) {
+		SecureZeroMemory(pvar->ssh2_keys[mode].enc.key,
+		                 pvar->ssh2_keys[mode].enc.key_len);
 		free(pvar->ssh2_keys[mode].enc.key);
 	}
 	mac_clear(&pvar->ssh2_keys[mode].mac);
 	if (pvar->ssh2_keys[mode].mac.key != NULL) {
+		SecureZeroMemory(pvar->ssh2_keys[mode].mac.key,
+		                 pvar->ssh2_keys[mode].mac.key_len);
 		free(pvar->ssh2_keys[mode].mac.key);
 	}
 
 	pvar->ssh2_keys[mode] = pvar->kex->current_keys[mode];
+
+	pvar->kex->current_keys[mode].enc.iv = NULL;
+	pvar->kex->current_keys[mode].enc.key = NULL;
+	pvar->kex->current_keys[mode].mac.key = NULL;
 
 	if (pvar->ssh2_keys[mode].enc.auth_len == 0) {
 		mac_init(&pvar->ssh2_keys[mode].mac);
@@ -5987,29 +6038,19 @@ static BOOL ssh2_kex_finish(PTInstVar pvar, char *hash, int hashlen, buffer_t *s
 	//debug_print(34, buffer_ptr(pvar->kex->peer), buffer_len(pvar->kex->peer));
 	//debug_print(35, server_host_key_blob, bloblen);
 
-	// session idの保存（初回接続時のみ）
-	if (pvar->kex->session_id == NULL) {
-		pvar->kex->session_id_len = hashlen;
-		pvar->kex->session_id = malloc(pvar->kex->session_id_len);
-		if (pvar->kex->session_id != NULL) {
-			memcpy(pvar->kex->session_id, hash, pvar->kex->session_id_len);
-		} else {
-			// TODO:
-		}
-	}
-
-	if ((ret = key_verify(hostkey, signature, siglen, hash, hashlen, pvar->kex->hostkey_type)) != 0) {
+	// EnableRsaShortKeyServer が有効なときは短い RSA 鍵を許すが、
+	// 署名の検証は行う
+	ret = key_verify(hostkey, signature, siglen, hash, hashlen,
+	                 pvar->kex->hostkey_type,
+	                 pvar->settings.EnableRsaShortKeyServer);
+	if (ret != 0) {
 		if (ret == SSH_ERR_KEY_LENGTH) {
-			if (!pvar->settings.EnableRsaShortKeyServer) {
-				BIGNUM *n;
-				RSA_get0_key(hostkey->rsa, &n, NULL, NULL);
-				_snprintf_s(emsg, sizeof(emsg), _TRUNCATE,
-					"%s: key verify error. remote rsa key length is too short (%d-bit)", __FUNCTION__,
-					BN_num_bits(n));
-			}
-			else {
-				goto cont;
-			}
+			BIGNUM *n;
+			RSA_get0_key(hostkey->rsa, &n, NULL, NULL);
+			_snprintf_s(emsg, sizeof(emsg), _TRUNCATE,
+				"%s: key verify error. "
+				"remote rsa key length is too short (%d-bit)",
+				__FUNCTION__, BN_num_bits(n));
 		}
 		else {
 			char *buf = NULL;
@@ -6023,8 +6064,27 @@ static BOOL ssh2_kex_finish(PTInstVar pvar, char *hash, int hashlen, buffer_t *s
 		return FALSE;
 	}
 
-cont:
-	kex_derive_keys(pvar, pvar->kex->current_keys, hash, hashlen, shared_secret);
+	// session idの保存（初回接続時のみ）
+	if (pvar->kex->session_id == NULL) {
+		pvar->kex->session_id_len = hashlen;
+		pvar->kex->session_id = malloc(pvar->kex->session_id_len);
+		if (pvar->kex->session_id == NULL) {
+			pvar->kex->session_id_len = 0;
+			_snprintf_s(emsg, sizeof(emsg), _TRUNCATE,
+				"%s: Out of memory", __FUNCTION__);
+			notify_fatal_error(pvar, emsg, TRUE);
+			return FALSE;
+		}
+		memcpy(pvar->kex->session_id, hash, pvar->kex->session_id_len);
+	}
+
+	ret = kex_derive_keys(pvar, pvar->kex->current_keys, hash, hashlen, shared_secret);
+	if (ret != 0) {
+		_snprintf_s(emsg, sizeof(emsg), _TRUNCATE,
+		            "%s: kex_derive_keys (%d)", __FUNCTION__, ret);
+		notify_fatal_error(pvar, emsg, TRUE);
+		return FALSE;
+	}
 
 	prep_compression(pvar);
 
@@ -6046,7 +6106,9 @@ static void ssh2_send_newkeys(PTInstVar pvar)
 	// 送信方向の暗号化を開始する。
 	ssh2_set_newkeys(pvar, MODE_OUT);
 	if (!CRYPT_start_encryption(pvar, 1, 0)) {
-		// TODO: error
+		// エラーは CRYPT_start_encryption() が通知済み
+		// 暗号化を開始できなかったので、送信側を有効にしない
+		return;
 	}
 
 	// 同様に、MACおよび圧縮を有効にする。
@@ -6219,6 +6281,11 @@ static BOOL handle_SSH2_dh_kex_reply(PTInstVar pvar)
 	kex->dh_group_bits = BN_num_bits(dh_p);
 
 	result = ssh2_kex_finish(pvar, hash, hashlen, shared_secret, server_host_key, signature, slen);
+	if (!result) {
+		// ホスト鍵の署名を検証できなかった。
+		// 鍵を生成していないので、後続の処理を行わない
+		goto out;
+	}
 
 	r = HOSTS_check_host_key(pvar, pvar->ssh_state.hostname, pvar->ssh_state.tcpport, server_host_key);
 	if (r == TRUE) {
@@ -6394,6 +6461,11 @@ static BOOL handle_SSH2_dh_gex_reply(PTInstVar pvar)
 	kex->dh_group_bits = BN_num_bits(dh_p);
 
 	result = ssh2_kex_finish(pvar, hash, hashlen, shared_secret, server_host_key, signature, slen);
+	if (!result) {
+		// ホスト鍵の署名を検証できなかった。
+		// 鍵を生成していないので、後続の処理を行わない
+		goto error;
+	}
 
 	r = HOSTS_check_host_key(pvar, pvar->ssh_state.hostname, pvar->ssh_state.tcpport, server_host_key);
 	if (r == TRUE) {
@@ -6540,6 +6612,11 @@ static BOOL handle_SSH2_ecdh_kex_reply(PTInstVar pvar)
 	}
 
 	result = ssh2_kex_finish(pvar, hash, hashlen, shared_secret, server_host_key, signature, slen);
+	if (!result) {
+		// ホスト鍵の署名を検証できなかった。
+		// 鍵を生成していないので、後続の処理を行わない
+		goto out;
+	}
 
 	r = HOSTS_check_host_key(pvar, pvar->ssh_state.hostname, pvar->ssh_state.tcpport, server_host_key);
 	if (r == TRUE) {
@@ -6689,6 +6766,11 @@ static BOOL handle_SSH2_curve25519_kex_reply(PTInstVar pvar)
 	}
 
 	result = ssh2_kex_finish(pvar, hash, hashlen, shared_secret, server_host_key, signature, slen);
+	if (!result) {
+		// ホスト鍵の署名を検証できなかった。
+		// 鍵を生成していないので、後続の処理を行わない
+		goto out;
+	}
 
 	r = HOSTS_check_host_key(pvar, pvar->ssh_state.hostname, pvar->ssh_state.tcpport, server_host_key);
 	if (r == TRUE) {
@@ -6844,6 +6926,11 @@ static BOOL handle_SSH2_kem_sntrup761x25519_kex_reply(PTInstVar pvar)
 	kex->server_key_bits = 0;
 
 	result = ssh2_kex_finish(pvar, hash, hashlen, shared_secret, server_host_key, signature, slen);
+	if (!result) {
+		// ホスト鍵の署名を検証できなかった。
+		// 鍵を生成していないので、後続の処理を行わない
+		goto out;
+	}
 
 	r = HOSTS_check_host_key(pvar, pvar->ssh_state.hostname, pvar->ssh_state.tcpport, server_host_key);
 	if (r == TRUE) {
@@ -6995,6 +7082,11 @@ static BOOL handle_SSH2_kem_mlkem768x25519_kex_reply(PTInstVar pvar)
 	}
 
 	result = ssh2_kex_finish(pvar, hash, hashlen, shared_secret, server_host_key, signature, slen);
+	if (!result) {
+		// ホスト鍵の署名を検証できなかった。
+		// 鍵を生成していないので、後続の処理を行わない
+		goto out;
+	}
 
 	r = HOSTS_check_host_key(pvar, pvar->ssh_state.hostname, pvar->ssh_state.tcpport, server_host_key);
 	if (r == TRUE) {
@@ -7088,7 +7180,9 @@ static BOOL handle_SSH2_newkeys(PTInstVar pvar)
 	// 受信方向の暗号化(復号)を有効にする。
 	ssh2_set_newkeys(pvar, MODE_IN);
 	if (!CRYPT_start_encryption(pvar, 0, 1)) {
-		// TODO: error
+		// エラーは CRYPT_start_encryption() が通知済み
+		// 復号を開始できなかったので、受信側を有効にしない
+		return FALSE;
 	}
 
 	// 同様に、MACおよび圧縮を有効にする。
