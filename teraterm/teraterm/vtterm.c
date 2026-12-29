@@ -5079,6 +5079,7 @@ static void XSequence(BYTE b)
 		else {	// Invalid Sequence
 			ParseMode = ModeIgnore;
 			HasParamStr = FALSE;
+			StrLen = 0;
 			IgnoreString(b);
 			return;
 		}
@@ -5249,6 +5250,7 @@ static void XSequence(BYTE b)
 	else if (b <= US) { // Invalid Character
 		ParseMode = ModeFirst;
 		HasParamStr = FALSE;
+		StrLen = 0;
 		utf8_stat = 0;
 	}
 	else if (HasParamStr) {
