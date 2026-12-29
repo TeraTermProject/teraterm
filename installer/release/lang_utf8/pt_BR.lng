@@ -1,6 +1,6 @@
 ﻿[Info]
 language=Portuguese (Português) - Brazil
-date=2026-11-15 by TeraTerm Project
+date=2026-12-29 by TeraTerm Project
 contributor=Waldemar Vaz Passarinho Neto (2025-05-07)
 
 [Tera Term]
@@ -183,6 +183,8 @@ DLG_TABSHEET_TITLE_FONT=Fonte
 DLG_TABSHEET_TITLE_ENCODING=Codificação
 DLG_TABSHEET_TITLE_THEME=Tema
 DLG_TABSHEET_TITLE_MOUSE=Mouse
+DLG_TABSHEET_TITLE_FONT_TEK=Font(TEK)
+DLG_TABSHEET_TITLE_UI=UI
 
 DLG_TAB_GENERAL_CLICKURL=&Ativar URL clicável
 DLG_TAB_GENERAL_DISABLESENDBREAK=Desativar atalho para &enviar break
@@ -290,6 +292,7 @@ DLG_TAB_FONT_VTWINFONT=Fonte da &janela VT
 DLG_TAB_FONT_BTN_SELECT=&Selecionar...
 DLG_TAB_FONT_VTFONT_TITLE=API para desenho
 DLG_TAB_FONT_DLGFONT=Fonte do &diálogo
+DLG_TAB_FONT_TEKFONT=TEK Font
 DLG_TAB_FONT_BTN_DEFAULT=&Padrão
 DLG_TAB_FONT_CODEPAGE_LABEL=&Página de código para conversão de caracteres(Auto when 0, %d)
 DLG_TAB_FONT_LIST_PRO_FONTS_VT=Listar fontes &proporcionais no diálogo de fontes
@@ -334,6 +337,7 @@ DLG_FILETRANS_FILENAME=Arquivo:
 DLG_FILETRANS_FULLPATH=Caminho completo:
 DLG_FILETRANS_TRNAS=Bytes transferidos:
 DLG_FILETRANS_ELAPSED=Tempo decorrido:
+DLG_FILETRANS_HIDEDIALOG=Ocultar &diálogo
 DLG_FILETRANS_START=&Iniciar
 DLG_FILETRANS_PAUSE=Pau&sar
 DLG_FILETRANS_CLOSE=Fechar
@@ -464,13 +468,19 @@ DLG_TERM_KANJISEND=Codificação (&transmissão)
 DLG_TERM_KANASEND=Kana de meia &largura
 DLG_TERM_KIN=Kanji-&entrada:
 DLG_TERM_KOUT=Kanji-&saída:
+DLG_ENCODING_KANJI=R&eceive
+DLG_ENCODING_KANJISEND=Tra&nsmit (Use different encoding)
 DLG_CODING_DECSP_UNICODE_TO_DEC=Mapear Unicode para DEC Special Graphics
 DLG_CODING_UNICODE_TO_DEC_BOXDRAWING=Caracteres de desenho de caixa (U+2500-U+257F)
 DLG_CODING_UNICODE_TO_DEC_PUNCTUATION=Pontuação, Elementos de Bloco, Sombreamento
 DLG_CODING_UNICODE_TO_DEC_MIDDLEDOT=Pontos centrais (U+00B7,U+2024,U+2219)
 DLG_CODING_DECSP_DEC_TO_UNICODE=Mapear DEC Special Graphics para Unicode
 DLG_CODING_DECSP_DO_NOT_MAP=Não mapear
+DLG_ENCODING_AMBIGUOUS_CHAR_WIDTH=Ambiguous Characters width
+DLG_ENCODING_EMOJI_CHAR_WIDTH=Override Emoji Characters width
 DLG_ENCODING_CHAR_WIDTH_PER_CHAR=Override character width per character
+DLG_ENCODING_JIS_RCV=Receive
+DLG_ENCODING_JIS_SEND=Transmit
 DLG_WIN_TITLE=Janela
 DLG_WIN_TEK_TITLE=Window(TEK)
 DLG_WIN_TITLELABEL=&Título:
@@ -536,6 +546,8 @@ DLG_FOPT_LOGGINGDIALOG=&Diálogo de registro
 DLG_FOPT_LOGGINGDIALOG_HIDDEN=Oculta
 DLG_FOPT_LOGGINGDIALOG_MINIMIZED=Minimizada
 DLG_FOPT_LOGGINGDIALOG_NORMAL=Normal
+
+DLG_FOPT=Opção
 
 DLG_XOPT=Opção
 DLG_XOPT_CHECKSUM=&Checksum
@@ -617,11 +629,19 @@ MSG_INI_ERROR=Tera Term: Erro
 MSG_INI_WRITE_ERROR=Não foi possível escrever no arquivo INI.
 
 ; sendfile
+DLG_SENDFILE_FILENAME_TITLE=&Filename (drop file in this dialog)
 DLG_SENDFILE_READING_METHOD_TITLE=Método de leitura de arquivo
 DLG_SENDFILE_READING_METHOD_BULK=Leitura em &bloco
 DLG_SENDFILE_READING_METHOD_SEQUENTIAL=Leitura &sequencial
-DLG_SENDFILE_READING_METOHD_TOOLTIP=Leitura em bloco:\n- Envia enquanto lê o arquivo.\n- Arquivos de texto são lidos como codificação ACP e não são determinados automaticamente.\nLeitura sequencial:\n- Arquivo é lido na memória antes de ser enviado.\n- Codificação de arquivos de texto é determinada automaticamente.\n
+DLG_SENDFILE_READING_METOHD_TOOLTIP=Leitura em bloco:\n- Arquivo é lido na memória antes de ser enviado.\n- Codificação de arquivos de texto é determinada automaticamente.\nLeitura sequencial:\n- Envia enquanto lê o arquivo.\n- Arquivos de texto são lidos como codificação ACP e não são determinados automaticamente.\n
 DLG_SENDFILE_BINARY=&Binário
+DLG_SENDFILE_DELAYTYPE_TITLE=&Delay type
+DLG_SENDFILE_SEND_SIZE_TITLE=&Send size (bytes)
+DLG_SENDFILE_DELAYTIME_TITLE=D&elay time (ms)
+DLG_SENDFILE_DELAYTYPE_NO_DELAY=no delay
+DLG_SENDFILE_DELAYTYPE_PER_CHAR=per character
+DLG_SENDFILE_DELAYTYPE_PER_LINE=per line
+DLG_SENDFILE_DELAYTYPE_PER_SENDSIZE=per sendsize
 
 ; receivefile
 DLG_RECVFILE_FILENAME_TITLE=&Nome do arquivo (arraste o arquivo para este diálogo)
@@ -655,6 +675,7 @@ MENU_SSH=SS&H...
 MENU_SSH_AUTH=Autenticação &SSH...
 MENU_SSH_FORWARD=Redirecionamento &SSH...
 MENU_SSH_KEYGEN=&Gerador de Chaves SSH...
+MENU_SSH_SCP=SS&H SCP...
 
 ; dlg about
 DLG_ABOUT_TITLE=Sobre TTSSH
@@ -1059,6 +1080,7 @@ MSG_SSH_SCP_FILEOPEN_WRITE_ERROR=Não foi possível abrir arquivo para escrita: 
 MSG_SSH_SCP_CONFIRM_TITLE=TTSSH: confirmar
 MSG_SSH_SCP_ERROR_TITLE=TTSSH: erro SCP
 MSG_SSH_SCP_ERROR_INIT_TITLE=TTSSH: erro SCP (SCP_INIT)
+MSG_SSH_SCP_ERROR_MISC=%s
 
 ; ttxssh.c
 MSG_UNKNOWN_OPTION_ERROR=Opção de linha de comando não reconhecida: %s
