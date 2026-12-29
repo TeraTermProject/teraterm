@@ -5272,7 +5272,7 @@ void ClearTabStop(int Ps)
 				}
 				if (TabStops[i] == CursorX) {
 					NTabStops--;
-					for (j=i ; j<=NTabStops ; j++) {
+					for (j=i ; j<NTabStops ; j++) {
 						TabStops[j] = TabStops[j+1];
 					}
 				}
