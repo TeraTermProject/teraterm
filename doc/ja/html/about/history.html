@@ -38,25 +38,6 @@
   <li>変更
     <ul>
       <li>
-        MACRO: 変数を未使用状態に戻す <a href="../macro/command/delvar.html">delvar</a> コマンドと、
-        配列サイズを変更する <a href="../macro/command/redim.html">redim</a> コマンドを追加した。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/75" target="_blank">issue #75</a>)
-      </li>
-      <li>
-        <a href="../menu/setup-additional-window.html#Title">ローカルタイトル</a>
-        (<a href="../commandline/teraterm.html#w">/W=</a> コマンドラインオプション,
-        <a href="../macro/command/settitle.html">settitle</a> マクロコマンド)を
-        Unicode で扱うようにした。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1546" target="_blank">issue #1546</a>)<br>
-        変更前はローカルタイトルを ANSI 文字列で保持していたため、変換できない文字は "?" に置き換えられていた。
-      </li>
-      <li>
-        プラグインから Tera Term の関数を呼び出せるようにした。<br>
-        TTXExports に TTXInit2() を追加、Tera Term の関数のポインタを持つ TTXImports を
-        プラグインから取得できるようにした。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1546" target="_blank">issue #1546</a>)<br>
-      </li>
-      <li>
         接続先ホスト名を Unicode で扱うようにし、国際化ドメイン名(IDN,Internationalized Domain Name)のホストへ接続できるようにした。
         <ul>
           <li>
@@ -71,17 +52,12 @@
         </ul>
       </li>
       <li>
-        プラグイン(TTX)のソケットフック TTXSockHooks に、ホスト名,ポート名を UTF-16 で受け取る PWSAAsyncGetAddrInfoW を追加した。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1493" target="_blank">issue #1493</a>)<br>
-        従来の PWSAAsyncGetAddrInfo は互換のため残しているが、Tera Term からは呼ばれなくなった。
-      </li>
-      <li>
-        TTXImports に、接続先ホスト名を Unicode で設定、取得する SetConnectHostName(), GetConnectHostName() を追加した。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1493" target="_blank">issue #1493</a>)
-      </li>
-      <li>
-        シリアルポート設定から<a href="../menu/setup-additional-serialport.html#Property">デバイスマネージャのプロパティ</a>を表示できるようにした。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/1529" target="_blank">issue #1529</a>)
+        <a href="../menu/setup-additional-window.html#Title">ローカルタイトル</a>
+        (<a href="../commandline/teraterm.html#w">/W=</a> コマンドラインオプション,
+        <a href="../macro/command/settitle.html">settitle</a> マクロコマンド)を
+        Unicode で扱うようにした。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1546" target="_blank">issue #1546</a>)<br>
+        変更前はローカルタイトルを ANSI 文字列で保持していたため、変換できない文字は "?" に置き換えられていた。
       </li>
       <li>
         Unicode の文字情報を Unicode 18.0 に更新した。
@@ -93,12 +69,36 @@
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1576" target="_blank">issue #1576</a>)
       </li>
       <li>
+        シリアルポート設定から<a href="../menu/setup-additional-serialport.html#Property">デバイスマネージャのプロパティ</a>を表示できるようにした。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1529" target="_blank">issue #1529</a>)
+      </li>
+      <li>
+        MACRO: 変数を未使用状態に戻す <a href="../macro/command/delvar.html">delvar</a> コマンドと、
+        配列サイズを変更する <a href="../macro/command/redim.html">redim</a> コマンドを追加した。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/75" target="_blank">issue #75</a>)
+      </li>
+      <li>
         MACRO: <a href="../macro/command/logopen.html">logopen</a> コマンドに "Logging" ダイアログボックスを通常サイズで表示する &lt;logging dialog show state&gt; オプションを追加した。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1576" target="_blank">issue #1576</a>)
       </li>
       <li>
         MACRO: <a href="../macro/command/loginfo.html">loginfo</a> コマンドに "Logging" ダイアログボックスの表示状態(最小化、通常表示)を取得するオプションを追加した。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1576" target="_blank">issue #1576</a>)
+      </li>
+      <li>
+        プラグインから Tera Term の関数を呼び出せるようにした。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1546" target="_blank">issue #1546</a>)<br>
+        TTXExports に TTXInit2() を追加、Tera Term の関数のポインタを持つ TTXImports を
+        プラグインから取得できるようにした。
+      </li>
+      <li>
+        TTXImports に、接続先ホスト名を Unicode で設定、取得する SetConnectHostName(), GetConnectHostName() を追加した。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1493" target="_blank">issue #1493</a>)
+      </li>
+      <li>
+        プラグイン(TTX)のソケットフック TTXSockHooks に、ホスト名,ポート名を UTF-16 で受け取る PWSAAsyncGetAddrInfoW を追加した。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1493" target="_blank">issue #1493</a>)<br>
+        従来の PWSAAsyncGetAddrInfo は互換のため残しているが、Tera Term からは呼ばれなくなった。
       </li>
     </ul>
   </li>
@@ -4571,13 +4571,13 @@
   <li>変更
     <ul>
       <li>
+        SSH_MSG_USERAUTH_PASSWD_CHANGEREQ を受信したときのパスワード変更ダイアログに、サーバから送られたプロンプトを表示するようにした。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/101" target="_blank">issue #101</a>)
+      </li>
+      <li>
         known_hosts のホスト名の照合で、英字(ASCII)の大文字と小文字を区別しないようにした。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1601" target="_blank">issue #1601</a>)<br>
         変更前は、例えば host.example.com のホスト鍵が known_hosts に記録されていても Host.example.com へ接続すると未知のホストとして扱われ、ホスト鍵が重複して追加されていた。
-      </li>
-      <li>
-        SSH_MSG_USERAUTH_PASSWD_CHANGEREQ を受信したときのパスワード変更ダイアログに、サーバから送られたプロンプトを表示するようにした。
-        (<a href="https://github.com/TeraTermProject/teraterm/issues/101" target="_blank">issue #101</a>)
       </li>
     </ul>
   </li>
