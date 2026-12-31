@@ -128,18 +128,11 @@ INT_PTR TTDialogBox(HINSTANCE hInstance, LPCWSTR lpTemplateName, HWND hWndParent
  * @param FontName			フォント 名前 (NULLのとき指定なし)
  * @param FontPoint			フォント ポイント
  * @param FontCharSet		フォント CharSet(不要?)
- * @param UILanguageFile	未使用
- * @param Section			未使用
- * @param Key				未使用
 */
-void SetDialogFont(const wchar_t *FontName, int FontPoint, int FontCharSet,
-				   const wchar_t *UILanguageFile, const char *Section, const char *Key)
+void SetDialogFont(const wchar_t *FontName, int FontPoint, int FontCharSet)
 {
 	LOGFONTW logfont;
 	BOOL result;
-	(void)UILanguageFile;
-	(void)Section;
-	(void)Key;
 
 	// 指定フォントをセット
 	if (FontName != NULL && FontName[0] != 0 && FontPoint > 0) {

@@ -461,8 +461,7 @@ static void CenterCommonDialog(HWND hDlg)
 static int get_dlg_font(HWND dlg, HFONT *font)
 {
 	*font = NULL;
-	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet,
-				  NULL, NULL, NULL);
+	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet);
 	int dpi = GetMonitorDpiFromWindow(dlg);
 	LOGFONTW logfont;
 	TTGetDlgFontW(dpi, &logfont);
@@ -900,8 +899,7 @@ static INT_PTR CALLBACK GetFnDlg(HWND Dialog, UINT Message, WPARAM wParam, LPARA
 
 static BOOL _GetGetFname(HWND HWin, PFileVarProto fv, PTTSet pts)
 {
-	SetDialogFont(pts->DialogFontNameW, pts->DialogFontPoint, pts->DialogFontCharSet,
-				  pts->UILanguageFileW, "Tera Term", "DLG_SYSTEM_FONT");
+	SetDialogFont(pts->DialogFontNameW, pts->DialogFontPoint, pts->DialogFontCharSet);
 	return (BOOL)TTDialogBoxParam(hInst,
 								  MAKEINTRESOURCEW(IDD_GETFNDLG),
 								  HWin, GetFnDlg, (LPARAM)fv);

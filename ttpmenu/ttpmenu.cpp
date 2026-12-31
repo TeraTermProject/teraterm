@@ -2863,8 +2863,7 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE, LPSTR /* nCmdLine unusedParam */, in
 	// TERATERM.INI の DlgFont をダイアログフォントに設定する
 	LOGFONTW logfont;
 	GetI18nLogfontW(L"Tera Term", L"DlgFont", &logfont, 0, SetupFNameW);
-	SetDialogFont(logfont.lfFaceName, logfont.lfHeight, logfont.lfCharSet,
-				  NULL, NULL, NULL);
+	SetDialogFont(logfont.lfFaceName, logfont.lfHeight, logfont.lfCharSet);
 
 	// 設定ファイル初期化 (INIファイル/レジストリ切替)
 	RegInit();

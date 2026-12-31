@@ -2080,8 +2080,7 @@ LRESULT CVTWindow::OnDropNotify(WPARAM ShowDialog, LPARAM lparam)
 			const bool isSSH = (cv.isSSH == 2);
 			bool DoSameProcessNextDrop;
 			bool DoNotShowDialog = !data->DefaultShowDialog;
-			SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet,
-						  ts.UILanguageFileW, "Tera Term", "DLG_SYSTEM_FONT");
+			SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet);
 			data->DropType =
 				ShowDropDialogBox(m_hInst, HVTWin, FileName, data->DropType,
 								  DropListCount - i,
@@ -3943,8 +3942,7 @@ void CVTWindow::OnFileNewConnection()
 	GetHNRec.MaxComPort = ts.MaxComPort;
 	GetHNRec.HostName = hostname;
 
-	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet,
-				  ts.UILanguageFileW, "Tera Term", "DLG_SYSTEM_FONT");
+	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet);
 	BOOL r = (*GetHostName)(HVTWin,&GetHNRec);
 
 	if (r) {
@@ -4247,8 +4245,7 @@ void CVTWindow::OnTTMenuLaunch()
 
 void CVTWindow::OnFileLog()
 {
-	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet,
-				  ts.UILanguageFileW, "Tera Term", "DLG_SYSTEM_FONT");
+	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet);
 	FLogDlgInfo_t info;
 	info.filename = NULL;
 	info.pts = &ts;
@@ -4397,8 +4394,7 @@ void CVTWindow::OnReplayLog()
 
 void CVTWindow::OnFileSend()
 {
-	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet,
-				  ts.UILanguageFileW, "Tera Term", "DLG_TAHOMA_FONT");
+	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet);
 	sendfiledlgdata data = {};
 	data.UILanguageFileW = ts.UILanguageFileW;
 	wchar_t *filterW = ToWcharA(ts.FileSendFilter);
@@ -4440,8 +4436,7 @@ void CVTWindow::OnFileSend()
 
 void CVTWindow::OnFileRecv()
 {
-	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet,
-				  ts.UILanguageFileW, "Tera Term", "DLG_TAHOMA_FONT");
+	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet);
 	recvfiledlgdata data = {};
 	data.UILanguageFileW = ts.UILanguageFileW;
 	wchar_t *filterW = ToWcharA(ts.FileReceiveFilter);
@@ -4937,8 +4932,7 @@ void CVTWindow::OnSetupRestore()
 //
 void CVTWindow::OnOpenSetupDirectory()
 {
-	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet,
-				  ts.UILanguageFileW, "Tera Term", "DLG_TAHOMA_FONT");
+	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet);
 	SetupDirectoryDialog(m_hInst, HVTWin, &cv);
 }
 
@@ -5094,8 +5088,7 @@ void CVTWindow::OnWindowWindow()
 	if (! LoadTTDLG()) {
 		return;
 	}
-	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet,
-				  ts.UILanguageFileW, "Tera Term", "DLG_SYSTEM_FONT");
+	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet);
 	(*WindowWindow)(HVTWin,&Close);
 	if (Close) {
 		OnClose();
@@ -5142,8 +5135,7 @@ void CVTWindow::OnHelpAbout()
 	if (! LoadTTDLG()) {
 		return;
 	}
-	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet,
-				  ts.UILanguageFileW, "Tera Term", "DLG_SYSTEM_FONT");
+	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet);
 	(*AboutDialog)(HVTWin);
 }
 

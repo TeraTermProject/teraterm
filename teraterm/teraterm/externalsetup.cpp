@@ -214,9 +214,7 @@ static void ExternalSetupPostProcess(CAddSettingPropSheetDlgPage page, BOOL ok)
 
 		// ダイアログフォントの変更
 		if (ok) {
-			SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint,
-						  ts.DialogFontCharSet, ts.UILanguageFileW,
-						  "Tera Term", "DLG_SYSTEM_FONT");
+			SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet);
 		}
 	}
 
@@ -247,8 +245,7 @@ static void ExternalSetupPostProcess(CAddSettingPropSheetDlgPage page, BOOL ok)
  */
 BOOL OpenExternalSetupTab(HWND hWndParent, CAddSettingPropSheetDlgPage page)
 {
-	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet,
-				  ts.UILanguageFileW, "Tera Term", "DLG_TAHOMA_FONT");
+	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet);
 
 	// PreProcesが呼ばれているかチェック
 	assert(ExternalSetupData.PerProcessCalled == TRUE);
