@@ -50,7 +50,6 @@ void SetDropDownListW(HWND HDlg, int Id_Item, const wchar_t *List[], int nsel);
 LONG GetCurSel(HWND HDlg, int Id_Item);
 void InitDlgProgress(HWND HDlg, int id_Progress, int *CurProgStat);
 void SetEditboxEmacsKeybind(HWND hDlg, int nID);
-void TTSetDlgFontA(const char *face, int height, int charset);
 void TTSetDlgFontW(const wchar_t *face, int height, int charset);
 void TTGetDlgFontW(int dpi, LOGFONTW *logfont);
 const wchar_t *TTGetClassName(const DLGTEMPLATE *DlgTempl);

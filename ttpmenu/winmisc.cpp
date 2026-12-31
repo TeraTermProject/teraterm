@@ -274,23 +274,6 @@ void UTIL_get_lang_msgW(const char *key, wchar_t *buf, int buf_len, const wchar_
 	free(str);
 }
 
-int UTIL_get_lang_font(const char *key, HWND dlg, PLOGFONTA logfont, HFONT *font, const char *iniFile)
-{
-	HDC hDC = GetDC(dlg);
-	int dpi = GetDeviceCaps(hDC, LOGPIXELSY);
-	ReleaseDC(dlg, hDC);
-
-	if (GetI18nLogfont("TTMenu", key, logfont, dpi, iniFile) == FALSE) {
-		return FALSE;
-	}
-
-	if ((*font = CreateFontIndirectA(logfont)) == NULL) {
-		return FALSE;
-	}
-
-	return TRUE;
-}
-
 LRESULT CALLBACK password_wnd_proc(HWND control, UINT msg,
                                    WPARAM wParam, LPARAM lParam)
 {
