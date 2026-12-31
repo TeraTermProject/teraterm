@@ -122,25 +122,27 @@ INT_PTR TTDialogBox(HINSTANCE hInstance, LPCWSTR lpTemplateName, HWND hWndParent
 
 /**
  *	ダイアログフォントを設定する
- *		1. 指定フォントを設定する(存在しない場合は2へ)
- *		2. lngファイル内のフォントを設定する(設定がない,存在しない場合は3へ)
- *		3. MessageBox()のフォントを設定する
+ *		1. 指定フォント(TERATERM.INI の DlgFont)を設定する(存在しない場合は2へ)
+ *		2. MessageBox()のフォントを設定する
  *
  * @param FontName			フォント 名前 (NULLのとき指定なし)
  * @param FontPoint			フォント ポイント
  * @param FontCharSet		フォント CharSet(不要?)
- * @param UILanguageFile	lng ファイル (NULLのとき指定なし)
- * @param Section			lng セクション
- * @param Key				lng キー
+ * @param UILanguageFile	未使用
+ * @param Section			未使用
+ * @param Key				未使用
 */
 void SetDialogFont(const wchar_t *FontName, int FontPoint, int FontCharSet,
 				   const wchar_t *UILanguageFile, const char *Section, const char *Key)
 {
 	LOGFONTW logfont;
 	BOOL result;
+	(void)UILanguageFile;
+	(void)Section;
+	(void)Key;
 
 	// 指定フォントをセット
-	if (FontName != NULL && FontName[0] != 0) {
+	if (FontName != NULL && FontName[0] != 0 && FontPoint > 0) {
 		// 存在チェック
 		result = IsExistFontW(FontName, FontCharSet, TRUE);
 #if 0
@@ -154,23 +156,8 @@ void SetDialogFont(const wchar_t *FontName, int FontPoint, int FontCharSet,
 		}
 	}
 
-	// .lngの指定
-	if (UILanguageFile != NULL && Section != NULL && Key != NULL) {
-		wchar_t *sectionW = ToWcharA(Section);
-		wchar_t *keyW = ToWcharA(Key);
-		result = GetI18nLogfontW(sectionW, keyW, &logfont, 0, UILanguageFile);
-		free(keyW);
-		free(sectionW);
-		if (result == TRUE) {
-			if (IsExistFontW(logfont.lfFaceName, logfont.lfCharSet, TRUE)) {
-				TTSetDlgFontW(logfont.lfFaceName, logfont.lfHeight, logfont.lfCharSet);
-				return;
-			}
-		}
-	}
-
-	// ini,lngで指定されたフォントが見つからなかったとき、
-	// messagebox()のフォントをとりあえず選択しておく
+	// iniで指定されたフォントが見つからなかったとき、
+	// messagebox()のフォントを選択しておく
 	GetMessageboxFontW(&logfont);
 	if (logfont.lfHeight < 0) {
 		logfont.lfHeight = GetFontPointFromPixel(NULL, -logfont.lfHeight);

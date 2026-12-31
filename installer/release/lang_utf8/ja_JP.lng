@@ -4,9 +4,6 @@ date=2026-12-29 by TeraTerm Project
 contributor=-
 
 [Tera Term]
-DLG_SYSTEM_FONT=ＭＳ Ｐゴシック,12,128
-DLG_TAHOMA_FONT=ＭＳ Ｐゴシック,9,128
-
 MENU_FILE=ファイル(&F)
 MENU_FILE_NEW=新しい接続(&N)...\tAlt+N
 MENU_FILE_DUPLICATE=セッションの複製(&U)\tAlt+D
@@ -667,8 +664,6 @@ DLG_THEME_COLOR_TITLE=文字色
 
 [TTSSH]
 ; font
-DLG_SYSTEM_FONT=ＭＳ Ｐゴシック,12,128
-DLG_TAHOMA_FONT=ＭＳ Ｐゴシック,9,128
 DLG_ABOUT_FONT=ＭＳ ゴシック,9,128
 
 ; menu
@@ -1116,8 +1111,6 @@ MSG_X_AUTH_ERROR=リモートのX アプリケーションから無効な認証�
 
 
 [TTProxy]
-DLG_TAHOMA_FONT=ＭＳ Ｐゴシック,9,128
-
 MENU_SETUP=プロキシ(&P)...
 MENU_ABOUT=TT&Proxyについて...
 
@@ -1200,8 +1193,6 @@ BTN_CANCEL=キャンセル
 
 
 [TTMenu]
-DLG_TAHOMA_FONT=ＭＳ Ｐゴシック,9,128
-
 MENU_LISTCONFIG=リスト編集
 MENU_SETTING=設定
 MENU_ICON=大きいアイコンで表示
@@ -1328,8 +1319,6 @@ MENU_ALWAYSONTOP=常に最前面に表示(&A)
 
 
 [TTXRecurringCommand]
-DLG_TAHOMA_FONT=ＭＳ Ｐゴシック,9,128
-
 MENU_SETUP_RECURRING=繰り返しコマンド(&U)
 MENU_CONTROL_RECURRING=繰り返しコマンド(&U)
 

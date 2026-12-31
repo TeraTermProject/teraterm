@@ -102,7 +102,7 @@ static void init()
 		}
 	}
 
-	// UILanguageFileの "Tera Term" セクション "DLG_SYSTEM_FONT" のフォントに設定する
+	// ダイアログフォント(TERATERM.INI の DlgFont)をセットする
 	LOGFONTW logfont;
 	GetI18nLogfontW(L"Tera Term", L"DlgFont", &logfont, 0, SetupFNameW);
 	SetDialogFont(logfont.lfFaceName, logfont.lfHeight, logfont.lfCharSet,

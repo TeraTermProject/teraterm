@@ -52,6 +52,7 @@ void InitDlgProgress(HWND HDlg, int id_Progress, int *CurProgStat);
 void SetEditboxEmacsKeybind(HWND hDlg, int nID);
 void TTSetDlgFontA(const char *face, int height, int charset);
 void TTSetDlgFontW(const wchar_t *face, int height, int charset);
+void TTGetDlgFontW(int dpi, LOGFONTW *logfont);
 const wchar_t *TTGetClassName(const DLGTEMPLATE *DlgTempl);
 DLGTEMPLATE *TTGetDlgTemplate(HINSTANCE hInst, LPCWSTR lpTemplateName);
 DLGTEMPLATE *TTGetNewDlgTemplate(

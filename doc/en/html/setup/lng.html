@@ -129,15 +129,24 @@ And also, the installer will write the language file name into the UILanguageFil
 <h2>Font Settings</h2>
 
 <p>
+By default, dialogs use the Windows font (the message box font).<br>
+It can be changed by <a href="../menu/setup-additional-ui.html#DLGFont">Dialog Font</a>
+(<a href="teraterm-ini.html#DlgFont">DlgFont</a> in TERATERM.INI).
+</p>
+
+<p>
+DLG_SYSTEM_FONT and DLG_TAHOMA_FONT in the language file were removed in Tera Term 5.8.0.
+The dialog font can no longer be specified in the language file.
+</p>
+
+<p>
 The installer copies the Default.lng file into the lang directory.<br>
-The font settings are as follows:
+The fixed-width font used in the TTSSH About dialog and the host key verification dialogs (fingerprint display) is specified as follows:
 </p>
 
 <pre>
-; A big font
-DLG_SYSTEM_FONT=System,12,0
-; A small font
-DLG_TAHOMA_FONT=Tahoma,8,0
+[TTSSH]
+DLG_ABOUT_FONT=Courier New,8,0
 </pre>
 
 <p>
