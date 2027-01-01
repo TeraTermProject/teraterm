@@ -66,7 +66,7 @@ Tera Term ---> Send buffer  ---> OS,driver ---> (sshd,telnet,pipe) ---> UART chi
 
 <pre>
                     r1                  r2                 r3                  r4                  program
-Tera Term ---> Receiving buffer ---> UART chip ---> (sshd,telnet,pipe) ---> OS,driver  ---> pty + shell, other program
+Tera Term &lt;--- Receiving buffer &lt;--- UART chip &lt;--- (sshd,telnet,pipe) &lt;--- OS,driver  &lt;--- pty + shell, other program
                in Tera Term          driver,OS      (serial          )      UART chip       Embedded programs, etc.
 </pre>
 

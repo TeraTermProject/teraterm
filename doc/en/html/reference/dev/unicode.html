@@ -32,7 +32,7 @@
                               |  buffer@buffer.c       |                      |   Display    |
                               |   Code:Unicode         | Code:Unicode         |   Print      |
                               |                        |  BuffPutUnicode()    |              |                                         +----------+
-                              |                        +<------------------+  +--------------+          +-----------------------+      |          |
+                              |                        +&lt;------------------+  +--------------+          +-----------------------+      |          |
                               +------------------------+                   |                            |                       |      |Log File  |
                                                                            +----------------------------+ VTParse()@vtterm.c    +----->+          |
                               +------------------------+ CommRead1Byte()                                |  Terminal             |      |          |
@@ -40,13 +40,13 @@
                               |  Input buffer@ttpcmn   |                                                |                       |
 +-----------+                 |   Code:Input           | Code:                                          +----+------------------+
 |           |                 |                        |  Unicode to Input    +--------------+               |
-|  Socket   +---------------->+                        +<---------------------+              |               |
+|  Socket   +---------------->+                        +&lt;---------------------+              |               |
 |  Serial   |  CommReceive()  +------------------------+  CommTextEchoW()     |  Talker      |               |
 |  Pipe     |                                             CommBinaryEcho()    |   Keyboard   |               | Code:Unicode(UTF-8)
 |  Plugin   |                 +------------------------+                      |   SendMem    |               |  DDEPut1()
-|           +<----------------+                        | Code:                |    File      |               |
+|           +&lt;----------------+                        | Code:                |    File      |               |
 +-----------+  CommSend()     |  Output buffer@ttpcmn  |  Unicode to Output   |    Clipboard |               |
-                              |   Code:Output          +<---------------------+    macro     +<---------+    |
+                              |   Code:Output          +&lt;---------------------+    macro     +&lt;---------+    |
                               |                        |  CommTextOutW()      |              |          |    |
                               |                        |  CommBinaryOut()     +--------------+          |    |
                               +------------------------+  CommRawOut()                                  |    |
@@ -59,10 +59,10 @@
                                            |  ttpmacro.exe     |                                      |  ttdde.c         |
                                            |                   |                                      |                  |
                                            |                   |      DDE, UTF-8                      |                  |
-                                           |                   +<-------------------------------------+                  |
+                                           |                   +&lt;-------------------------------------+                  |
                                            +-------------------+                                      +------------------+
 </pre>
-<font size="3">
+</font>
 
 <p>
   On Windows 95/98/Me, key input is converted to Unicode before processing.
