@@ -13,6 +13,10 @@
     - chm作成スクリプト
     - Windows batファイル
     - convtext.bat を呼び出す
+- makechm_chmcmd.bat
+    - chmcmd を使った chm 作成スクリプト
+- hhp_for_chmcmd.pl
+    - chmcmd 用の hhp 生成スクリプト
 - convtext.bat
     - txt, html変換スクリプト
 - convert_web.sh

@@ -24,14 +24,22 @@ else()
 endif()
 option(USE_CHMCMD "Use chmcmd instead of HTML Help Workshop to build CHM files" ${USE_CHMCMD_DEFAULT})
 
+# chmcmd 用の hhp を生成して chmcmd を実行する
+#   ja/, en/ をカレントフォルダにして実行する
+set(CHMCMD_COMMAND
+  ${PERL} ${CMAKE_CURRENT_LIST_DIR}/hhp_for_chmcmd.pl
+  teraterm.hhp
+  teraterm_chmcmd.hhp --run ${CHMCMD}
+)
+
 if(USE_CHMCMD AND CHMCMD)
-  set(CHM_COMPILER_COMMAND ${CHMCMD} teraterm.hhp)
+  set(CHM_COMPILER_COMMAND ${CHMCMD_COMMAND})
   message(STATUS "Using chmcmd to build CHM files")
 elseif(NOT USE_CHMCMD AND HHC)
   set(CHM_COMPILER_COMMAND cmd /c "\"\"${HHC}\" teraterm.hhp & exit /b 0\"")
   message(STATUS "Using HTML Help Workshop to build CHM files")
 elseif(CHMCMD)
-  set(CHM_COMPILER_COMMAND ${CHMCMD} teraterm.hhp)
+  set(CHM_COMPILER_COMMAND ${CHMCMD_COMMAND})
   message(STATUS "HTML Help Workshop is unavailable; using chmcmd")
 elseif(HHC)
   set(CHM_COMPILER_COMMAND cmd /c "\"\"${HHC}\" teraterm.hhp & exit /b 0\"")
