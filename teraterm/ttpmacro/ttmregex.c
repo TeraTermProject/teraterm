@@ -44,6 +44,7 @@ typedef struct {
 // "ENGINE_" を付けた名前, 付けない名前のどちらでも指定できる
 static const NameValue EngineNames[] = {
 	{ "ONIGURUMA", TT_REGEX_ENGINE_ONIGURUMA },
+	{ "PCRE2", TT_REGEX_ENGINE_PCRE2 },
 };
 
 // "ENCODING_" を付けた名前, 付けない名前のどちらでも指定できる
@@ -158,7 +159,7 @@ static BOOL FindName(const char *str, const char *prefix,
 /**
  *	文字列を正規表現エンジンの種類にする
  *
- *	@param	str		エンジンの名前 ("oniguruma")
+ *	@param	str		エンジンの名前 ("oniguruma", "pcre2")
  *					大文字小文字は区別しない, "ENGINE_" を付けてもよい
  *	@param	type	エンジンの種類
  *	@retval	TRUE	種類を返した
@@ -257,6 +258,7 @@ BOOL TTRegexStrToOption(const char *str, unsigned int *option)
  *	エンジンは設定(エンコーディング, 文法, オプション)を持つ
  *	設定の初期値はエンジンごとに決まっている
  *		Oniguruma	UTF-8, Ruby 文法, オプションなし
+ *		PCRE2		UTF-8, SYNTAX_DEFAULT, オプションなし
  *
  *	@param	type	エンジンの種類
  *	@return	エンジン, 不要になったら TTRegexEngineOpe::Destroy() すること
@@ -267,6 +269,8 @@ TTRegexEngine *TTRegexCreate(TTRegexEngineType type)
 	switch (type) {
 	case TT_REGEX_ENGINE_ONIGURUMA:
 		return TTRegexCreateOnig();
+	case TT_REGEX_ENGINE_PCRE2:
+		return TTRegexCreatePcre2();
 	}
 	return NULL;
 }

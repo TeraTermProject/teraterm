@@ -40,6 +40,7 @@ extern "C" {
 // 正規表現エンジンの種類
 typedef enum {
 	TT_REGEX_ENGINE_ONIGURUMA,
+	TT_REGEX_ENGINE_PCRE2,
 } TTRegexEngineType;
 
 // TTRegexOpe::Search() の戻り値

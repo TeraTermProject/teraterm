@@ -41,6 +41,8 @@ extern "C" {
 //   設定の初期値はエンジンごとに決める
 // ttmregex_onig.c
 TTRegexEngine *TTRegexCreateOnig(void);
+// ttmregex_pcre2.c
+TTRegexEngine *TTRegexCreatePcre2(void);
 
 #ifdef __cplusplus
 }

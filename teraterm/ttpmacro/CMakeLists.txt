@@ -1,6 +1,7 @@
 ﻿project("ttpmacro")
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/lib_oniguruma.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/lib_pcre2.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/lib_SFMT.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/lib_libressl.cmake)
 
@@ -45,6 +46,7 @@ add_executable(
   ttmregex.h
   ttmregex_engine.h
   ttmregex_onig.c
+  ttmregex_pcre2.c
   ttmparse.cpp
   ttmparse.h
   wait4all.c
@@ -107,6 +109,7 @@ target_include_directories(
   ${PROJECT_NAME}
   PRIVATE
   ${ONIGURUMA_INCLUDE_DIRS}
+  ${PCRE2_INCLUDE_DIRS}
   ${SFMT_INCLUDE_DIRS}
   ${LIBRESSL_INCLUDE_DIRS}
   ${CMAKE_CURRENT_SOURCE_DIR}/../ttpfile
@@ -122,6 +125,7 @@ target_link_libraries(
   common_static
   ttpcmn
   ${ONIGURUMA_LIB}
+  ${PCRE2_LIB}
   ${SFMT_LIB}
   ${LIBRESSL_LIB}
   )
