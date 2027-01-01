@@ -12,7 +12,7 @@
 - makechm.bat
     - chm作成スクリプト
     - Windows batファイル
-    - conver.bat を呼び出す
+    - convtext.bat を呼び出す
 - convtext.bat
     - txt, html変換スクリプト
 - convert_web.sh
@@ -23,7 +23,7 @@
         - txt, html変換スクリプト
     - htmlhelp_index_make.pl
         - hhk 生成スクリプト
-    - htmlhelp_update_check.pl*
+    - htmlhelp_update_check.pl
     - Markdown_1.0.1/
         - markdown 変換スクリプト
             - https://daringfireball.net/projects/markdown/
@@ -44,3 +44,16 @@
         - `..\buildtools\install_cygwin.bat`でインストールされる
 - linkchecker_md.bat
     - lycheeを使ったMarkdownドキュメントのチェック
+
+## hhp ファイル
+
+- FILES セクション
+    - chm ファイルに含める html, txt を書く
+    - 画像, css は、html からのリンクをたどって自動で含まれる
+- ALIAS セクション
+    - プログラムから参照するページを書く
+    - 名前は helpid.h で定義したものを使用する
+    - 同じページを指す名前は1つにする
+- MAP セクション
+    - 名前と番号の対応
+    - helpid.h (teraterm/common/) を読み込む
