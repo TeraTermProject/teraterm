@@ -1546,8 +1546,8 @@ static void ParseEscape(BYTE b) /* b is the final char */
 			ResetTerminal();
 			ClearUserKey();
 			ClearBuffer();
-			if (ts.PortType==IdSerial) // reset serial port
-				CommResetSerial(&ts, &cv, TRUE);
+			// シリアルポートのリセット CommResetSerial() はしない
+			// 受信済みで未処理のデータが捨てられてしまうため
 			break;
 		case 'g': /* Visual Bell (screen original?) */
 			RingBell(IdBeepVisual);

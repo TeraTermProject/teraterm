@@ -108,7 +108,9 @@
 <tr><td>ESC ]</td>	<td>OSC</td>	<td>Operating System Command (<a href="#OSC">OSCシーケンス</a>を参照)</td></tr>
 <tr><td>ESC ^</td>	<td>PM</td>	<td>Privacy Message (<a href="#PM">PMシーケンス</a>を参照)</td></tr>
 <tr><td>ESC _</td>	<td>APC</td>	<td>Application Program Command (<a href="#APC">APCシーケンス</a>を参照)</td></tr>
-<tr><td>ESC c</td>	<td>RIS</td>	<td>端末リセット</td>
+<tr><td id="RIS">ESC c</td>	<td>RIS</td>	<td>端末リセット。画面, スクロールバッファ, 各種モードを初期状態に戻す。<br>
+  実機の端末ではハードウェアの初期化も行うが、Tera Term はシリアルポートをリセットしない。
+  シリアルポートのリセットは <a href="../menu/control.html">[Control] Reset port</a> で行う。</td></tr>
 <tr><td>ESC g</td>	<td>-</td>	<td>可視ベル</td>
 <tr><td>ESC n</td>	<td>LS2</td>	<td> GL へ G2 を呼び出す </td></tr>
 <tr><td>ESC o</td>	<td>LS3</td>	<td> GL へ G3 を呼び出す </td></tr>
