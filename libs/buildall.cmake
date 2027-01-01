@@ -24,6 +24,8 @@ endif()
 if((${CMAKE_GENERATOR} MATCHES "Visual Studio 8 2005") OR
     (${CMAKE_GENERATOR} MATCHES "Visual Studio 9 2008"))
   set(BUILD_SSL_LIBRARY OFF)
+  # PCRE2 は cmake 3.15 以上が必要
+  set(BUILD_PCRE2 OFF)
   set(TARGET_PLATFORM Win32)
 endif()
 
@@ -44,6 +46,10 @@ endif()
 
 if(NOT DEFINED BUILD_SSL_LIBRARY)
   set(BUILD_SSL_LIBRARY ON)
+endif()
+
+if(NOT DEFINED BUILD_PCRE2)
+  set(BUILD_PCRE2 ON)
 endif()
 
 # install tools
@@ -69,6 +75,9 @@ set(GENERATOR_OPTION
 
 # build
 build_library("oniguruma" ${GENERATOR_OPTION} -P buildoniguruma.cmake)
+if(BUILD_PCRE2)
+  build_library("PCRE2" ${GENERATOR_OPTION} -P buildpcre2.cmake)
+endif(BUILD_PCRE2)
 build_library("zlib" ${GENERATOR_OPTION} -P buildzlib.cmake)
 build_library("SFMT" ${GENERATOR_OPTION} -P buildsfmt.cmake)
 if(BUILD_SSL_LIBRARY)

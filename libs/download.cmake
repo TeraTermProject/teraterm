@@ -279,6 +279,29 @@ function(download_oniguruma)
   )
 endfunction()
 
+# PCRE2
+function(download_pcre2)
+  message("PCRE2")
+  set(DIR_IN_ARC "pcre2-10.49")
+  set(RENAME_DIR "pcre2")
+  set(CHECK_FILE "pcre2/ChangeLog")
+  set(CHECK_FILE_HASH "4ca09b66c6b833ac391ff4d496a2d43018b25ffa93c24b48cfe0a3289ecfa5d8")
+  set(SRC_URL "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz")
+  set(ARC_HASH "929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae")
+  #   ARC_HASH was picked from https://github.com/PCRE2Project/pcre2/releases
+  set(DOWN_DIR "${CMAKE_CURRENT_LIST_DIR}/download/pcre2")
+  download_extract(
+    ${SRC_URL}
+    ${ARC_HASH}
+    ${DOWN_DIR}
+    ${EXT_DIR}
+    ${DIR_IN_ARC}
+    ${RENAME_DIR}
+    ${CHECK_FILE}
+    ${CHECK_FILE_HASH}
+  )
+endfunction()
+
 # SFMT
 function(download_sfmt)
   message("SFMT")
@@ -357,6 +380,9 @@ if ((${TARGET} STREQUAL "all") OR (${TARGET} STREQUAL "libressl"))
 endif()
 if ((${TARGET} STREQUAL "all") OR (${TARGET} STREQUAL "oniguruma"))
   download_oniguruma()
+endif()
+if ((${TARGET} STREQUAL "all") OR (${TARGET} STREQUAL "pcre2"))
+  download_pcre2()
 endif()
 if ((${TARGET} STREQUAL "all") OR (${TARGET} STREQUAL "sfmt"))
   download_sfmt()

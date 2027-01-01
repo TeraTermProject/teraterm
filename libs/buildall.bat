@@ -4,6 +4,12 @@ if ERRORLEVEL 1 (
     exit /b 1
 )
 
+CALL buildpcre2.bat
+if ERRORLEVEL 1 (
+    echo "buildall.bat ‚ğI—¹‚µ‚Ü‚·"
+    exit /b 1
+)
+
 CALL buildzlib.bat
 if ERRORLEVEL 1 (
     echo "buildall.bat ‚ğI—¹‚µ‚Ü‚·"

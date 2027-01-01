@@ -10,7 +10,7 @@
   - SRC_URL のバージョンを変更する
   - DIR_IN_ARC のバージョンを変更する
   - ARC_HASH を変更する。（ダウンロード破損チェック用）
-    - 公式配布元のハッシュ値を使用する。（LibreSSL, Oniguruma, zlib）
+    - 公式配布元のハッシュ値を使用する。（LibreSSL, Oniguruma, PCRE2, zlib）
     - 公式がハッシュ値を公開していないものは、手元で求める。（argon2, cJSON, SFMT）
   - CHECK_HASH を変更する。（バージョンチェック用）
     - バージョンチェックに使うファイルのハッシュ値を手元で求める。

@@ -13,6 +13,7 @@ msbuild.yml
   +--> release.bat アーキテクチャごとに呼び出し
   |      +--> libs/buildall.bat
   |      |      +--> libs/buildoniguruma6.bat
+  |      |      +--> libs/buildpcre2.bat
   |      |      +--> libs/buildzlib.bat
   |      |      +--> libs/buildlibressl.bat
   |      |      +--> libs/buildSFMT.bat
