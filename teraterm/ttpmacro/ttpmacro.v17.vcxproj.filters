@@ -55,6 +55,12 @@
     <ClCompile Include="ttmenc2.c">
       <Filter>Source Files %28C%29</Filter>
     </ClCompile>
+    <ClCompile Include="ttmregex.c">
+      <Filter>Source Files %28C%29</Filter>
+    </ClCompile>
+    <ClCompile Include="ttmregex_onig.c">
+      <Filter>Source Files %28C%29</Filter>
+    </ClCompile>
     <ClCompile Include="ttmlib.c">
       <Filter>Source Files %28C%29</Filter>
     </ClCompile>
@@ -127,6 +133,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ttmparse.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ttmregex.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ttmregex_engine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\common\codeconv.h">

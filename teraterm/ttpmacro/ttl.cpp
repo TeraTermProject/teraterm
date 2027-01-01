@@ -46,7 +46,7 @@
 #include "ttmenc.h"
 #include "ttmenc2.h"
 #include "tttypes.h"	// for TitleBuffSize
-#include "ttmonig.h"
+#include "ttmregex.h"
 #include <shellapi.h>
 #include <sys/stat.h>
 #include <io.h>
@@ -184,6 +184,24 @@ static LONG win16_llseek(HANDLE hFile, LONG lOffset, int iOrigin)
 	return pos;
 }
 
+// マクロの正規表現エンジン
+//   waitregex, strmatch, strreplace コマンドが使う
+//   regexoption コマンドで設定を変更する
+//   RegexEngineType は RegexEngine の種類,
+//   RegexEngine を入れ替えるとき一緒に更新する
+static TTRegexEngineType RegexEngineType = TT_REGEX_ENGINE_ONIGURUMA;
+static TTRegexEngine *RegexEngine;
+
+/**
+ *	マクロの正規表現エンジンを返す
+ *
+ *	InitTTL() から EndTTL() の間だけ使える
+ */
+TTRegexEngine *TTLGetRegexEngine(void)
+{
+	return RegexEngine;
+}
+
 BOOL InitTTL(HWND HWin)
 {
 	int i;
@@ -191,6 +209,12 @@ BOOL InitTTL(HWND HWin)
 	WORD Err;
 
 	HMainWin = HWin;
+
+	if (RegexEngine != NULL) {
+		RegexEngine->ope->Destroy(RegexEngine);
+	}
+	RegexEngine = TTRegexCreate(RegexEngineType);
+	if (RegexEngine == NULL) return FALSE;
 
 	if (! InitVar()) return FALSE;
 	LockVar();
@@ -363,6 +387,11 @@ void EndTTL()
 		KillTimer(HMainWin,IdTimeOutTimer);
 	CloseBuff(0);
 	EndVar();
+
+	if (RegexEngine != NULL) {
+		RegexEngine->ope->Destroy(RegexEngine);
+		RegexEngine = NULL;
+	}
 }
 
 #if 0
@@ -3683,283 +3712,141 @@ static WORD TTLReDim(void)
 	return 0;
 }
 
+/**
+ *	正規表現エンジンの設定を変更する
+ *
+ *	指定のあった項目だけを変更する
+ *	エンジンが扱えない値があったとき, 設定は変更しない
+ *
+ *	@param	engine		エンジン
+ *	@param	encoding	エンコーディング, NULL のとき変更しない
+ *	@param	syntax		文法, NULL のとき変更しない
+ *	@param	options		オプション, NULL のとき変更しない
+ *	@retval	TRUE		変更した
+ *	@retval	FALSE		エンジンが扱えない値があった
+ */
+static BOOL SetRegexSetting(TTRegexEngine *engine,
+							const TTRegexEncoding *encoding,
+							const TTRegexSyntax *syntax,
+							const unsigned int *options)
+{
+	const TTRegexEngineOpe *ope = engine->ope;
+	TTRegexEncoding old_encoding;
+	TTRegexSyntax old_syntax;
+	unsigned int old_options;
+
+	// 失敗したとき元に戻せるよう, 現在の設定を取っておく
+	if (!ope->GetSetting(engine, TT_REGEX_SETTING_ENCODING,
+						 &old_encoding) ||
+		!ope->GetSetting(engine, TT_REGEX_SETTING_SYNTAX, &old_syntax) ||
+		!ope->GetSetting(engine, TT_REGEX_SETTING_OPTIONS, &old_options)) {
+		return FALSE;
+	}
+
+	if ((encoding == NULL ||
+		 ope->SetSetting(engine, TT_REGEX_SETTING_ENCODING, encoding)) &&
+		(syntax == NULL ||
+		 ope->SetSetting(engine, TT_REGEX_SETTING_SYNTAX, syntax)) &&
+		(options == NULL ||
+		 ope->SetSetting(engine, TT_REGEX_SETTING_OPTIONS, options))) {
+		return TRUE;
+	}
+
+	// 元に戻す
+	ope->SetSetting(engine, TT_REGEX_SETTING_ENCODING, &old_encoding);
+	ope->SetSetting(engine, TT_REGEX_SETTING_SYNTAX, &old_syntax);
+	ope->SetSetting(engine, TT_REGEX_SETTING_OPTIONS, &old_options);
+	return FALSE;
+}
+
 static WORD TTLRegexOption(void)
 {
 	TStrVal Str;
-	WORD Err;
-	int opt_none_flag = 0;
-	OnigOptionType new_opt = ONIG_OPTION_NONE;
-	OnigEncoding new_enc = ONIG_ENCODING_UNDEF;
-	OnigSyntaxType *new_syntax = NULL;
+	WORD Err = 0;
+	BOOL type_given = FALSE;
+	BOOL encoding_given = FALSE;
+	BOOL syntax_given = FALSE;
+	BOOL option_none = FALSE;
+	TTRegexEngineType type = TT_REGEX_ENGINE_ONIGURUMA;
+	TTRegexEncoding encoding = TT_REGEX_ENC_UTF8;
+	TTRegexSyntax syntax = TT_REGEX_SYNTAX_RUBY;
+	unsigned int options = TT_REGEX_OPT_NONE;
+	TTRegexEngine *engine = RegexEngine;
 
-	Err = 0;
-
+	// 引数を解釈する
+	//   エンジンの種類, エンコーディング, 文法は1回だけ指定できる
+	//   どの順に書いてもよい
 	while (CheckParameterGiven()) {
+		unsigned int option;
+
 		GetStrVal(Str, &Err);
-		if (Err)
+		if (Err) {
 			return Err;
-
-		// Encoding
-		if (_stricmp(Str, "ENCODING_ASCII")==0 || _stricmp(Str, "ASCII")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ASCII;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_1")==0 || _stricmp(Str, "ISO_8859_1")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_1;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_2")==0 || _stricmp(Str, "ISO_8859_2")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_2;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_3")==0 || _stricmp(Str, "ISO_8859_3")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_3;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_4")==0 || _stricmp(Str, "ISO_8859_4")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_4;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_5")==0 || _stricmp(Str, "ISO_8859_5")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_5;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_6")==0 || _stricmp(Str, "ISO_8859_6")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_6;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_7")==0 || _stricmp(Str, "ISO_8859_7")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_7;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_8")==0 || _stricmp(Str, "ISO_8859_8")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_8;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_9")==0 || _stricmp(Str, "ISO_8859_9")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_9;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_10")==0 || _stricmp(Str, "ISO_8859_10")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_10;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_11")==0 || _stricmp(Str, "ISO_8859_11")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_11;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_13")==0 || _stricmp(Str, "ISO_8859_13")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_13;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_14")==0 || _stricmp(Str, "ISO_8859_14")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_14;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_15")==0 || _stricmp(Str, "ISO_8859_15")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_15;
-		}
-		else if (_stricmp(Str, "ENCODING_ISO_8859_16")==0 || _stricmp(Str, "ISO_8859_16")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_ISO_8859_16;
-		}
-		else if (_stricmp(Str, "ENCODING_UTF8")==0 || _stricmp(Str, "UTF8")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_UTF8;
-		}
-		else if (_stricmp(Str, "ENCODING_UTF16_BE")==0 || _stricmp(Str, "UTF16_BE")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_UTF16_BE;
-		}
-		else if (_stricmp(Str, "ENCODING_UTF16_LE")==0 || _stricmp(Str, "UTF16_LE")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_UTF16_LE;
-		}
-		else if (_stricmp(Str, "ENCODING_UTF32_BE")==0 || _stricmp(Str, "UTF32_BE")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_UTF32_BE;
-		}
-		else if (_stricmp(Str, "ENCODING_UTF32_LE")==0 || _stricmp(Str, "UTF32_LE")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_UTF32_LE;
-		}
-		else if (_stricmp(Str, "ENCODING_EUC_JP")==0 || _stricmp(Str, "EUC_JP")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_EUC_JP;
-		}
-		else if (_stricmp(Str, "ENCODING_EUC_TW")==0 || _stricmp(Str, "EUC_TW")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_EUC_TW;
-		}
-		else if (_stricmp(Str, "ENCODING_EUC_KR")==0 || _stricmp(Str, "EUC_KR")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_EUC_KR;
-		}
-		else if (_stricmp(Str, "ENCODING_EUC_CN")==0 || _stricmp(Str, "EUC_CN")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_EUC_CN;
-		}
-		else if (_stricmp(Str, "ENCODING_SJIS")==0 || _stricmp(Str, "SJIS")==0
-		      || _stricmp(Str, "ENCODING_CP932")==0 || _stricmp(Str, "CP932")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_SJIS;
-		}
-		else if (_stricmp(Str, "ENCODING_KOI8_R")==0 || _stricmp(Str, "KOI8_R")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_KOI8_R;
-		}
-		else if (_stricmp(Str, "ENCODING_CP1251")==0 || _stricmp(Str, "CP1251")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_CP1251;
-		}
-		else if (_stricmp(Str, "ENCODING_BIG5")==0 || _stricmp(Str, "BIG5")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_BIG5;
-		}
-		else if (_stricmp(Str, "ENCODING_GB18030")==0 || _stricmp(Str, "GB18030")==0) {
-			if (new_enc != ONIG_ENCODING_UNDEF)
-				return ErrSyntax;
-			new_enc = ONIG_ENCODING_GB18030;
 		}
 
-		// Syntax
-		else if (_stricmp(Str, "SYNTAX_DEFAULT")==0) {
-			if (new_syntax != NULL)
+		if (TTRegexStrToEngine(Str, &type)) {
+			if (type_given) {
 				return ErrSyntax;
-			new_syntax = ONIG_SYNTAX_DEFAULT;
+			}
+			type_given = TRUE;
 		}
-		else if (_stricmp(Str, "SYNTAX_ASIS")==0 || _stricmp(Str, "ASIS")==0) {
-			if (new_syntax != NULL)
+		else if (TTRegexStrToEncoding(Str, &encoding)) {
+			if (encoding_given) {
 				return ErrSyntax;
-			new_syntax = ONIG_SYNTAX_ASIS;
+			}
+			encoding_given = TRUE;
 		}
-		else if (_stricmp(Str, "SYNTAX_POSIX_BASIC")==0 || _stricmp(Str, "POSIX_BASIC")==0) {
-			if (new_syntax != NULL)
+		else if (TTRegexStrToSyntax(Str, &syntax)) {
+			if (syntax_given) {
 				return ErrSyntax;
-			new_syntax = ONIG_SYNTAX_POSIX_BASIC;
+			}
+			syntax_given = TRUE;
 		}
-		else if (_stricmp(Str, "SYNTAX_POSIX_EXTENDED")==0 || _stricmp(Str, "POSIX_EXTENDED")==0) {
-			if (new_syntax != NULL)
-				return ErrSyntax;
-			new_syntax = ONIG_SYNTAX_POSIX_EXTENDED;
+		else if (TTRegexStrToOption(Str, &option)) {
+			if (option == TT_REGEX_OPT_NONE) {
+				// "OPTION_NONE"
+				if (options != TT_REGEX_OPT_NONE || option_none) {
+					return ErrSyntax;
+				}
+				option_none = TRUE;
+			}
+			else {
+				options |= option;
+			}
 		}
-		else if (_stricmp(Str, "SYNTAX_EMACS")==0 || _stricmp(Str, "EMACS")==0) {
-			if (new_syntax != NULL)
-				return ErrSyntax;
-			new_syntax = ONIG_SYNTAX_EMACS;
-		}
-		else if (_stricmp(Str, "SYNTAX_GREP")==0 || _stricmp(Str, "GREP")==0) {
-			if (new_syntax != NULL)
-				return ErrSyntax;
-			new_syntax = ONIG_SYNTAX_GREP;
-		}
-		else if (_stricmp(Str, "SYNTAX_GNU_REGEX")==0 || _stricmp(Str, "GNU_REGEX")==0) {
-			if (new_syntax != NULL)
-				return ErrSyntax;
-			new_syntax = ONIG_SYNTAX_GNU_REGEX;
-		}
-		else if (_stricmp(Str, "SYNTAX_JAVA")==0 || _stricmp(Str, "JAVA")==0) {
-			if (new_syntax != NULL)
-				return ErrSyntax;
-			new_syntax = ONIG_SYNTAX_JAVA;
-		}
-		else if (_stricmp(Str, "SYNTAX_PERL")==0 || _stricmp(Str, "PERL")==0) {
-			if (new_syntax != NULL)
-				return ErrSyntax;
-			new_syntax = ONIG_SYNTAX_PERL;
-		}
-		else if (_stricmp(Str, "SYNTAX_PERL_NG")==0 || _stricmp(Str, "PERL_NG")==0) {
-			if (new_syntax != NULL)
-				return ErrSyntax;
-			new_syntax = ONIG_SYNTAX_PERL_NG;
-		}
-		else if (_stricmp(Str, "SYNTAX_RUBY")==0 || _stricmp(Str, "RUBY")==0) {
-			if (new_syntax != NULL)
-				return ErrSyntax;
-			new_syntax = ONIG_SYNTAX_RUBY;
-		}
-
-		// Option
-		else if (_stricmp(Str, "OPTION_NONE")==0) {
-			if (new_opt != ONIG_OPTION_NONE || opt_none_flag != 0)
-				return ErrSyntax;
-			new_opt = ONIG_OPTION_NONE;
-			opt_none_flag = 1;
-		}
-		else if (_stricmp(Str, "OPTION_SINGLELINE")==0 || _stricmp(Str, "SINGLELINE")==0) {
-			new_opt |= ONIG_OPTION_SINGLELINE;
-		}
-		else if (_stricmp(Str, "OPTION_MULTILINE")==0 || _stricmp(Str, "MULTILINE")==0) {
-			new_opt |= ONIG_OPTION_MULTILINE;
-		}
-		else if (_stricmp(Str, "OPTION_IGNORECASE")==0 || _stricmp(Str, "IGNORECASE")==0) {
-			new_opt |= ONIG_OPTION_IGNORECASE;
-		}
-		else if (_stricmp(Str, "OPTION_EXTEND")==0 || _stricmp(Str, "EXTEND")==0) {
-			new_opt |= ONIG_OPTION_EXTEND;
-		}
-		else if (_stricmp(Str, "OPTION_FIND_LONGEST")==0 || _stricmp(Str, "FIND_LONGEST")==0) {
-			new_opt |= ONIG_OPTION_FIND_LONGEST;
-		}
-		else if (_stricmp(Str, "OPTION_FIND_NOT_EMPTY")==0 || _stricmp(Str, "FIND_NOT_EMPTY")==0) {
-			new_opt |= ONIG_OPTION_FIND_NOT_EMPTY;
-		}
-		else if (_stricmp(Str, "OPTION_NEGATE_SINGLELINE")==0 || _stricmp(Str, "NEGATE_SINGLELINE")==0) {
-			new_opt |= ONIG_OPTION_NEGATE_SINGLELINE;
-		}
-		else if (_stricmp(Str, "OPTION_DONT_CAPTURE_GROUP")==0 || _stricmp(Str, "DONT_CAPTURE_GROUP")==0) {
-			new_opt |= ONIG_OPTION_DONT_CAPTURE_GROUP;
-		}
-		else if (_stricmp(Str, "OPTION_CAPTURE_GROUP")==0 || _stricmp(Str, "CAPTURE_GROUP")==0) {
-			new_opt |= ONIG_OPTION_CAPTURE_GROUP;
-		}
-
 		else {
 			return ErrSyntax;
 		}
 	}
 
-
-	if (new_enc != ONIG_ENCODING_UNDEF) {
-		RegexEnc = new_enc;
-	}
-	if (new_syntax != NULL) {
-		RegexSyntax = new_syntax;
-	}
-	if (new_opt != ONIG_OPTION_NONE || opt_none_flag != 0) {
-		RegexOpt = new_opt;
+	// エンジンの種類を指定したときはエンジンを作り直す
+	//   設定(エンコーディング, 文法, オプション)は初期値に戻る
+	if (type_given) {
+		engine = TTRegexCreate(type);
+		if (engine == NULL) {
+			return ErrFewMemory;
+		}
 	}
 
+	if (!SetRegexSetting(
+			engine,
+			encoding_given ? &encoding : NULL,
+			syntax_given ? &syntax : NULL,
+			(options != TT_REGEX_OPT_NONE || option_none) ?
+				&options : NULL)) {
+		// 正規表現エンジンが扱えない設定
+		if (engine != RegexEngine) {
+			engine->ope->Destroy(engine);
+		}
+		return ErrSyntax;
+	}
+
+	if (engine != RegexEngine) {
+		// 作り直したエンジンに入れ替える
+		RegexEngine->ope->Destroy(RegexEngine);
+		RegexEngine = engine;
+		RegexEngineType = type;
+	}
 	return 0;
 }
 
@@ -4524,6 +4411,65 @@ void TTLShowMINIMIZE(void)
 	ShowWindow(HMainWin,SW_MINIMIZE);
 }
 
+/**
+ *	正規表現のグループにマッチした部分が "*" か調べる
+ *
+ *	@param	re		TTRegexOpe::Search() でマッチした正規表現
+ *	@param	str		TTRegexOpe::Search() に渡した文字列
+ *	@param	index	グループ番号
+ *	@retval	1		"*" にマッチした
+ *	@retval	0		"*" 以外にマッチした, またはマッチに使われなかった
+ */
+static int IsAsteriskGroup(const TTRegex *re, const char *str, int index)
+{
+	int beg, end;
+
+	if (!re->ope->GetGroup(re, index, &beg, &end)) {
+		return 0;
+	}
+	return (end - beg == 1 && str[beg] == '*') ? 1 : 0;
+}
+
+/**
+ *	sprintf の書式指定("%" から変換指定子の直前まで)の正規表現を作る
+ *
+ *	グループ 1 は幅, グループ 2 は精度
+ *	選択している正規表現エンジンと同じ種類のエンジンを使う
+ *	regexoption コマンドの設定(文法, エンコーディング, オプション)は
+ *	使わない
+ *
+ *	@return	正規表現, 不要になったら TTRegexOpe::Destroy() すること
+ *			NULL のときエラー
+ */
+static TTRegex *CompileFormatRegex(void)
+{
+	static const char pattern[] =
+		"^%[-+0 #]*([1-9][0-9]*|\\*)?(?:\\.([0-9]*|\\*))?$";
+	//flags--------
+	//        width------------------
+	//                      precision--------------------
+	const TTRegexEncoding encoding = TT_REGEX_ENC_ASCII;
+	const TTRegexSyntax syntax = TT_REGEX_SYNTAX_DEFAULT;
+	TTRegex *re = NULL;
+	TTRegexEngine *engine = TTRegexCreate(RegexEngineType);
+
+	if (engine == NULL) {
+		return NULL;
+	}
+	// エンコーディングは ASCII にする
+	//   書式に ASCII 以外のバイトがあっても 1 バイトずつ扱い, 不一致になる
+	//   (UTF-8 として不正なバイト列でも安全)
+	//   ASCII を扱えないエンジン(PCRE2)は初期値(UTF-8)のまま
+	//   PCRE2 は不正な UTF-8 も扱える(PCRE2_MATCH_INVALID_UTF)
+	engine->ope->SetSetting(engine, TT_REGEX_SETTING_ENCODING, &encoding);
+	if (engine->ope->SetSetting(engine, TT_REGEX_SETTING_SYNTAX,
+								&syntax)) {
+		re = engine->ope->Compile(engine, pattern, strlen(pattern));
+	}
+	engine->ope->Destroy(engine);
+	return re;
+}
+
 // 'sprintf': Format a string in the style of sprintf
 //
 // (2007.5.1 yutaka)
@@ -4537,8 +4483,8 @@ static WORD TTLSprintf(int getvar)
 	TVarId VarId;
 	char buf[MaxStrLen];
 	char *p, subFmt[MaxStrLen], buf2[MaxStrLen];
-	int width_asterisk, precision_asterisk, reg_beg, reg_end, reg_len, i;
-	char *match_str;
+	int width_asterisk, precision_asterisk;
+	TTRegex *re = NULL;
 
 	enum arg_type {
 		INTEGER,
@@ -4548,13 +4494,6 @@ static WORD TTLSprintf(int getvar)
 	};
 	enum arg_type type;
 
-	int r;
-	unsigned char *start, *range, *end;
-	regex_t* reg;
-	OnigErrorInfo einfo;
-	OnigRegion *region;
-	UChar* pattern, * str;
-
 	if (getvar) {
 		GetStrVar(&VarId, &Err);
 		if (Err!=0) {
@@ -4563,29 +4502,16 @@ static WORD TTLSprintf(int getvar)
 		}
 	}
 
-//	pattern = (UChar* )"^%[-+0 #]*(?:[1-9][0-9]*)?(?:\\.[0-9]*)?$";
-	pattern = (UChar* )"^%[-+0 #]*([1-9][0-9]*|\\*)?(?:\\.([0-9]*|\\*))?$";
-	//               flags--------
-	//                       width------------------
-	//                                     precision--------------------
-
-	r = onig_new(&reg, pattern, pattern + strlen((char *)pattern),
-	             ONIG_OPTION_NONE, ONIG_ENCODING_ASCII, ONIG_SYNTAX_DEFAULT,
-	             &einfo);
-	if (r != ONIG_NORMAL) {
-		char s[ONIG_MAX_ERROR_MESSAGE_LEN];
-		onig_error_code_to_str((OnigUChar *)s, r, &einfo);
-		fprintf(stderr, "ERROR: %s\n", s);
+	re = CompileFormatRegex();
+	if (re == NULL) {
 		SetResult(-1);
-		goto exit2;
+		goto exit;
 	}
-
-	region = onig_region_new();
 
 	GetStrVal(Fmt, &Err);
 	if (Err!=0) {
 		SetResult(1);
-		goto exit2;
+		goto exit;
 	}
 
 	p = Fmt;
@@ -4637,48 +4563,21 @@ static WORD TTLSprintf(int getvar)
 					}
 
 					// "%" と *p の間が正しいかチェック
-					str = (UChar* )subFmt;
-					end   = str + strlen(subFmt);
-					start = str;
-					range = end;
-					r = onig_search(reg, str, end, start, range, region,
-					                ONIG_OPTION_NONE);
-					if (r != 0) {
+					if (re->ope->Search(re, subFmt, strlen(subFmt)) != 0) {
 						SetResult(2);
 						Err = ErrSyntax;
-						goto exit1;
+						goto exit;
 					}
-
-					strncat_s(subFmt, sizeof(subFmt), p, 1);
 
 					// width, precision が * かどうかチェック
-					width_asterisk = precision_asterisk = 0;
-					if (region->num_regs != 3) {
+					if (re->ope->GetGroupCount(re) != 3) {
 						SetResult(-1);
-						goto exit2;
+						goto exit;
 					}
-					reg_beg = region->beg[1];
-					reg_end = region->end[1];
-					reg_len = reg_end - reg_beg;
-					match_str = (char*)calloc(reg_len + 1, sizeof(char));
-					for (i = 0; i < reg_len; i++) {
-						match_str[i] = str[reg_beg + i];
-					}
-					if (strcmp(match_str, "*") == 0) {
-						width_asterisk = 1;
-					}
-					free(match_str);
-					reg_beg = region->beg[2];
-					reg_end = region->end[2];
-					reg_len = reg_end - reg_beg;
-					match_str = (char*)calloc(reg_len + 1, sizeof(char));
-					for (i = 0; i < reg_len; i++) {
-						match_str[i] = str[reg_beg + i];
-					}
-					if (strcmp(match_str, "*") == 0) {
-						precision_asterisk = 1;
-					}
-					free(match_str);
+					width_asterisk = IsAsteriskGroup(re, subFmt, 1);
+					precision_asterisk = IsAsteriskGroup(re, subFmt, 2);
+
+					strncat_s(subFmt, sizeof(subFmt), p, 1);
 
 					// * に対応する引数を取得
 					if (width_asterisk) {
@@ -4687,7 +4586,7 @@ static WORD TTLSprintf(int getvar)
 						if (TmpErr != 0) {
 							SetResult(3);
 							Err = TmpErr;
-							goto exit1;
+							goto exit;
 						}
 					}
 					if (precision_asterisk) {
@@ -4696,7 +4595,7 @@ static WORD TTLSprintf(int getvar)
 						if (TmpErr != 0) {
 							SetResult(3);
 							Err = TmpErr;
-							goto exit1;
+							goto exit;
 						}
 					}
 
@@ -4737,7 +4636,7 @@ static WORD TTLSprintf(int getvar)
 						else {
 							SetResult(3);
 							Err = TmpErr;
-							goto exit1;
+							goto exit;
 						}
 					}
 					else {
@@ -4761,13 +4660,12 @@ static WORD TTLSprintf(int getvar)
 						else {
 							SetResult(3);
 							Err = TmpErr;
-							goto exit1;
+							goto exit;
 						}
 					}
 
 					strncat_s(buf, sizeof(buf), buf2, _TRUNCATE);
 					memset(subFmt, 0, sizeof(subFmt));
-					onig_region_free(region, 0);
 					break;
 
 				default:
@@ -4798,11 +4696,10 @@ static WORD TTLSprintf(int getvar)
 	}
 	SetResult(0);
 
-exit1:
-	onig_region_free(region, 1);
-exit2:
-	onig_free(reg);
-	onig_end();
+exit:
+	if (re != NULL) {
+		re->ope->Destroy(re);
+	}
 
 	return Err;
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2013- TeraTerm Project
+ * Copyright (C) 2026- TeraTerm Project
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -27,17 +27,20 @@
  */
 #pragma once
 
-// Oniguruma: Regular expression library
-#define ONIG_STATIC
-#include "oniguruma.h"
+// 正規表現ライブラリのラッパー, 内部用
+//   ttmregex.c と正規表現ライブラリごとの実装(ttmregex_*.c)だけが使う
+
+#include "ttmregex.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-extern OnigOptionType RegexOpt;
-extern OnigEncoding RegexEnc;
-extern OnigSyntaxType *RegexSyntax;
+// 正規表現ライブラリごとのエンジンを作る
+//   TTRegexCreate() が呼び出す
+//   設定の初期値はエンジンごとに決める
+// ttmregex_onig.c
+TTRegexEngine *TTRegexCreateOnig(void);
 
 #ifdef __cplusplus
 }

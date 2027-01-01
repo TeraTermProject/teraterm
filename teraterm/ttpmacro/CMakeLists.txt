@@ -41,7 +41,10 @@ add_executable(
   ttmmain.cpp
   ttmmain.h
   ttmmsg.h
-  ttmonig.h
+  ttmregex.c
+  ttmregex.h
+  ttmregex_engine.h
+  ttmregex_onig.c
   ttmparse.cpp
   ttmparse.h
   wait4all.c

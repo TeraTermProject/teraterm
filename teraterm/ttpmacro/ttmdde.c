@@ -48,7 +48,7 @@
 
 #include "wait4all.h"
 
-#include "ttmonig.h"
+#include "ttmregex.h"
 
 BOOL Linked = FALSE;
 WORD ComReady = 0;
@@ -58,9 +58,6 @@ int OutLen;
 TStrVal Wait2Str;
 BOOL Wait2Found;
 
-OnigOptionType RegexOpt = ONIG_OPTION_NONE;
-OnigEncoding RegexEnc = ONIG_ENCODING_UTF8;
-OnigSyntaxType *RegexSyntax = ONIG_SYNTAX_RUBY;
 
 #define ServiceName "TERATERM"
 #define ItemName "DATA"
@@ -587,41 +584,29 @@ void SetWait2(PCHAR Str, int Len, int Pos)
 }
 
 
-// 正規表現によるパターンマッチを行う（Oniguruma使用）
+// 正規表現によるパターンマッチを行う
 //
 // return 正: マッチした位置（1オリジン）
 //         0: マッチしなかった
 int FindRegexStringOne(char *regex, int regex_len, char *target, int target_len)
 {
+	TTRegexEngine *engine = TTLGetRegexEngine();
+	TTRegex *re;
 	int r;
-	unsigned char *start, *range, *end;
-	regex_t* reg;
-	OnigErrorInfo einfo;
-	OnigRegion *region;
-	UChar* pattern = (UChar* )regex;
-	UChar* str     = (UChar* )target;
 	int matched = 0;
-	char ch;
-	int mstart, mend;
 
-
-	r = onig_new(&reg, pattern, pattern + regex_len,
-		RegexOpt, RegexEnc, RegexSyntax, &einfo);
-	if (r != ONIG_NORMAL) {
-		char s[ONIG_MAX_ERROR_MESSAGE_LEN];
-		onig_error_code_to_str(s, r, &einfo);
-		fprintf(stderr, "ERROR: %s\n", s);
+	if (engine == NULL) {
+		return -1;
+	}
+	re = engine->ope->Compile(engine, regex, regex_len);
+	if (re == NULL) {
 		return -1;
 	}
 
-	region = onig_region_new();
-
-	end   = str + target_len;
-	start = str;
-	range = end;
-	r = onig_search(reg, str, end, start, range, region, ONIG_OPTION_NONE);
+	r = re->ope->Search(re, target, target_len);
 	if (r >= 0) {
 		int i;
+		const int num_regs = re->ope->GetGroupCount(re);
 
 		// 前回の結果をクリアする (2008.3.28 maya)
 		for (i = 1; i <= 9; i++) {
@@ -630,46 +615,37 @@ int FindRegexStringOne(char *regex, int regex_len, char *target, int target_len)
 			UnlockVar();
 		}
 
-		for (i = 0; i < region->num_regs; i++) {
-			mstart = region->beg[i];
-			mend = region->end[i];
+		for (i = 0; i < num_regs; i++) {
+			int mstart, mend;
+			char ch;
 
-			// マッチパターン全体を matchstr へ格納する
+			// マッチに使われなかったグループは空文字列になる
+			re->ope->GetGroup(re, i, &mstart, &mend);
+
+			ch = target[mend];
+			target[mend] = 0; // null terminate
+			LockVar();
 			if (i == 0) {
-				ch = target[mend];
-				target[mend] = 0; // null terminate
-				LockVar();
+				// マッチパターン全体を matchstr へ格納する
 				SetMatchStr(target + mstart);
-				UnlockVar();
-				target[mend] = ch;  // restore
-
-			} else { // 残りのマッチパターンは groupmatchstr[1-9] へ格納する
-				ch = target[mend];
-				target[mend] = 0; // null terminate
-				LockVar();
+			} else {
+				// 残りのマッチパターンは groupmatchstr[1-9] へ格納する
 				SetGroupMatchStr(i, target + mstart);
-				UnlockVar();
-				target[mend] = ch;  // restore
-
 			}
-
+			UnlockVar();
+			target[mend] = ch;  // restore
 		}
 
 		matched = (r + 1);
 	}
-	else if (r == ONIG_MISMATCH) {
+	else if (r == TT_REGEX_MISMATCH) {
 		fprintf(stderr, "search fail\n");
 	}
 	else { /* error */
-		char s[ONIG_MAX_ERROR_MESSAGE_LEN];
-		onig_error_code_to_str(s, r);
-		fprintf(stderr, "ERROR: %s\n", s);
-		return -1;
+		matched = -1;
 	}
 
-	onig_region_free(region, 1 /* 1:free self, 0:free contents only */);
-	onig_free(reg);
-	onig_end();
+	re->ope->Destroy(re);
 
 	return (matched);
 }

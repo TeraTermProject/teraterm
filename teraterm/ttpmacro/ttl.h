@@ -40,12 +40,15 @@
 /* connection trial state */
 #define IdWakeupInit    16
 
+#include "ttmregex.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 BOOL InitTTL(HWND HWin);
 void EndTTL();
+TTRegexEngine *TTLGetRegexEngine(void);
 void Exec();
 void SetMatchStr(PCHAR Str);
 void SetGroupMatchStr(int no, const char *Str);

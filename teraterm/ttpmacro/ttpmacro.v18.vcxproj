@@ -363,6 +363,8 @@
     <ClCompile Include="ttmlib.c" />
     <ClCompile Include="ttmmain.cpp" />
     <ClCompile Include="ttmparse.cpp" />
+    <ClCompile Include="ttmregex.c" />
+    <ClCompile Include="ttmregex_onig.c" />
     <ClCompile Include="wait4all.c" />
   </ItemGroup>
   <ItemGroup>
@@ -391,6 +393,8 @@
     <ClInclude Include="ttmmain.h" />
     <ClInclude Include="ttmmsg.h" />
     <ClInclude Include="ttmparse.h" />
+    <ClInclude Include="ttmregex.h" />
+    <ClInclude Include="ttmregex_engine.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="ttmacro.ico" />
