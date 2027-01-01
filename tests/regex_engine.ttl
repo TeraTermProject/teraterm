@@ -1,0 +1,259 @@
+; 正規表現のテスト (エンジンの切り替え, sprintf)
+;   regexoption 'ENGINE_ONIGURUMA', 'ENGINE_PCRE2'
+;
+; 使い方
+;   ttpmacro.exe regex_engine.ttl
+;     結果を messagebox で表示する
+;   ttpmacro.exe regex_engine.ttl <結果ファイル>
+;     結果をファイルに書いて終了する
+;     最後の行が "OK=n NG=0" なら成功, NG の内容はその前の行
+;
+; マクロの開始時のエンジンは TERATERM.INI の [Macro] RegexEngine で決まる
+;   RegexEngine=oniguruma (エントリがないときも同じ)
+;   RegexEngine=pcre2
+; 開始時のエンジンは結果の "start engine=" に表示する (判定はしない)
+;
+; エンジンの判定には '\h' を使う
+;   Oniguruma (Ruby 文法)  16進数字      'a b' の 1 文字目にマッチ
+;   PCRE2                  水平方向の空白  'a b' の 2 文字目にマッチ
+
+title = 'regex_engine.ttl'
+call init
+
+; ---- 開始時のエンジン
+call get_engine
+start_engine = engine
+
+; ---- エンジンの切り替え
+regexoption 'ENGINE_ONIGURUMA'
+name = 'ENGINE_ONIGURUMA'
+call get_engine
+actual = engine
+expect = 'oniguruma'
+call check
+
+regexoption 'ENGINE_PCRE2'
+name = 'ENGINE_PCRE2'
+call get_engine
+actual = engine
+expect = 'pcre2'
+call check
+
+; 接頭辞 "ENGINE_" は省略できる, 大文字小文字は区別しない
+regexoption 'Oniguruma'
+name = 'Oniguruma'
+call get_engine
+actual = engine
+expect = 'oniguruma'
+call check
+
+regexoption 'pcre2'
+name = 'pcre2'
+call get_engine
+actual = engine
+expect = 'pcre2'
+call check
+
+; ---- 設定の引き継ぎ
+regexoption 'ENGINE_ONIGURUMA'
+
+regexoption 'IGNORECASE'
+name = 'ignorecase'
+call get_ignorecase
+expect = '1'
+call check
+
+; エンジンを指定しない regexoption は, 指定のない項目を変更しない
+regexoption 'ENCODING_UTF8'
+name = 'keep option'
+call get_ignorecase
+expect = '1'
+call check
+
+; エンジンを指定すると設定は初期値に戻る
+regexoption 'ENGINE_PCRE2'
+name = 'switch resets option'
+call get_ignorecase
+expect = '0'
+call check
+
+; エンジンとほかの設定を同時に指定できる, 順序は問わない
+regexoption 'IGNORECASE' 'ENGINE_ONIGURUMA'
+name = 'switch with option'
+call get_ignorecase
+expect = '1'
+call check
+name = 'switch with option, engine'
+call get_engine
+actual = engine
+expect = 'oniguruma'
+call check
+
+; 同じエンジンを指定したときも初期値に戻る
+regexoption 'ENGINE_ONIGURUMA'
+name = 'same engine resets option'
+call get_ignorecase
+expect = '0'
+call check
+
+; Oniguruma だけが扱える設定のあと PCRE2 に切り替える
+regexoption 'ENGINE_ONIGURUMA' 'ENCODING_SJIS' 'FIND_LONGEST'
+regexoption 'ENGINE_PCRE2'
+name = 'onig only setting, then pcre2'
+target = 'あいうえお'
+pattern = 'い(.)'
+strmatch target pattern
+r = result
+sprintf2 actual '%d [%s] [%s]' r matchstr groupmatchstr1
+expect = '4 [いう] [う]'
+call check
+
+; ---- sprintf
+; 書式のチェックは regexoption の設定によらない
+regexoption 'ENGINE_ONIGURUMA' 'ENCODING_SJIS' 'SYNTAX_POSIX_BASIC'
+name = 'sprintf, onig posix basic'
+call test_sprintf
+
+regexoption 'ENGINE_PCRE2' 'SYNTAX_PERL' 'IGNORECASE'
+name = 'sprintf, pcre2 perl'
+call test_sprintf
+
+regexoption 'ENGINE_ONIGURUMA'
+
+name = 'sprintf int'
+sprintf '[%5d] [%-5d] [%05d] [%+d] [%x] [%X] [%o] [%c]' 42 42 42 42 255 255 8 65
+r = result
+tmp = inputstr
+sprintf2 actual '%d %s' r tmp
+expect = '0 [   42] [42   ] [00042] [+42] [ff] [FF] [10] [A]'
+call check
+
+name = 'sprintf str'
+sprintf '[%s] [%10s] [%-10s] [%.2s]' 'abc' 'abc' 'abc' 'abc'
+r = result
+tmp = inputstr
+sprintf2 actual '%d %s' r tmp
+expect = '0 [abc] [       abc] [abc       ] [ab]'
+call check
+
+name = 'sprintf double'
+sprintf '[%f] [%8.3f] [%e] [%g]' '3.14159' '3.14159' '3.14159' '3.14159'
+r = result
+tmp = inputstr
+sprintf2 actual '%d %s' r tmp
+expect = '0 [3.141590] [   3.142] [3.141590e+00] [3.14159]'
+call check
+
+name = 'sprintf percent'
+sprintf '100%% %d%%' 50
+r = result
+tmp = inputstr
+sprintf2 actual '%d %s' r tmp
+expect = '0 100% 50%'
+call check
+
+name = 'sprintf mixed'
+sprintf '%d %s %d' 1 'two' 3
+r = result
+tmp = inputstr
+sprintf2 actual '%d %s' r tmp
+expect = '0 1 two 3'
+call check
+
+name = 'sprintf2'
+sprintf2 v '%03d-%s' 7 'x'
+r = result
+sprintf2 actual '%d %s' r v
+expect = '0 007-x'
+call check
+
+; ---- 終了
+; エンジンを開始時の状態に戻す
+strcompare start_engine 'pcre2'
+if result = 0 then
+  regexoption 'ENGINE_PCRE2'
+else
+  regexoption 'ENGINE_ONIGURUMA'
+endif
+
+sprintf2 line 'start engine=%s' start_engine
+if to_file then
+  filewriteln fh line
+else
+  strconcat ng_msg line
+endif
+call finish
+end
+
+; ---- 共通
+
+; 現在のエンジンを engine に入れる
+:get_engine
+strmatch 'a b' '\h'
+if result = 1 then
+  engine = 'oniguruma'
+elseif result = 2 then
+  engine = 'pcre2'
+else
+  engine = 'unknown'
+endif
+return
+
+; IGNORECASE が有効か調べて actual に入れる ('1' 有効, '0' 無効)
+:get_ignorecase
+strmatch 'ABC' 'abc'
+sprintf2 actual '%d' result
+return
+
+; '*' を使った書式を試す
+:test_sprintf
+sprintf '[%*d] [%.*s] [%*.*s] [%-*d]' 6 42 2 'abcdef' 8 3 'abcdef' 6 42
+r = result
+tmp = inputstr
+sprintf2 actual '%d %s' r tmp
+expect = '0 [    42] [ab] [     abc] [42    ]'
+call check
+return
+
+:init
+ok_count = 0
+ng_count = 0
+ng_msg = ''
+to_file = 0
+if paramcnt >= 2 then
+  to_file = 1
+  filecreate fh param2
+endif
+return
+
+; actual と expect を比べる
+:check
+strcompare actual expect
+if result = 0 then
+  ok_count = ok_count + 1
+else
+  ng_count = ng_count + 1
+  sprintf2 line 'NG %s: expect=[%s] actual=[%s]' name expect actual
+  if to_file then
+    filewriteln fh line
+  else
+    strlen ng_msg
+    if result < 300 then
+      strconcat ng_msg line
+      strconcat ng_msg #13#10
+    endif
+  endif
+endif
+return
+
+:finish
+sprintf2 line 'OK=%d NG=%d' ok_count ng_count
+if to_file then
+  filewriteln fh line
+  fileclose fh
+else
+  strconcat line #13#10
+  strconcat line ng_msg
+  messagebox line title
+endif
+return

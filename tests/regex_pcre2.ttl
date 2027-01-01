@@ -1,0 +1,260 @@
+; 正規表現のテスト (PCRE2)
+;   strmatch, strreplace, regexoption
+;
+; 使い方
+;   ttpmacro.exe regex_pcre2.ttl
+;     結果を messagebox で表示する
+;   ttpmacro.exe regex_pcre2.ttl <結果ファイル>
+;     結果をファイルに書いて終了する
+;     最後の行が "OK=n NG=0" なら成功, NG の内容はその前の行
+;
+; 次の設定は PCRE2 では使えない, マクロはエラーで止まる
+; (このマクロでは実行しない, 1行ずつ手動で確認する)
+;   regexoption 'ENGINE_PCRE2' 'ENCODING_ASCII'    UTF8 以外のエンコーディング
+;   regexoption 'ENGINE_PCRE2' 'ENCODING_SJIS'
+;   regexoption 'ENGINE_PCRE2' 'SYNTAX_RUBY'       DEFAULT, PERL 以外の文法
+;   regexoption 'ENGINE_PCRE2' 'SYNTAX_POSIX_BASIC'
+;   regexoption 'ENGINE_PCRE2' 'FIND_LONGEST'
+
+title = 'regex_pcre2.ttl'
+call init
+
+regexoption 'ENGINE_PCRE2'
+
+; ---- strmatch
+name = 'groups'
+target = 'abc123def'
+pattern = '([a-z]+)(\d+)'
+expect = '1 [abc123] [abc] [123]'
+call test_match
+
+; マッチに使われなかったグループは空文字列
+name = 'unused group'
+target = 'xxabc'
+pattern = '(q)?abc(c)?'
+expect = '3 [abc] [] []'
+call test_match
+
+; マッチしないとき matchstr, groupmatchstr は変化しない
+name = 'mismatch'
+target = 'abc'
+pattern = 'zzz'
+expect = '0 [-] [-] [-]'
+call test_match
+
+name = 'bad pattern'
+target = 'abc'
+pattern = '('
+expect = '0 [-] [-] [-]'
+call test_match
+
+; 位置はバイト数
+name = 'utf8'
+target = 'あいうえお'
+pattern = 'い(.)'
+expect = '4 [いう] [う] []'
+call test_match
+
+name = 'nine groups'
+target = 'a1b2c3d4e5f6g7h8i9'
+pattern = '(a)(1)(b)(2)(c)(3)(d)(4)(e)'
+expect = '1 [a1b2c3d4e] [a] [1]'
+call test_match
+name = 'nine groups 3,9'
+sprintf2 actual '[%s] [%s]' groupmatchstr3 groupmatchstr9
+expect = '[b] [e]'
+call check
+
+; 初期値は SYNTAX_DEFAULT, '^' '$' は行頭, 行末
+name = 'ruby anchor'
+target = 'line1'#10'line2'
+pattern = '^line2$'
+expect = '7 [line2] [] []'
+call test_match
+
+; '.' は改行にマッチしない
+name = 'dot newline'
+target = 'a'#10'b'
+pattern = 'a.b'
+expect = '0 [-] [-] [-]'
+call test_match
+
+; 不正な UTF-8 があってもエラーにしない
+name = 'invalid utf8'
+target = 'x'#$E3#$81'abc'
+pattern = 'a(b)c'
+expect = '4 [abc] [b] []'
+call test_match
+
+name = 'named group, lookahead'
+target = 'foobar'
+pattern = '(?<name>o+)(?=bar)'
+expect = '2 [oo] [oo] []'
+call test_match
+
+; PCRE2 の '\h' は水平方向の空白 (Oniguruma の Ruby 文法では16進数字)
+name = 'pcre2 \h'
+target = 'a b'
+pattern = '\h'
+expect = '2 [ ] [] []'
+call test_match
+
+; ---- strreplace
+name = 'replace 1'
+s = 'foo bar foo'
+strreplace s 1 'fo+' 'X'
+r = result
+sprintf2 actual '%d [%s]' r s
+expect = '1 [X bar foo]'
+call check
+
+name = 'replace 2'
+s = 'foo bar foo'
+strreplace s 2 '(b)(a)r' 'Y'
+r = result
+sprintf2 actual '%d [%s] [%s] [%s]' r s groupmatchstr1 groupmatchstr2
+expect = '1 [foo Y foo] [b] [a]'
+call check
+
+; ---- regexoption
+regexoption 'IGNORECASE'
+name = 'ignorecase'
+target = 'xABC'
+pattern = 'abc'
+expect = '2 [ABC] [] []'
+call test_match
+
+regexoption 'OPTION_NONE'
+name = 'option none'
+target = 'xABC'
+pattern = 'abc'
+expect = '0 [-] [-] [-]'
+call test_match
+
+; MULTILINE: '.' が改行にマッチ, EXTEND: 空白を無視
+regexoption 'OPTION_MULTILINE' 'EXTEND'
+name = 'multiline extend'
+target = 'a'#10'b'
+pattern = 'a . b'
+expect = '1 [a'#10'b] [] []'
+call test_match
+
+; Perl 文法, '^' '$' は文字列の先頭, 末尾
+regexoption 'OPTION_NONE' 'perl'
+name = 'perl anchor'
+target = 'line1'#10'line2'
+pattern = '^line2$'
+expect = '0 [-] [-] [-]'
+call test_match
+
+; NEGATE_SINGLELINE: '^' '$' は行頭, 行末
+regexoption 'NEGATE_SINGLELINE'
+name = 'perl negate singleline'
+target = 'line1'#10'line2'
+pattern = '^line2$'
+expect = '7 [line2] [] []'
+call test_match
+
+; SINGLELINE: '^' '$' は文字列の先頭, 末尾
+regexoption 'SYNTAX_DEFAULT' 'SINGLELINE'
+name = 'default singleline'
+target = 'line1'#10'line2'
+pattern = '^line2$'
+expect = '0 [-] [-] [-]'
+call test_match
+
+regexoption 'OPTION_NONE' 'SYNTAX_DEFAULT'
+name = 'syntax default'
+target = 'xaab'
+pattern = 'a{2}(b)'
+expect = '2 [aab] [b] []'
+call test_match
+
+; FIND_NOT_EMPTY: 空文字列にはマッチしない
+regexoption 'FIND_NOT_EMPTY'
+name = 'find not empty'
+target = 'abc'
+pattern = 'x*'
+expect = '0 [-] [-] [-]'
+call test_match
+
+; DONT_CAPTURE_GROUP: 名前付きグループだけキャプチャする
+regexoption 'DONT_CAPTURE_GROUP'
+name = 'dont capture group'
+target = 'abc'
+pattern = '(a)(?<n>b)'
+expect = '1 [ab] [b] []'
+call test_match
+
+regexoption 'CAPTURE_GROUP'
+name = 'capture group'
+target = 'abc'
+pattern = '(a)(?<n>b)'
+expect = '1 [ab] [a] [b]'
+call test_match
+
+regexoption 'UTF8' 'SYNTAX_DEFAULT' 'OPTION_NONE'
+name = 'back to default'
+target = 'あいうえお'
+pattern = '[い-え]+'
+expect = '4 [いうえ] [] []'
+call test_match
+
+call finish
+end
+
+; ---- 共通
+
+; strmatch target pattern の結果を expect と比べる
+:test_match
+matchstr = '-'
+groupmatchstr1 = '-'
+groupmatchstr2 = '-'
+strmatch target pattern
+r = result
+sprintf2 actual '%d [%s] [%s] [%s]' r matchstr groupmatchstr1 groupmatchstr2
+call check
+return
+
+:init
+ok_count = 0
+ng_count = 0
+ng_msg = ''
+to_file = 0
+if paramcnt >= 2 then
+  to_file = 1
+  filecreate fh param2
+endif
+return
+
+; actual と expect を比べる
+:check
+strcompare actual expect
+if result = 0 then
+  ok_count = ok_count + 1
+else
+  ng_count = ng_count + 1
+  sprintf2 line 'NG %s: expect=[%s] actual=[%s]' name expect actual
+  if to_file then
+    filewriteln fh line
+  else
+    strlen ng_msg
+    if result < 300 then
+      strconcat ng_msg line
+      strconcat ng_msg #13#10
+    endif
+  endif
+endif
+return
+
+:finish
+sprintf2 line 'OK=%d NG=%d' ok_count ng_count
+if to_file then
+  filewriteln fh line
+  fileclose fh
+else
+  strconcat line #13#10
+  strconcat line ng_msg
+  messagebox line title
+endif
+return

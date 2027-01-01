@@ -1,0 +1,228 @@
+; 正規表現のテスト (Oniguruma)
+;   strmatch, strreplace, regexoption
+;
+; 使い方
+;   ttpmacro.exe regex_oniguruma.ttl
+;     結果を messagebox で表示する
+;   ttpmacro.exe regex_oniguruma.ttl <結果ファイル>
+;     結果をファイルに書いて終了する
+;     最後の行が "OK=n NG=0" なら成功, NG の内容はその前の行
+
+title = 'regex_oniguruma.ttl'
+call init
+
+regexoption 'ENGINE_ONIGURUMA'
+
+; ---- strmatch
+name = 'groups'
+target = 'abc123def'
+pattern = '([a-z]+)(\d+)'
+expect = '1 [abc123] [abc] [123]'
+call test_match
+
+; マッチに使われなかったグループは空文字列
+name = 'unused group'
+target = 'xxabc'
+pattern = '(q)?abc(c)?'
+expect = '3 [abc] [] []'
+call test_match
+
+; マッチしないとき matchstr, groupmatchstr は変化しない
+name = 'mismatch'
+target = 'abc'
+pattern = 'zzz'
+expect = '0 [-] [-] [-]'
+call test_match
+
+name = 'bad pattern'
+target = 'abc'
+pattern = '('
+expect = '0 [-] [-] [-]'
+call test_match
+
+; 位置はバイト数
+name = 'utf8'
+target = 'あいうえお'
+pattern = 'い(.)'
+expect = '4 [いう] [う] []'
+call test_match
+
+name = 'nine groups'
+target = 'a1b2c3d4e5f6g7h8i9'
+pattern = '(a)(1)(b)(2)(c)(3)(d)(4)(e)'
+expect = '1 [a1b2c3d4e] [a] [1]'
+call test_match
+name = 'nine groups 3,9'
+sprintf2 actual '[%s] [%s]' groupmatchstr3 groupmatchstr9
+expect = '[b] [e]'
+call check
+
+; Ruby 文法, '^' '$' は行頭, 行末
+name = 'ruby anchor'
+target = 'line1'#10'line2'
+pattern = '^line2$'
+expect = '7 [line2] [] []'
+call test_match
+
+; Ruby 文法, '\h' は16進数字
+name = 'ruby hex'
+target = '0x1F'
+pattern = '\h+$'
+expect = '3 [1F] [] []'
+call test_match
+
+; ---- strreplace
+name = 'replace 1'
+s = 'foo bar foo'
+strreplace s 1 'fo+' 'X'
+r = result
+sprintf2 actual '%d [%s]' r s
+expect = '1 [X bar foo]'
+call check
+
+name = 'replace 2'
+s = 'foo bar foo'
+strreplace s 2 '(b)(a)r' 'Y'
+r = result
+sprintf2 actual '%d [%s] [%s] [%s]' r s groupmatchstr1 groupmatchstr2
+expect = '1 [foo Y foo] [b] [a]'
+call check
+
+name = 'replace mismatch'
+s = 'foo'
+strreplace s 1 'zzz' 'Y'
+r = result
+sprintf2 actual '%d [%s]' r s
+expect = '0 [foo]'
+call check
+
+; ---- regexoption
+regexoption 'IGNORECASE'
+name = 'ignorecase'
+target = 'xABC'
+pattern = 'abc'
+expect = '2 [ABC] [] []'
+call test_match
+
+regexoption 'OPTION_NONE'
+name = 'option none'
+target = 'xABC'
+pattern = 'abc'
+expect = '0 [-] [-] [-]'
+call test_match
+
+; MULTILINE: '.' が改行にマッチ, EXTEND: 空白を無視
+regexoption 'OPTION_MULTILINE' 'EXTEND'
+name = 'multiline extend'
+target = 'a'#10'b'
+pattern = 'a . b'
+expect = '1 [a'#10'b] [] []'
+call test_match
+
+regexoption 'OPTION_NONE' 'SYNTAX_POSIX_BASIC'
+name = 'posix basic'
+target = 'xaab'
+pattern = 'a\{2\}\(b\)'
+expect = '2 [aab] [b] []'
+call test_match
+
+; Perl 文法, '^' '$' は文字列の先頭, 末尾
+; 接頭辞 "SYNTAX_" は省略できる, 大文字小文字は区別しない
+regexoption 'perl'
+name = 'perl anchor'
+target = 'line1'#10'line2'
+pattern = '^line2$'
+expect = '0 [-] [-] [-]'
+call test_match
+
+regexoption 'SYNTAX_DEFAULT'
+name = 'syntax default'
+target = 'xaab'
+pattern = 'a{2}(b)'
+expect = '2 [aab] [b] []'
+call test_match
+
+regexoption 'ENCODING_SJIS' 'SYNTAX_RUBY'
+name = 'sjis'
+target = 'abc'
+pattern = 'b(.)'
+expect = '2 [bc] [c] []'
+call test_match
+
+; エラーにならないこと
+regexoption 'CP932'
+regexoption 'iso_8859_15'
+regexoption 'ENCODING_UTF16_LE'
+
+regexoption 'ascii' 'FIND_LONGEST' 'OPTION_FIND_NOT_EMPTY'
+name = 'find longest'
+target = 'abcd'
+pattern = 'ab|abcd'
+expect = '1 [abcd] [] []'
+call test_match
+
+regexoption 'UTF8' 'RUBY' 'OPTION_NONE'
+name = 'back to default'
+target = 'あいうえお'
+pattern = '[い-え]+'
+expect = '4 [いうえ] [] []'
+call test_match
+
+call finish
+end
+
+; ---- 共通
+
+; strmatch target pattern の結果を expect と比べる
+:test_match
+matchstr = '-'
+groupmatchstr1 = '-'
+groupmatchstr2 = '-'
+strmatch target pattern
+r = result
+sprintf2 actual '%d [%s] [%s] [%s]' r matchstr groupmatchstr1 groupmatchstr2
+call check
+return
+
+:init
+ok_count = 0
+ng_count = 0
+ng_msg = ''
+to_file = 0
+if paramcnt >= 2 then
+  to_file = 1
+  filecreate fh param2
+endif
+return
+
+; actual と expect を比べる
+:check
+strcompare actual expect
+if result = 0 then
+  ok_count = ok_count + 1
+else
+  ng_count = ng_count + 1
+  sprintf2 line 'NG %s: expect=[%s] actual=[%s]' name expect actual
+  if to_file then
+    filewriteln fh line
+  else
+    strlen ng_msg
+    if result < 300 then
+      strconcat ng_msg line
+      strconcat ng_msg #13#10
+    endif
+  endif
+endif
+return
+
+:finish
+sprintf2 line 'OK=%d NG=%d' ok_count ng_count
+if to_file then
+  filewriteln fh line
+  fileclose fh
+else
+  strconcat line #13#10
+  strconcat line ng_msg
+  messagebox line title
+endif
+return
