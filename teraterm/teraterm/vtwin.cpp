@@ -4503,13 +4503,13 @@ void CVTWindow::OnFileXSend()
 
 void CVTWindow::OnFileYRcv()
 {
-	HelpId = HlpFileYmodemRecv;
+	HelpId = HlpMenuFileTransferYmodem;
 	YMODEMStartReceive(FALSE);
 }
 
 void CVTWindow::OnFileYSend()
 {
-	HelpId = HlpFileYmodemSend;
+	HelpId = HlpMenuFileTransferYmodem;
 	YMODEMStartSend(NULL);
 }
 

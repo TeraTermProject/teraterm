@@ -237,7 +237,7 @@ static INT_PTR CALLBACK SendFileDlgProc(HWND hDlgWnd, UINT msg, WPARAM wp, LPARA
 				}
 
 				case IDHELP | (BN_CLICKED << 16):
-					PostMessage(GetParent(hDlgWnd), WM_USER_DLGHELP2, HlpMenuFileSendfile, 0);
+					PostMessage(GetParent(hDlgWnd), WM_USER_DLGHELP2, HlpFileSend, 0);
 					return TRUE;
 
 				case IDCANCEL | (BN_CLICKED << 16):
@@ -300,7 +300,7 @@ static INT_PTR CALLBACK SendFileDlgProc(HWND hDlgWnd, UINT msg, WPARAM wp, LPARA
 		default:
 			if (work != NULL && msg == work->MsgDlgHelp) {
 				// コモンダイアログでヘルプボタンが押された
-				PostMessage(GetParent(hDlgWnd), WM_USER_DLGHELP2, HlpMenuFileSendfile, 0);
+				PostMessage(GetParent(hDlgWnd), WM_USER_DLGHELP2, HlpFileSend, 0);
 				return TRUE;
 			}
 			return FALSE;
