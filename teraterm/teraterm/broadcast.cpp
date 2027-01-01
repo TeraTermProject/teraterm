@@ -393,7 +393,6 @@ static void UpdateBroadcastWindowList(HWND hWnd)
 {
 	int i, count, prevcount;
 	HWND hd;
-	TCHAR szWindowText[256];
 	DWORD proc;
 
 	prevcount = (int)SendMessage(BroadcastWindowList, LB_GETCOUNT, 0, 0);
@@ -406,8 +405,11 @@ static void UpdateBroadcastWindowList(HWND hWnd)
 			break;
 		}
 
-		GetWindowText(hd, szWindowText, 256);
-		SendMessage(hWnd, LB_INSERTSTRING, -1, (LPARAM)szWindowText);
+		wchar_t *title;
+		hGetWindowTextW(hd, &title);
+		SendMessageW(hWnd, LB_INSERTSTRING, -1,
+		             (LPARAM)(title != NULL ? title : L""));
+		free(title);
 		GetWindowThreadProcessId(hd, &proc);
 		SendMessage(hWnd, LB_SETSEL, wasSelected(proc, prevcount), i);
 	}
