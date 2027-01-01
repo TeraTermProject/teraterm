@@ -893,6 +893,11 @@
 			<param name="Local" value="html\reference\RE.txt">
 			<param name="ImageNumber" value="11">
 			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="PCRE2 ³‹K•\Œ»">
+			<param name="Local" value="html\reference\pcre2syntax.html">
+			<param name="ImageNumber" value="11">
+			</OBJECT>
 	</UL>
 	<LI> <OBJECT type="text/sitemap">
 		<param name="Name" value="ŠJ”­ŽÒŒü‚¯">
@@ -2115,6 +2120,11 @@
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="‹SŽÔ ³‹K•\Œ»">
 				<param name="Local" value="html\reference\RE.txt">
+				<param name="ImageNumber" value="11">
+				</OBJECT>
+			<LI> <OBJECT type="text/sitemap">
+				<param name="Name" value="PCRE2 ³‹K•\Œ»">
+				<param name="Local" value="html\reference\pcre2syntax.html">
 				<param name="ImageNumber" value="11">
 				</OBJECT>
 		</UL>

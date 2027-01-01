@@ -26,6 +26,9 @@ strreplace &lt;strvar&gt; &lt;index&gt; &lt;regex&gt; &lt;newstr&gt;
 <h2>Remarks</h2>
 
 <p>
+Supports <a href="../../reference/RE.txt">Oniguruma</a> or <a href="../../reference/pcre2syntax.html">PCRE2</a> regular expressions.<br>
+The regular expression engine can be changed by <a href="regexoption.html#engine">regexoption</a>.<br>
+PCRE2 is available in <em>version 5.8.0 or later</em>.<br>
 Replaces a specified &lt;regex&gt; string in the string variable &lt;strvar&gt; beginning at a specified position &lt;index&gt;(1-origin), with another specified &lt;newstr&gt; string.<br>
 If the &lt;newstr&gt; is ''(empty), the &lt;regex&gt; string is removed from &lt;strvar&gt;.
 </p>
@@ -34,10 +37,6 @@ If the &lt;newstr&gt; is ''(empty), the &lt;regex&gt; string is removed from &lt
 When the replacing succeeds, the system variable "result" is set to 1 and the matched string by the &lt;regex&gt; is stored into the system variable "matchstr". <br>
 When the replacing fails by the reason &lt;regex&gt; not match &lt;strvar&gt;, the system variable "result" is set to 0. <br>
 When &lt;regex&gt; format is not valid, the system variable "result" is set to -1. 
-</p>
-
-<p>
-When a user searches the multi-byte string like as Japanese, the user must configure the regular encoding by using the <a href="regexoption.html">regexoption</a> previously.
 </p>
 
 <p>
@@ -76,6 +75,7 @@ endif
 <h2>See also</h2>
 <ul>
   <li><a href="../../reference/RE.txt">Oniguruma Regular Expressions</a></li>
+  <li><a href="../../reference/pcre2syntax.html">PCRE2 Regular Expressions</a></li>
   <li><a href="regexoption.html">regexoption</a></li>
   <li><a href="strmatch.html">strmatch</a></li>
   <li><a href="strinsert.html">strinsert</a></li>

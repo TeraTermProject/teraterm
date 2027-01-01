@@ -24,7 +24,9 @@ waitregex &lt;string1 with regular expression&gt; [&lt;string2 with regular expr
 <h2>解説</h2>
 
 <p>
-<a href="../../reference/RE.txt">Oniguruma の正規表現</a> が使用できます。<br>
+<a href="../../reference/RE.txt">Oniguruma</a> 又は <a href="../../reference/pcre2syntax.html">PCRE2</a> の正規表現を使用できます。<br>
+正規表現エンジンは、<a href="regexoption.html#engine">regexoption</a> で変更できます。<br>
+PCRE2 は<em>バージョン5.8.0以降</em>利用可能です。<br>
 正規表現文字列のうち 1 つ以上を含む行（最大 511 文字）をホストから受信するか、タイムアウトが発生するまで MACRO を停止させる。正規表現文字列は最大 10 個まで指定できる。
 </p>
 
@@ -63,10 +65,6 @@ waitregex &lt;string1 with regular expression&gt; [&lt;string2 with regular expr
 変数 inputstr には受信した行が格納される。<br>
 変数 matchstr には最初にマッチしたパターンが格納される。<br>
 変数 groupmatchstr1～groupmatchstr9 にはグループマッチしたパターンが格納される。
-</p>
-
-<p>
-日本語等のマルチバイト文字列を待つ場合、事前に<a href="regexoption.html">regexoption</a>で適切なエンコーディングを設定しておく必要がある。
 </p>
 
 <h2>例</h2>

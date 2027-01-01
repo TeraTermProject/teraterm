@@ -11,4 +11,5 @@ build_library_with_cmake_utf8.html
 build_with_cmake.html
 build_with_cmake_no_bom.md
 build_with_cmake_utf8.html
+pcre2syntax.html
 zlib-LICENSE.txt

@@ -227,6 +227,7 @@
 #define HlpRefZlib      80011
 #define HlpRefArgon2    80012
 #define HlpRefCjson     80013
+#define HlpRefPcre2     80014
 
 #define HlpMacro                        90000
 #define HlpMacroExec                    90001

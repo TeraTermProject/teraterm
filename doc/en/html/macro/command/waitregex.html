@@ -24,7 +24,9 @@ waitregex &lt;string1 with regular expression&gt; [&lt;string2 with regular expr
 <h2>Remarks</h2>
 
 <p>
-Supports <a href="../../reference/RE.txt">Oniguruma Regular Expressions</a>.<br>
+Supports <a href="../../reference/RE.txt">Oniguruma</a> or <a href="../../reference/pcre2syntax.html">PCRE2</a> regular expressions.<br>
+The regular expression engine can be changed by <a href="regexoption.html#engine">regexoption</a>.<br>
+PCRE2 is available in <em>version 5.8.0 or later</em>.<br>
 Pauses until the string (maximum 511 characters), which matches one or more character strings with regular expression is received from the host, or until the timeout occurs. Maximum number of the regular expression strings is 10.
 </p>
 
@@ -63,10 +65,6 @@ These commands return one of the following values in the system variable "result
 The received line is stored in the system variable "inputstr".<br>
 The first matched pattern is stored in the system variable "matchstr".<br>
 Group matched patterns of regular expressions are stored in 9 system variables from "groupmatchstr1" to "groupmatchstr9".
-</p>
-
-<p>
-When a user searches the multi-byte string like as Japanese, the user must configure the regular encoding by using the <a href="regexoption.html">regexoption</a> previously.
 </p>
 
 <h2>Example</h2>

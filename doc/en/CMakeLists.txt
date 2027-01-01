@@ -25,6 +25,8 @@ endfunction()
 
 set(REF "html/reference")
 ConvertHTML(${REF}/Oniguruma-LICENSE.txt ../../libs/doc_help/Oniguruma-LICENSE.txt "-l;unix")
+ConvertHTML(${REF}/PCRE2-LICENSE.txt     ../../libs/doc_help/PCRE2-LICENSE.txt     "-l;unix")
+ConvertHTML(${REF}/pcre2syntax.html      ../../libs/doc_help/pcre2syntax.html      "-l;unix;--pcre2_special")
 ConvertHTML(${REF}/RE.txt                ../../libs/doc_help/en/RE                 "-l;unix;-c;utf8")
 ConvertHTML(${REF}/LibreSSL-LICENSE.txt  ../../libs/doc_help/LibreSSL-LICENSE.txt  "-l;unix")
 ConvertHTML(${REF}/SFMT-LICENSE.txt      ../../libs/doc_help/SFMT-LICENSE.txt      "-l;unix")
@@ -44,6 +46,7 @@ file(
 )
 list(FILTER SRC EXCLUDE REGEX "build_library_with_cmake.html")
 list(FILTER SRC EXCLUDE REGEX "build_with_cmake.html")
+list(FILTER SRC EXCLUDE REGEX "pcre2syntax.html")
 
 source_group(TREE ${CMAKE_CURRENT_LIST_DIR} FILES ${SRC})
 

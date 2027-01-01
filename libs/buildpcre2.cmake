@@ -57,6 +57,13 @@ if(${SRC_DIR}/LICENCE.md IS_NEWER_THAN ${CMAKE_CURRENT_LIST_DIR}/doc_help/PCRE2-
     ${CMAKE_CURRENT_LIST_DIR}/doc_help/PCRE2-LICENSE.txt)
 endif()
 
+# 正規表現の文法の早見表
+if(${SRC_DIR}/doc/html/pcre2syntax.html IS_NEWER_THAN ${CMAKE_CURRENT_LIST_DIR}/doc_help/pcre2syntax.html)
+  file(COPY
+    ${SRC_DIR}/doc/html/pcre2syntax.html
+    DESTINATION ${CMAKE_CURRENT_LIST_DIR}/doc_help)
+endif()
+
 ########################################
 
 file(MAKE_DIRECTORY "${BUILD_DIR}")

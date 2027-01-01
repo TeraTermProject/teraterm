@@ -53,6 +53,7 @@ my $coding = "shiftjis";
 my $lf = "crlf";
 my $type = "text";
 my $zlib_special = 0;
+my $pcre2_special = 0;
 my $no_utime = 0;
 
 $result = GetOptions('in|i=s'       => \$in,
@@ -61,6 +62,7 @@ $result = GetOptions('in|i=s'       => \$in,
                      'lf|l=s'       => \$lf,
                      'type|t=s'     => \$type,
                      'zlib_special' => \$zlib_special,
+                     'pcre2_special' => \$pcre2_special,
                      'no_utime'     => \$no_utime);
 
 if (!(defined($in) && defined($out))) {
@@ -87,6 +89,13 @@ if ($zlib_special) {
 my $buf = join "", <$IN>;
 $buf =~ s/\x{FEFF}//g; # remove all bom
 close $IN;
+
+if ($pcre2_special) {
+	# PCRE2 のほかのページへのリンクを取り除く
+	#  - リンク先のページはヘルプに入れない
+	#  - ページ内へのリンク (href="#...") は残す
+	$buf =~ s/<a href="(?:index|pcre2\w*)\.html[^"]*">(.*?)<\/a>/$1/g;
+}
 
 if ($type =~ /markdown/i ) {
 	$buf = &MarkdownToHTML($buf);

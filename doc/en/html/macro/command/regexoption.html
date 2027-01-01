@@ -14,7 +14,7 @@
 <h1>regexoption</h1>
 
 <p>
-Specifies the syntax, character encoding and option of regular expression. <em>(version 4.78 or later)</em>
+Specifies the engine, syntax, character encoding and option of regular expression. <em>(version 4.78 or later)</em>
 </p>
 
 <pre class="macro-syntax">
@@ -24,18 +24,21 @@ regexoption &lt;option1&gt; [&lt;option2&gt; ...]
 <h2>Remarks</h2>
 
 <p>
-This command specifies the the syntax, character encoding and option of regular expression regarding the <a href="strmatch.html">strmatch</a>, <a href="strreplace.html">strreplace</a> and <a href="waitregex.html">waitregex</a>.
+This command specifies the engine, syntax, character encoding and option of regular expression regarding the <a href="strmatch.html">strmatch</a>, <a href="strreplace.html">strreplace</a> and <a href="waitregex.html">waitregex</a>.
 </p>
 
 <p>
-The option1 [option2 ...] can specify one of below syntaxes or encodings, some options.
+The option1 [option2 ...] can specify one of below engines, syntaxes or encodings, some options.
+The order of the options does not matter.
 </p>
 
 <p>
 default value
 <dl>
+  <dt>Engine: <em>(version 5.8.0 or later)</em></dt>
+  <dd>ENGINE_ONIGURUMA<br>(can be changed by <a href="../../setup/teraterm-ini.html#Macro">[Macro] RegexEngine</a> of TERATERM.INI)</dd>
   <dt>Syntax:</dt>
-  <dd>SYNTAX_RUBY</dd>
+  <dd>SYNTAX_DEFAULT</dd>
   <dt>Encoding:</dt>
   <dd>ENCODING_UTF8<br>(ENCODING_ASCII less than version 5.0)</dd>
   <dt>Options:</dt>
@@ -43,67 +46,113 @@ default value
 </dl>
 </p>
 
-<table border="2">
+<table border="2" id="options">
 <tr>
 	<th>Type</th>
 	<th>Option Name</th>
 	<th>(short form)</th>
+	<th>Oniguruma</th>
+	<th>PCRE2</th>
 	<th>Description</th>
+</tr>
+<tr>
+	<td rowspan="2">Engine</td>
+	<td>ENGINE_ONIGURUMA</td>
+	<td>ONIGURUMA</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
+	<td>Uses Oniguruma as the regular expression engine.</td>
+</tr>
+<tr>
+	<td>ENGINE_PCRE2</td>
+	<td>PCRE2</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
+	<td>Uses PCRE2 as the regular expression engine.</td>
 </tr>
 <tr>
 	<td rowspan="11">Syntax</td>
 	<td>SYNTAX_DEFAULT</td>
 	<td>-</td>
-	<td>Default (Ruby style)</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
+	<td>
+	Default syntax of the regular expression engine<br>
+	Oniguruma: same as SYNTAX_RUBY<br>
+	PCRE2: same as SYNTAX_PERL + OPTION_NEGATE_SINGLELINE
+	</td>
 </tr>
 <tr>
 	<td>SYNTAX_ASIS</td>
 	<td>ASIS</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>plain text</td>
 </tr>
 <tr>
 	<td>SYNTAX_POSIX_BASIC</td>
 	<td>POSIX_BASIC</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>POSIX Basic RE</td>
 </tr>
 <tr>
 	<td>SYNTAX_POSIX_EXTENDED</td>
 	<td>POSIX_EXTENDED</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>POSIX Extended RE</td>
 </tr>
 <tr>
 	<td>SYNTAX_EMACS</td>
 	<td>EMACS</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>Emacs style RE</td>
 </tr>
 <tr>
 	<td>SYNTAX_GREP</td>
 	<td>GREP</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>grep style RE</td>
 </tr>
 <tr>
 	<td>SYNTAX_GNU_REGEX</td>
 	<td>GNU_REGEX</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>GNU Regex</td>
 </tr>
 <tr>
 	<td>SYNTAX_JAVA</td>
 	<td>JAVA</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>Java style</td>
 </tr>
 <tr>
 	<td>SYNTAX_PERL</td>
 	<td>PERL</td>
-	<td>Perl style</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
+	<td>
+	Perl style<br>
+	PCRE2: '^' matches at the beginning of the string and '$' matches at the end of the string.
+	</td>
 </tr>
 <tr>
 	<td>SYNTAX_PERL_NG</td>
 	<td>PERL_NG</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>Perl + named group</td>
 </tr>
 <tr>
 	<td>SYNTAX_RUBY</td>
 	<td>RUBY</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>Ruby style</td>
 </tr>
 
@@ -111,151 +160,211 @@ default value
 	<td rowspan="30">Encoding</td>
 	<td>ENCODING_ASCII</td>
 	<td>ASCII</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ASCII encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_1</td>
 	<td>ISO_8859_1</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-1 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_2</td>
 	<td>ISO_8859_2</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-2 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_3</td>
 	<td>ISO_8859_3</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-3 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_4</td>
 	<td>ISO_8859_4</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-4 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_5</td>
 	<td>ISO_8859_5</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-5 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_6</td>
 	<td>ISO_8859_6</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-6 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_7</td>
 	<td>ISO_8859_7</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-7 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_8</td>
 	<td>ISO_8859_8</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-8 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_9</td>
 	<td>ISO_8859_9</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-9 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_10</td>
 	<td>ISO_8859_10</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-10 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_11</td>
 	<td>ISO_8859_11</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-11 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_13</td>
 	<td>ISO_8859_13</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-13 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_14</td>
 	<td>ISO_8859_14</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-14 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_15</td>
 	<td>ISO_8859_15</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-15 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_16</td>
 	<td>ISO_8859_16</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>ISO 8859-16 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_UTF8</td>
 	<td>UTF8</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
 	<td>UTF-8 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_UTF16_BE</td>
 	<td>UTF16_BE</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>UTF-16 (Big Endian) encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_UTF16_LE</td>
 	<td>UTF16_LE</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>UTF-16 (Little Endian) encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_UTF32_BE</td>
 	<td>UTF32_BE</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>UTF-32 (Big Endian) encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_UTF32_LE</td>
 	<td>UTF32_LE</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>UTF-32 (Little Endian) encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_EUC_JP</td>
 	<td>EUC_JP</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>EUC-JP encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_EUC_TW</td>
 	<td>EUC_TW</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>EUC-TW encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_EUC_KR</td>
 	<td>EUC_KR</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>EUC-KR encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_EUC_CN</td>
 	<td>EUC_CN</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>EUC-CN encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_SJIS</td>
 	<td>SJIS</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>Shift_JIS encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_KOI8_R</td>
 	<td>KOI8_R</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>KOI8-R encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_CP1251</td>
 	<td>CP1251</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>CP1251 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_BIG5</td>
 	<td>BIG5</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>Big5 encoding</td>
 </tr>
 <tr>
 	<td>ENCODING_GB18030</td>
 	<td>GB18030</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>GB18030 encoding</td>
 </tr>
 
@@ -263,54 +372,155 @@ default value
 	<td rowspan="10">Option</td>
 	<td>OPTION_NONE</td>
 	<td>-</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
 	<td>no option</td>
 </tr>
 <tr>
 	<td>OPTION_SINGLELINE</td>
 	<td>SINGLELINE</td>
-	<td>'^' -&gt; '\A', '$' -&gt; '\Z'</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
+	<td>'^' matches at the beginning of the string and '$' matches at the end of the string. ('^' -&gt; '\A', '$' -&gt; '\Z')</td>
 </tr>
 <tr>
 	<td>OPTION_MULTILINE</td>
 	<td>MULTILINE</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
 	<td>'.' match with newline</td>
 </tr>
 <tr>
 	<td>OPTION_IGNORECASE</td>
 	<td>IGNORECASE</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
 	<td>ambiguity match on</td>
 </tr>
 <tr>
 	<td>OPTION_EXTEND</td>
 	<td>EXTEND</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
 	<td>extended pattern form</td>
 </tr>
 <tr>
 	<td>OPTION_FIND_LONGEST</td>
 	<td>FIND_LONGEST</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">No</td>
 	<td>find longest match</td>
 </tr>
 <tr>
 	<td>OPTION_FIND_NOT_EMPTY</td>
 	<td>FIND_NOT_EMPTY</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
 	<td>ignore empty match</td>
 </tr>
 <tr>
 	<td>OPTION_NEGATE_SINGLELINE</td>
 	<td>NEGATE_SINGLELINE</td>
-	<td>clear ONIG_OPTION_SINGLELIN</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
+	<td>Disables OPTION_SINGLELINE. '^' matches at the beginning of a line and '$' matches at the end of a line.</td>
 </tr>
 <tr>
 	<td>OPTION_DONT_CAPTURE_GROUP</td>
 	<td>DONT_CAPTURE_GROUP</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
 	<td> only named group captured</td>
 </tr>
 <tr>
 	<td>OPTION_CAPTURE_GROUP</td>
 	<td>CAPTURE_GROUP</td>
+	<td style="text-align:center;">Yes</td>
+	<td style="text-align:center;">Yes</td>
 	<td>named and no-named group captured</td>
 </tr>
 </table>
+
+<p>
+Yes: supported. No: not supported, specifying it causes an error.
+</p>
+
+<p>
+The positions where '^' and '$' match are decided by the combination of the syntax and the options. This is the same for Oniguruma and PCRE2.
+</p>
+
+<table border="2">
+<tr>
+	<th>Syntax</th>
+	<th>Option</th>
+	<th>Positions where '^' and '$' match</th>
+</tr>
+<tr>
+	<td>SYNTAX_DEFAULT</td>
+	<td>none (OPTION_NONE)</td>
+	<td>Beginning/end of a line</td>
+</tr>
+<tr>
+	<td>SYNTAX_DEFAULT</td>
+	<td>OPTION_SINGLELINE</td>
+	<td>Beginning/end of the string</td>
+</tr>
+<tr>
+	<td>SYNTAX_PERL</td>
+	<td>none (OPTION_NONE)</td>
+	<td>Beginning/end of the string</td>
+</tr>
+<tr>
+	<td>SYNTAX_PERL</td>
+	<td>OPTION_NEGATE_SINGLELINE</td>
+	<td>Beginning/end of a line</td>
+</tr>
+</table>
+
+<p>
+The difference between the beginning/end of a line and the beginning/end of the string appears when the string contains newlines.
+<dl>
+  <dt>Beginning/end of a line:</dt>
+  <dd>Matches at the beginning/end of the string, and also just after/before a newline in the middle of the string.</dd>
+  <dt>Beginning/end of the string:</dt>
+  <dd>Does not match just after/before a newline in the middle of the string.</dd>
+</dl>
+</p>
+
+<pre class="macro-example">
+; A string of 2 lines, "line1" and "line2"
+string = "line1"#10"line2"
+
+regexoption "SYNTAX_DEFAULT"
+strmatch string "^line2$"   ; result -&gt; 7 (match. '^' matches at the beginning of the 2nd line)
+
+regexoption "SYNTAX_PERL"
+strmatch string "^line2$"   ; result -&gt; 0 (not match. '^' matches only at the beginning of the string)
+</pre>
+
+
+<h2 id="engine">Regular expression engine</h2>
+
+<p>
+The regular expression engine can be selected from Oniguruma and PCRE2. <em>(version 5.8.0 or later)</em><br>
+The engine at the start of a macro is decided by <a href="../../setup/teraterm-ini.html#Macro">[Macro] RegexEngine</a> of TERATERM.INI. Oniguruma is used when it is not specified.
+</p>
+
+<p>
+When an engine (ENGINE_ONIGURUMA, ENGINE_PCRE2) is specified, the syntax, encoding and options are reset to the default values (SYNTAX_DEFAULT, ENCODING_UTF8, OPTION_NONE), even if the engine is the same as the current one.<br>
+A syntax, encoding and options specified together with an engine are applied after the reset.<br>
+When no engine is specified, the items that are not specified are not changed.
+</p>
+
+<p>
+The supported options depend on the regular expression engine. See the <a href="#options">table</a> above.
+</p>
+
+<p>
+The regular expressions of Oniguruma and PCRE2 are not completely the same.
+For example, '\h' matches a hexadecimal digit with Oniguruma (Ruby style), and a horizontal white space character with PCRE2.<br>
+See <a href="../../reference/RE.txt">Oniguruma Regular Expressions</a> and <a href="../../reference/pcre2syntax.html">PCRE2 Regular Expressions</a> for the syntax of regular expressions.
+</p>
 
 
 <h2>Example</h2>
@@ -343,11 +553,26 @@ sprintf2 msg 'result=%d, matchstr="%s"' result matchstr
 messagebox msg "IGNORECASE + ASIS"   ; result=6, matchstr="(PaTTerN)"
 </pre>
 
+<pre class="macro-example">
+; Use PCRE2 as the regular expression engine
+regexoption "ENGINE_PCRE2"
+strmatch "foobar" "o+(?=bar)"
+messagebox matchstr "PCRE2"   ; matchstr -&gt; "oo"
+
+; Specify an engine and an option together
+regexoption "ENGINE_PCRE2" "IGNORECASE"
+
+; Use Oniguruma as the regular expression engine
+regexoption "ENGINE_ONIGURUMA"
+</pre>
+
 <h2>See also</h2>
 <ul>
   <li><a href="strmatch.html">strmatch</a></li>
   <li><a href="strreplace.html">strreplace</a></li>
   <li><a href="waitregex.html">waitregex</a></li>
+  <li><a href="../../reference/RE.txt">Oniguruma Regular Expressions</a></li>
+  <li><a href="../../reference/pcre2syntax.html">PCRE2 Regular Expressions</a></li>
 </ul>
 
 </body>

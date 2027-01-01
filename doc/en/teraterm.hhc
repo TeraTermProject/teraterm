@@ -870,6 +870,11 @@
 			<param name="Local" value="html\reference\RE.txt">
 			<param name="ImageNumber" value="11">
 			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="PCRE2 Regular Expressions">
+			<param name="Local" value="html\reference\pcre2syntax.html">
+			<param name="ImageNumber" value="11">
+			</OBJECT>
 	</UL>
 	<LI> <OBJECT type="text/sitemap">
 		<param name="Name" value="For developer">
@@ -2092,6 +2097,11 @@
 			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="Oniguruma Regular Expressions">
 				<param name="Local" value="html\reference\RE.txt">
+				<param name="ImageNumber" value="11">
+				</OBJECT>
+			<LI> <OBJECT type="text/sitemap">
+				<param name="Name" value="PCRE2 Regular Expressions">
+				<param name="Local" value="html\reference\pcre2syntax.html">
 				<param name="ImageNumber" value="11">
 				</OBJECT>
 		</UL>

@@ -14,7 +14,7 @@
 <h1>regexoption</h1>
 
 <p>
-正規表現の文法、文字エンコーディング、オプションを設定する。<em>(バージョン4.78以降)</em>
+正規表現のエンジン、文法、文字エンコーディング、オプションを設定する。<em>(バージョン4.78以降)</em>
 </p>
 
 <pre class="macro-syntax">
@@ -24,18 +24,21 @@ regexoption &lt;option1&gt; [&lt;option2&gt; ...]
 <h2>解説</h2>
 
 <p>
-<a href="strmatch.html">strmatch</a>, <a href="strreplace.html">strreplace</a>, <a href="waitregex.html">waitregex</a> で使用する正規表現の文法、文字エンコーディング、オプションを設定する。
+<a href="strmatch.html">strmatch</a>, <a href="strreplace.html">strreplace</a>, <a href="waitregex.html">waitregex</a> で使用する正規表現のエンジン、文法、文字エンコーディング、オプションを設定する。
 </p>
 
 <p>
-オプション option1 [option2 ...] には、以下の中から文法を1つ、エンコーディングを1つ、オプションを複数指定できる。
+オプション option1 [option2 ...] には、以下の中からエンジンを1つ、文法を1つ、エンコーディングを1つ、オプションを複数指定できる。
+指定する順序は問わない。
 </p>
 
 <p>
 デフォルト値
 <dl>
+  <dt>エンジン: <em>(バージョン5.8.0以降)</em></dt>
+  <dd>ENGINE_ONIGURUMA<br>(TERATERM.INI の <a href="../../setup/teraterm-ini.html#Macro">[Macro] RegexEngine</a> で変更できる)</dd>
   <dt>文法:</dt>
-  <dd>SYNTAX_RUBY</dd>
+  <dd>SYNTAX_DEFAULT</dd>
   <dt>エンコーディング:</dt>
   <dd>ENCODING_UTF8<br>(5.0以前はENCODING_ASCII)</dd>
   <dt>オプション:</dt>
@@ -43,67 +46,113 @@ regexoption &lt;option1&gt; [&lt;option2&gt; ...]
 </dl>
 </p>
 
-<table border="2">
+<table border="2" id="options">
 <tr>
 	<th>種別</th>
 	<th>オプション</th>
 	<th>オプション(省略形)</th>
+	<th>Oniguruma</th>
+	<th>PCRE2</th>
 	<th>意味</th>
+</tr>
+<tr>
+	<td rowspan="2">エンジン</td>
+	<td>ENGINE_ONIGURUMA</td>
+	<td>ONIGURUMA</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
+	<td>正規表現エンジンを Oniguruma にする。</td>
+</tr>
+<tr>
+	<td>ENGINE_PCRE2</td>
+	<td>PCRE2</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
+	<td>正規表現エンジンを PCRE2 にする。</td>
 </tr>
 <tr>
 	<td rowspan="11">文法</td>
 	<td>SYNTAX_DEFAULT</td>
 	<td>-</td>
-	<td>デフォルト(Ruby形式)</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
+	<td>
+	正規表現エンジンのデフォルトの文法<br>
+	Oniguruma: SYNTAX_RUBY と同じ<br>
+	PCRE2: SYNTAX_PERL + OPTION_NEGATE_SINGLELINE と同じ
+	</td>
 </tr>
 <tr>
 	<td>SYNTAX_ASIS</td>
 	<td>ASIS</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>固定文字列検索</td>
 </tr>
 <tr>
 	<td>SYNTAX_POSIX_BASIC</td>
 	<td>POSIX_BASIC</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>POSIX基本正規表現</td>
 </tr>
 <tr>
 	<td>SYNTAX_POSIX_EXTENDED</td>
 	<td>POSIX_EXTENDED</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>POSIX拡張正規表現</td>
 </tr>
 <tr>
 	<td>SYNTAX_EMACS</td>
 	<td>EMACS</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>Emacs形式正規表現</td>
 </tr>
 <tr>
 	<td>SYNTAX_GREP</td>
 	<td>GREP</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>grep形式正規表現</td>
 </tr>
 <tr>
 	<td>SYNTAX_GNU_REGEX</td>
 	<td>GNU_REGEX</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>GNU Regex形式正規表現</td>
 </tr>
 <tr>
 	<td>SYNTAX_JAVA</td>
 	<td>JAVA</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>Java形式正規表現</td>
 </tr>
 <tr>
 	<td>SYNTAX_PERL</td>
 	<td>PERL</td>
-	<td>Perl形式</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
+	<td>
+	Perl形式<br>
+	PCRE2: '^' は文字列の先頭、'$' は文字列の末尾にマッチする。
+	</td>
 </tr>
 <tr>
 	<td>SYNTAX_PERL_NG</td>
 	<td>PERL_NG</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>Perl形式正規表現 + 名前付き捕獲式集合</td>
 </tr>
 <tr>
 	<td>SYNTAX_RUBY</td>
 	<td>RUBY</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>Ruby形式正規表現</td>
 </tr>
 
@@ -111,151 +160,211 @@ regexoption &lt;option1&gt; [&lt;option2&gt; ...]
 	<td rowspan="30">エンコーディング</td>
 	<td>ENCODING_ASCII</td>
 	<td>ASCII</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ASCII にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_1</td>
 	<td>ISO_8859_1</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-1 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_2</td>
 	<td>ISO_8859_2</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-2 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_3</td>
 	<td>ISO_8859_3</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-3 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_4</td>
 	<td>ISO_8859_4</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-4 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_5</td>
 	<td>ISO_8859_5</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-5 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_6</td>
 	<td>ISO_8859_6</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-6 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_7</td>
 	<td>ISO_8859_7</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-7 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_8</td>
 	<td>ISO_8859_8</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-8 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_9</td>
 	<td>ISO_8859_9</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-9 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_10</td>
 	<td>ISO_8859_10</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-10 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_11</td>
 	<td>ISO_8859_11</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-11 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_13</td>
 	<td>ISO_8859_13</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-13 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_14</td>
 	<td>ISO_8859_14</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-14 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_15</td>
 	<td>ISO_8859_15</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-15 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_ISO_8859_16</td>
 	<td>ISO_8859_16</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を ISO 8859-16 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_UTF8</td>
 	<td>UTF8</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
 	<td>エンコーディング設定を UTF-8 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_UTF16_BE</td>
 	<td>UTF16_BE</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を UTF-16 (Big Endian) にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_UTF16_LE</td>
 	<td>UTF16_LE</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を UTF-16 (Little Endian) にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_UTF32_BE</td>
 	<td>UTF32_BE</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を UTF-32 (Big Endian) にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_UTF32_LE</td>
 	<td>UTF32_LE</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を UTF-32 (Little Endian) にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_EUC_JP</td>
 	<td>EUC_JP</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を EUC-JP にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_EUC_TW</td>
 	<td>EUC_TW</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を EUC-TW にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_EUC_KR</td>
 	<td>EUC_KR</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を EUC-KR にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_EUC_CN</td>
 	<td>EUC_CN</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を EUC-CN にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_SJIS</td>
 	<td>SJIS</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を Shift_JIS にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_KOI8_R</td>
 	<td>KOI8_R</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を KOI8-R にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_CP1251</td>
 	<td>CP1251</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を CP1251 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_BIG5</td>
 	<td>BIG5</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を Big5 にする。</td>
 </tr>
 <tr>
 	<td>ENCODING_GB18030</td>
 	<td>GB18030</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>エンコーディング設定を GB18030 にする。</td>
 </tr>
 
@@ -263,54 +372,155 @@ regexoption &lt;option1&gt; [&lt;option2&gt; ...]
 	<td rowspan="10">オプション</td>
 	<td>OPTION_NONE</td>
 	<td>-</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
 	<td>正規表現オプションが指定されていない状態にする。</td>
 </tr>
 <tr>
 	<td>OPTION_SINGLELINE</td>
 	<td>SINGLELINE</td>
-	<td>'^' → '\A', '$' → '\Z'</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
+	<td>'^' は文字列の先頭、'$' は文字列の末尾にマッチする。('^' → '\A', '$' → '\Z')</td>
 </tr>
 <tr>
 	<td>OPTION_MULTILINE</td>
 	<td>MULTILINE</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
 	<td>'.'が改行にマッチする</td>
 </tr>
 <tr>
 	<td>OPTION_IGNORECASE</td>
 	<td>IGNORECASE</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
 	<td>大文字/小文字同一視</td>
 </tr>
 <tr>
 	<td>OPTION_EXTEND</td>
 	<td>EXTEND</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
 	<td>パターン拡張形式</td>
 </tr>
 <tr>
 	<td>OPTION_FIND_LONGEST</td>
 	<td>FIND_LONGEST</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">×</td>
 	<td>最長一致</td>
 </tr>
 <tr>
 	<td>OPTION_FIND_NOT_EMPTY</td>
 	<td>FIND_NOT_EMPTY</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
 	<td>空文字列にマッチしない</td>
 </tr>
 <tr>
 	<td>OPTION_NEGATE_SINGLELINE</td>
 	<td>NEGATE_SINGLELINE</td>
-	<td>OPTION_SINGLELINEを無効にする</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
+	<td>OPTION_SINGLELINE を無効にする。'^' は行頭、'$' は行末にマッチする。</td>
 </tr>
 <tr>
 	<td>OPTION_DONT_CAPTURE_GROUP</td>
 	<td>DONT_CAPTURE_GROUP</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
 	<td>名前付き捕獲式集合のみ捕獲</td>
 </tr>
 <tr>
 	<td>OPTION_CAPTURE_GROUP</td>
 	<td>CAPTURE_GROUP</td>
+	<td style="text-align:center;">○</td>
+	<td style="text-align:center;">○</td>
 	<td>名前無し捕獲式集合も捕獲</td>
 </tr>
 </table>
+
+<p>
+○: 使用できる。×: 使用できない、指定するとエラーになる。
+</p>
+
+<p>
+'^' と '$' がマッチする位置は、文法とオプションの組み合わせで決まる。Oniguruma と PCRE2 で同じ。
+</p>
+
+<table border="2">
+<tr>
+	<th>文法</th>
+	<th>オプション</th>
+	<th>'^' と '$' がマッチする位置</th>
+</tr>
+<tr>
+	<td>SYNTAX_DEFAULT</td>
+	<td>指定なし (OPTION_NONE)</td>
+	<td>行頭、行末</td>
+</tr>
+<tr>
+	<td>SYNTAX_DEFAULT</td>
+	<td>OPTION_SINGLELINE</td>
+	<td>文字列の先頭、末尾</td>
+</tr>
+<tr>
+	<td>SYNTAX_PERL</td>
+	<td>指定なし (OPTION_NONE)</td>
+	<td>文字列の先頭、末尾</td>
+</tr>
+<tr>
+	<td>SYNTAX_PERL</td>
+	<td>OPTION_NEGATE_SINGLELINE</td>
+	<td>行頭、行末</td>
+</tr>
+</table>
+
+<p>
+行頭、行末と、文字列の先頭、末尾の違いは、文字列が改行を含むときに現れる。
+<dl>
+  <dt>行頭、行末:</dt>
+  <dd>文字列の先頭、末尾に加えて、文字列の途中にある改行の直後、直前にもマッチする。</dd>
+  <dt>文字列の先頭、末尾:</dt>
+  <dd>文字列の途中にある改行の直後、直前にはマッチしない。</dd>
+</dl>
+</p>
+
+<pre class="macro-example">
+; "line1" と "line2" の2行からなる文字列
+string = "line1"#10"line2"
+
+regexoption "SYNTAX_DEFAULT"
+strmatch string "^line2$"   ; result -&gt; 7 (マッチする。'^' は2行目の行頭にマッチ)
+
+regexoption "SYNTAX_PERL"
+strmatch string "^line2$"   ; result -&gt; 0 (マッチしない。'^' は文字列の先頭だけにマッチ)
+</pre>
+
+
+<h2 id="engine">正規表現エンジン</h2>
+
+<p>
+正規表現エンジンは Oniguruma と PCRE2 から選択できる。<em>(バージョン5.8.0以降)</em><br>
+マクロの開始時のエンジンは TERATERM.INI の <a href="../../setup/teraterm-ini.html#Macro">[Macro] RegexEngine</a> で決まる。設定がないときは Oniguruma になる。
+</p>
+
+<p>
+エンジン(ENGINE_ONIGURUMA, ENGINE_PCRE2)を指定すると、文法、エンコーディング、オプションはデフォルト値(SYNTAX_DEFAULT, ENCODING_UTF8, OPTION_NONE)に戻る。現在と同じエンジンを指定したときも同じ。<br>
+エンジンと同時に指定した文法、エンコーディング、オプションは、デフォルト値に戻したあとに設定される。<br>
+エンジンを指定しないときは、指定のなかった項目は変更されない。
+</p>
+
+<p>
+使用できるオプションは正規表現エンジンによって異なる。上の<a href="#options">表</a>を参照。
+</p>
+
+<p>
+Oniguruma と PCRE2 では正規表現の書き方に違いがある。
+たとえば '\h' は、Oniguruma (Ruby形式)では16進数字、PCRE2 では水平方向の空白文字にマッチする。<br>
+正規表現の書き方は <a href="../../reference/RE.txt">Oniguruma の正規表現</a>, <a href="../../reference/pcre2syntax.html">PCRE2 の正規表現</a> (英語) を参照。
+</p>
 
 
 <h2>例</h2>
@@ -342,11 +552,26 @@ sprintf2 msg 'result=%d, matchstr="%s"' result matchstr
 messagebox msg "IGNORECASE + ASIS"   ; result=6, matchstr="(PaTTerN)"
 </pre>
 
+<pre class="macro-example">
+; 正規表現エンジンを PCRE2 にする
+regexoption "ENGINE_PCRE2"
+strmatch "foobar" "o+(?=bar)"
+messagebox matchstr "PCRE2"   ; matchstr -&gt; "oo"
+
+; エンジンとオプションを同時に指定する
+regexoption "ENGINE_PCRE2" "IGNORECASE"
+
+; 正規表現エンジンを Oniguruma にする
+regexoption "ENGINE_ONIGURUMA"
+</pre>
+
 <h2>参照</h2>
 <ul>
   <li><a href="strmatch.html">strmatch</a></li>
   <li><a href="strreplace.html">strreplace</a></li>
   <li><a href="waitregex.html">waitregex</a></li>
+  <li><a href="../../reference/RE.txt">Oniguruma の正規表現</a></li>
+  <li><a href="../../reference/pcre2syntax.html">PCRE2 の正規表現</a> (英語)</li>
 </ul>
 
 </body>

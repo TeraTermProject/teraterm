@@ -26,6 +26,9 @@ strreplace &lt;strvar&gt; &lt;index&gt; &lt;regex&gt; &lt;newstr&gt;
 <h2>解説</h2>
 
 <p>
+<a href="../../reference/RE.txt">Oniguruma</a> 又は <a href="../../reference/pcre2syntax.html">PCRE2</a> の正規表現を使用できる。<br>
+正規表現エンジンは、<a href="regexoption.html#engine">regexoption</a> で変更できる。<br>
+PCRE2 は<em>バージョン5.8.0以降</em>利用可能。<br>
 文字列変数 &lt;strvar&gt; の &lt;index&gt; 位置（1オリジン）から、正規表現 &lt;regex&gt; を検索し、文字列 &lt;newstr&gt; に置き換える。<br>
 &lt;newstr&gt; が ""(空文字列) の場合、&lt;strvar&gt; 中の &lt;regex&gt; は削除される。
 </p>
@@ -34,10 +37,6 @@ strreplace &lt;strvar&gt; &lt;index&gt; &lt;regex&gt; &lt;newstr&gt;
 置換が成功すると、システム変数 result に "1" が格納され、正規表現 &lt;regex&gt; でマッチした文字列はシステム変数 matchstr に格納される。<br>
 &lt;regex&gt; が &lt;strvar&gt; の内容にマッチせず置換が行われなかった場合は、result に "0" が格納される。<br>
 &lt;regex&gt; の書式が正しくない等でエラーとなった場合は、result に "-1" が格納される。
-</p>
-
-<p>
-日本語等のマルチバイト文字列を検索する場合、事前に<a href="regexoption.html">regexoption</a>で適切なエンコーディングを設定しておく必要がある。
 </p>
 
 <p>
@@ -76,6 +75,7 @@ endif
 <h2>参照</h2>
 <ul>
   <li><a href="../../reference/RE.txt">Oniguruma の正規表現</a></li>
+  <li><a href="../../reference/pcre2syntax.html">PCRE2 の正規表現</a></li>
   <li><a href="regexoption.html">regexoption</a></li>
   <li><a href="strmatch.html">strmatch</a></li>
   <li><a href="strinsert.html">strinsert</a></li>

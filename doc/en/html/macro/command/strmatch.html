@@ -26,7 +26,9 @@ strmatch &lt;target string&gt; &lt;string with regular expression&gt;
 <h2>Remarks</h2>
 
 <p>
-Supports <a href="../../reference/RE.txt">Oniguruma Regular Expressions</a>.<br>
+Supports <a href="../../reference/RE.txt">Oniguruma</a> or <a href="../../reference/pcre2syntax.html">PCRE2</a> regular expressions.<br>
+The regular expression engine can be changed by <a href="regexoption.html#engine">regexoption</a>.<br>
+PCRE2 is available in <em>version 5.8.0 or later</em>.<br>
 This command searches the &lt;target string&gt; with the &lt;string with regular expression&gt;.<br>
 
 The "strmatch" command returns one of the following values in the system variable "result":
@@ -51,10 +53,6 @@ The "strmatch" command returns one of the following values in the system variabl
 The first matched pattern is stored in the system variable "matchstr".<br>
 Group matched patterns of regular expressions are stored in 9 system variables from "groupmatchstr1" to "groupmatchstr9".<br>
 Also, these system variables will not be changed when the pattern does not match.
-</p>
-
-<p>
-When a user searches the multi-byte string like as Japanese, the user must configure the regular encoding by using the <a href="regexoption.html">regexoption</a> previously.
 </p>
 
 <h2>Example</h2>
