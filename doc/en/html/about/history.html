@@ -38,6 +38,13 @@
   <li>Changes
     <ul>
       <li>
+        MACRO: Added PCRE2 as a regular expression engine.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1597" target="_blank">issue #1597</a>)<br>
+        It can be selected by ENGINE_PCRE2 of the <a href="../macro/command/regexoption.html#engine">regexoption</a> command,
+        or by <a href="../setup/teraterm-ini.html#RegexEngine">[Macro] RegexEngine</a> of TERATERM.INI.<br>
+        The default is Oniguruma, the same as before.
+      </li>
+      <li>
         Changed the connection host name to be handled in Unicode, and supported connecting to hosts with Internationalized Domain Names (IDN).
         <ul>
           <li>

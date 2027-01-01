@@ -38,6 +38,13 @@
   <li>変更
     <ul>
       <li>
+        MACRO: 正規表現エンジンに PCRE2 を追加した。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1597" target="_blank">issue #1597</a>)<br>
+        <a href="../macro/command/regexoption.html#engine">regexoption</a> コマンドの ENGINE_PCRE2,
+        または TERATERM.INI の <a href="../setup/teraterm-ini.html#RegexEngine">[Macro] RegexEngine</a> で選択できる。<br>
+        デフォルトは変更前と同じ Oniguruma。
+      </li>
+      <li>
         接続先ホスト名を Unicode で扱うようにし、国際化ドメイン名(IDN,Internationalized Domain Name)のホストへ接続できるようにした。
         <ul>
           <li>
