@@ -114,6 +114,20 @@ static void init()
 		boost_time = 0;
 	}
 	BoostTimeMs = (DWORD)boost_time;
+
+	// マクロの正規表現エンジンの種類
+	//   エントリがない, 知らない名前のときは変更しない(Oniguruma のまま)
+	wchar_t regex_engine[32];
+	GetPrivateProfileStringW(L"Macro", L"RegexEngine", L"", regex_engine,
+							 _countof(regex_engine), SetupFNameW);
+	if (regex_engine[0] != 0) {
+		char *regex_engineA = ToCharW(regex_engine);
+		TTRegexEngineType type;
+		if (TTRegexStrToEngine(regex_engineA, &type)) {
+			TTLSetRegexEngineType(type);
+		}
+		free(regex_engineA);
+	}
 }
 
 // TTMACRO main engine

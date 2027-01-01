@@ -193,6 +193,16 @@ static TTRegexEngineType RegexEngineType = TT_REGEX_ENGINE_ONIGURUMA;
 static TTRegexEngine *RegexEngine;
 
 /**
+ *	マクロの正規表現エンジンの種類を設定する
+ *
+ *	InitTTL() の前に呼び出すこと
+ */
+void TTLSetRegexEngineType(TTRegexEngineType type)
+{
+	RegexEngineType = type;
+}
+
+/**
  *	マクロの正規表現エンジンを返す
  *
  *	InitTTL() から EndTTL() の間だけ使える

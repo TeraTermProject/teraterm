@@ -48,6 +48,7 @@ extern "C" {
 
 BOOL InitTTL(HWND HWin);
 void EndTTL();
+void TTLSetRegexEngineType(TTRegexEngineType type);
 TTRegexEngine *TTLGetRegexEngine(void);
 void Exec();
 void SetMatchStr(PCHAR Str);
