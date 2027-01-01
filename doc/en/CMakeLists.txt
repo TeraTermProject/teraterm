@@ -40,7 +40,7 @@ file(
   SRC
   LIST_DIRECTORIES false
   CONFIGURE_DEPENDS
-  *.html *.md *.png
+  *.html *.md *.png *.txt *.css
 )
 list(FILTER SRC EXCLUDE REGEX "build_library_with_cmake.html")
 list(FILTER SRC EXCLUDE REGEX "build_with_cmake.html")

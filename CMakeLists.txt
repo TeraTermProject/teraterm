@@ -279,7 +279,7 @@ if(CMAKE_HOST_WIN32)
   file(WRITE "${CMAKE_BINARY_DIR}/make_installer_cmake.bat"
     "pushd %~dp0\n"
     "\"${CMAKE_COMMAND}\" -Darch=${arch} -P \"${CMAKE_SOURCE_DIR}/installer/install.cmake\"\n"
-    "pause\n")
+    "if not \"%NOPAUSE%\" == \"1\" pause\n")
 else()
   file(WRITE "${CMAKE_BINARY_DIR}/make_installer_cmake.sh"
     "\"${CMAKE_COMMAND}\" -Darch=${arch} -P \"${CMAKE_SOURCE_DIR}/installer/install.cmake\"\n")

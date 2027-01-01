@@ -1,4 +1,5 @@
-set TOSJIS=perl 2sjis.pl
+call ..\buildtools\find_perl.bat
+set TOSJIS=%PERL% 2sjis.pl
 set REF_E=en\html\reference
 set REF_J=ja\html\reference
 %TOSJIS% -i ..\libs\oniguruma\COPYING   -o %REF_E%\Oniguruma-LICENSE.txt -l unix
