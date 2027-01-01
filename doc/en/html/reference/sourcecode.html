@@ -93,7 +93,7 @@ Launching a macro script starts "ttpmacro.exe" program. Macro scripts can be exe
 </p>
 <p>
   The macro program is linked to regular expression libraries "Oniguruma" and "PCRE2", which allow to handle regular expressions in "waitregex", "strmatch" and "strreplace" macro commands.<br>
-  Tera Term also calls this library to display Oniguruma version information in "About Tera Term" dialog box.
+  Tera Term uses only the version numbers in the header files of these libraries to display the Oniguruma and PCRE2 version information in "About Tera Term" dialog box. The libraries are not linked.
 </p>
 <p>
   The macro program is linked to pseudorandom number generator "SFMT", which allows to generate random number in "random" macro command.

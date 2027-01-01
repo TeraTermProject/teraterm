@@ -2,6 +2,7 @@
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/lib_SFMT.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/lib_oniguruma.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/lib_pcre2.cmake)
 
 set(ENABLE_DEBUG_INFO 1)
 
@@ -234,6 +235,8 @@ target_sources(
   ${PROJECT_NAME}
   PRIVATE
   ../ttpdlg/aboutdlg.c
+  ../ttpmacro/ttmregex.h
+  ../ttpmacro/ttmregex_version.c
   ../ttpdlg/choosefontdlg.c
   ../ttpdlg/dlg_res.h
   ../ttpdlg/generaldlg.c
@@ -392,7 +395,9 @@ target_include_directories(
   ../ttpcmn
   ../susie_plugin
   ../ttptek
+  ../ttpmacro
   ${ONIGURUMA_INCLUDE_DIRS}
+  ${PCRE2_INCLUDE_DIRS}
   ${SFMT_INCLUDE_DIRS}
   )
 
@@ -430,7 +435,6 @@ target_link_libraries(
   common_static
   ttpcmn
   cyglib
-  ${ONIGURUMA_LIB}
   ${SFMT_LIB}
   )
 

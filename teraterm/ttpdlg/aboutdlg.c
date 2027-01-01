@@ -45,9 +45,8 @@
 #include "ttwinman.h"
 #include "tttext.h"
 
-// Oniguruma: Regular expression library
-#define ONIG_STATIC
-#include "oniguruma.h"
+// 正規表現ライブラリのバージョン
+#include "ttmregex.h"
 
 // SFMT: SIMD-oriented Fast Mersenne Twister
 #include "SFMT_version_for_teraterm.h"
@@ -328,9 +327,11 @@ static INT_PTR CALLBACK AboutDlg(HWND Dialog, UINT Message, WPARAM wParam, LPARA
 			}
 			SetDlgItemTextA(Dialog, IDC_TT_VERSION, buf);
 
-			// Onigurumaのバージョン
-			_snprintf_s(buf, sizeof(buf), _TRUNCATE, "Oniguruma %s", onig_version());
-			SetDlgItemTextA(Dialog, IDC_ONIGURUMA_LABEL, buf);
+			// 正規表現ライブラリ(Oniguruma, PCRE2)のバージョン
+			SetDlgItemTextA(Dialog, IDC_ONIGURUMA_LABEL,
+							TTRegexGetVersion(TT_REGEX_ENGINE_ONIGURUMA));
+			SetDlgItemTextA(Dialog, IDC_PCRE2_VERSION,
+							TTRegexGetVersion(TT_REGEX_ENGINE_PCRE2));
 
 			// SFMTのバージョンを設定する
 			_snprintf_s(buf, sizeof(buf), _TRUNCATE, "SFMT %s", SFMT_VERSION);

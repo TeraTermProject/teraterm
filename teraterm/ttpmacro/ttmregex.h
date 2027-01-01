@@ -251,6 +251,12 @@ struct TTRegexEngineTag {
 TTRegexEngine *TTRegexCreate(TTRegexEngineType type);
 
 /**
+ *	正規表現ライブラリの名前とバージョン
+ *	aboutbox用 ttmregex_version.c
+ */
+const char *TTRegexGetVersion(TTRegexEngineType type);
+
+/**
  *	TTRegexStrTo*()
  *	文字列(regexoption コマンドの引数など)から値への変換
  *
