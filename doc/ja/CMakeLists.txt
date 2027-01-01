@@ -56,12 +56,6 @@ add_custom_target(
   WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
 )
 
-if(NOT("${HHC}" STREQUAL "HHC-NOTFOUND"))
-  set(HHC_COMMAND ${HHC})
-else()
-  set(HHC_COMMAND ${CHMCMD})
-endif()
-
 if(${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.12.0")
   set(RM rm)
 else()
@@ -77,7 +71,7 @@ add_custom_command(
   DEPENDS ${CONVERTED_FILES}
   DEPENDS ${SRC}
   COMMAND ${CMAKE_COMMAND} -E ${RM} -f ${BINARY_DIR}/teratermj.chm
-  COMMAND ${CMAKE_COMMAND} -DHHC=${HHC_COMMAND} -P ../chm.cmake
+  COMMAND ${CHM_COMPILER_COMMAND}
   COMMAND ${CMAKE_COMMAND} -E rename ${CMAKE_CURRENT_LIST_DIR}/teratermj.chm ${BINARY_DIR}/teratermj.chm
   WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
 )
