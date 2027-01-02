@@ -129,15 +129,24 @@ Tera Term のメニューやダイアログには、英語のメッセージが割り当てられています。<b
 <h2>フォントの指定</h2>
 
 <p>
-インストーラは、フォントだけを指定するテンプレートとして Default.lng をコピーします。<br>
-フォントの指定は以下のようなフォーマットで行います。
+ダイアログのフォントは、既定で Windows のフォント(メッセージボックスのフォント)を使用します。<br>
+<a href="../menu/setup-additional-ui.html#DLGFont">ダイアログフォント</a>
+(TERATERM.INI の <a href="teraterm-ini.html#DlgFont">DlgFont</a>) で変更可能です。
+</p>
+
+<p>
+Tera Term 5.8.0 で、言語ファイルの DLG_SYSTEM_FONT, DLG_TAHOMA_FONT は廃止されました。
+言語ファイルでダイアログのフォントは指定できません。
+</p>
+
+<p>
+インストーラは、テンプレートとして Default.lng をコピーします。<br>
+TTSSH の About ダイアログやホスト鍵確認ダイアログ(フィンガープリントの表示)で使用する等幅フォントは以下のようなフォーマットで指定します。
 </p>
 
 <pre>
-; 大きいフォント
-DLG_SYSTEM_FONT=System,12,0
-; 小さいフォント
-DLG_TAHOMA_FONT=Tahoma,8,0
+[TTSSH]
+DLG_ABOUT_FONT=Courier New,8,0
 </pre>
 
 <p>

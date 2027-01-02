@@ -260,14 +260,12 @@ private:
 		switch (cmd) {
 		case ID_ABOUTMENU:
 			copy_UILanguageFile();
-			SetDialogFont(getInstance().ts->DialogFontNameW, getInstance().ts->DialogFontPoint, getInstance().ts->DialogFontCharSet,
-						  getInstance().ts->UILanguageFileW, "TTProxy", "DLG_TAHOMA_FONT");
+			SetDialogFont(getInstance().ts->DialogFontNameW, getInstance().ts->DialogFontPoint, getInstance().ts->DialogFontCharSet);
 			ProxyWSockHook::aboutDialog(hWin);
 			return 1;
 		case ID_PROXYSETUPMENU:
 			copy_UILanguageFile();
-			SetDialogFont(getInstance().ts->DialogFontNameW, getInstance().ts->DialogFontPoint, getInstance().ts->DialogFontCharSet,
-				getInstance().ts->UILanguageFileW, "TTProxy", "DLG_TAHOMA_FONT");
+			SetDialogFont(getInstance().ts->DialogFontNameW, getInstance().ts->DialogFontPoint, getInstance().ts->DialogFontCharSet);
 			ProxyWSockHook::setupDialog(hWin);
 			return 1;
 		case ID_ASYNCMESSAGEBOX:

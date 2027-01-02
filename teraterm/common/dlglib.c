@@ -41,7 +41,7 @@
 #include <stdlib.h>
 #include <crtdbg.h>
 #include <wchar.h>
-#include "ttlib.h"	// for get_lang_font()
+#include "ttlib.h"
 #include "codeconv.h"
 
 void EnableDlgItem(HWND HDlg, int FirstId, int LastId)

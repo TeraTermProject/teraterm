@@ -454,14 +454,17 @@ static void CenterCommonDialog(HWND hDlg)
 	CenterWindow(hWndDlgRoot, GetParent(hWndDlgRoot));
 }
 
-static int get_lang_font(const wchar_t *key, HWND dlg, HFONT *font, const wchar_t *iniFile)
+/**
+ *	ダイアログフォント(TERATERM.INI の DlgFont)を作成する
+ *	コントロールに個別に設定する
+ */
+static int get_dlg_font(HWND dlg, HFONT *font)
 {
 	*font = NULL;
+	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet);
 	int dpi = GetMonitorDpiFromWindow(dlg);
 	LOGFONTW logfont;
-	if (GetI18nLogfontW(L"Tera Term", key, &logfont, dpi, iniFile) == FALSE) {
-		return FALSE;
-	}
+	TTGetDlgFontW(dpi, &logfont);
 
 	if ((*font = CreateFontIndirectW(&logfont)) == NULL) {
 		return FALSE;
@@ -493,7 +496,7 @@ static UINT_PTR CALLBACK XFnHook(HWND Dialog, UINT Message, WPARAM wParam, LPARA
 		pl = (LPLONG)ofn->lCustData;
 		SetWindowLongPtr(Dialog, DWLP_USER, (LONG_PTR)pl);
 
-		if (get_lang_font(L"DLG_TAHOMA_FONT", Dialog, &DlgXoptFont, UILanguageFileW)) {
+		if (get_dlg_font(Dialog, &DlgXoptFont)) {
 			SendDlgItemMessage(Dialog, IDC_XOPT, WM_SETFONT, (WPARAM)DlgXoptFont, MAKELPARAM(TRUE,0));
 			SendDlgItemMessage(Dialog, IDC_XOPTCHECK, WM_SETFONT, (WPARAM)DlgXoptFont, MAKELPARAM(TRUE,0));
 			SendDlgItemMessage(Dialog, IDC_XOPTCRC, WM_SETFONT, (WPARAM)DlgXoptFont, MAKELPARAM(TRUE,0));
@@ -896,8 +899,7 @@ static INT_PTR CALLBACK GetFnDlg(HWND Dialog, UINT Message, WPARAM wParam, LPARA
 
 static BOOL _GetGetFname(HWND HWin, PFileVarProto fv, PTTSet pts)
 {
-	SetDialogFont(pts->DialogFontNameW, pts->DialogFontPoint, pts->DialogFontCharSet,
-				  pts->UILanguageFileW, "Tera Term", "DLG_SYSTEM_FONT");
+	SetDialogFont(pts->DialogFontNameW, pts->DialogFontPoint, pts->DialogFontCharSet);
 	return (BOOL)TTDialogBoxParam(hInst,
 								  MAKEINTRESOURCEW(IDD_GETFNDLG),
 								  HWin, GetFnDlg, (LPARAM)fv);
@@ -920,7 +922,7 @@ static UINT_PTR CALLBACK TransFnHook(HWND Dialog, UINT Message, WPARAM wParam, L
 		pw = (LPWORD)ofn->lCustData;
 		SetWindowLongPtr(Dialog, DWLP_USER, (LONG_PTR)pw);
 
-		if (get_lang_font(L"DLG_TAHOMA_FONT", Dialog, &DlgFoptFont, UILanguageFileW)) {
+		if (get_dlg_font(Dialog, &DlgFoptFont)) {
 			SendDlgItemMessage(Dialog, IDC_FOPT, WM_SETFONT, (WPARAM)DlgFoptFont, MAKELPARAM(TRUE,0));
 			SendDlgItemMessage(Dialog, IDC_FOPTBIN, WM_SETFONT, (WPARAM)DlgFoptFont, MAKELPARAM(TRUE,0));
 			SendDlgItemMessage(Dialog, IDC_FOPTAPPEND, WM_SETFONT, (WPARAM)DlgFoptFont, MAKELPARAM(TRUE,0));

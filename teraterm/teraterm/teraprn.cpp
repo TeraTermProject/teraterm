@@ -114,8 +114,7 @@ static BOOL PrnCreateDialog()
 		return FALSE;
 	}
 
-	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet,
-				  ts.UILanguageFileW, "Tera Term", "DLG_SYSTEM_FONT");
+	SetDialogFont(ts.DialogFontNameW, ts.DialogFontPoint, ts.DialogFontCharSet);
 	PrnAbortDlg = new CPrnAbortDlg();
 	if (PrnAbortDlg == NULL) {
 		return FALSE;

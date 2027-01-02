@@ -445,19 +445,17 @@ void TTSetDlgFontW(const wchar_t *face, int height, int charset)
 }
 
 /**
- *	ダイアログのフォントを設定する
- *	heightの単位はポイント
+ *	TTSetDlgFontW() で設定したダイアログのフォントを取得する
+ *
+ *	@param[in]	dpi			フォントサイズ(lfHeight)計算用DPI
+ *	@param[out]	logfont		フォント
  */
-void TTSetDlgFontA(const char *face, int height, int charset)
+void TTGetDlgFontW(int dpi, LOGFONTW *logfont)
 {
-	assert(height > 0);
-	if (face != NULL) {
-		MultiByteToWideChar(CP_ACP, 0, face, -1, FontFaceName, LF_FACESIZE);
-	} else {
-		FontFaceName[0] = L'\0';
-	}
-	FontHeight = height;
-	FontCharSet = (BYTE)charset;
+	memset(logfont, 0, sizeof(*logfont));
+	wcscpy_s(logfont->lfFaceName, FontFaceName);
+	logfont->lfHeight = -MulDiv(FontHeight, dpi, 72);
+	logfont->lfCharSet = FontCharSet;
 }
 
 DLGTEMPLATE *TTGetNewDlgTemplate(

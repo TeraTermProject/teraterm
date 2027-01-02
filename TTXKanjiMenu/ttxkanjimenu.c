@@ -699,9 +699,7 @@ static int PASCAL TTXProcessCommand(HWND hWin, WORD cmd) {
 		return 1;
 	}
 	else if (cmd == ID_MI_SETTING) {
-		SetDialogFont(pvar->ts->DialogFontNameW, pvar->ts->DialogFontPoint,
-					  pvar->ts->DialogFontCharSet, pvar->ts->UILanguageFileW,
-					  "Tera Term", "DLG_TAHOMA_FONT");
+		SetDialogFont(pvar->ts->DialogFontNameW, pvar->ts->DialogFontPoint, pvar->ts->DialogFontCharSet);
 		TTDialogBoxParam(hInst, MAKEINTRESOURCEW(IDD_DIALOG_SETTING), hWin, SettingDlgProc, 0);
 	}
 	else if (cmd == ID_MI_AMB_WIDTH_1) {

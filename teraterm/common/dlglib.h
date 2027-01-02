@@ -50,8 +50,8 @@ void SetDropDownListW(HWND HDlg, int Id_Item, const wchar_t *List[], int nsel);
 LONG GetCurSel(HWND HDlg, int Id_Item);
 void InitDlgProgress(HWND HDlg, int id_Progress, int *CurProgStat);
 void SetEditboxEmacsKeybind(HWND hDlg, int nID);
-void TTSetDlgFontA(const char *face, int height, int charset);
 void TTSetDlgFontW(const wchar_t *face, int height, int charset);
+void TTGetDlgFontW(int dpi, LOGFONTW *logfont);
 const wchar_t *TTGetClassName(const DLGTEMPLATE *DlgTempl);
 DLGTEMPLATE *TTGetDlgTemplate(HINSTANCE hInst, LPCWSTR lpTemplateName);
 DLGTEMPLATE *TTGetNewDlgTemplate(
@@ -86,8 +86,7 @@ INT_PTR TTDialogBox(
 	LPCWSTR lpTemplateName,
 	HWND hWndParent,
 	DLGPROC lpDialogFunc);
-void SetDialogFont(const wchar_t *FontName, int FontHeight, int FontCharSet,
-				   const wchar_t *UILanguageFile, const char *Section, const char *Key);
+void SetDialogFont(const wchar_t *FontName, int FontPoint, int FontCharSet);
 BOOL IsExistFontA(const char *face, BYTE charset, BOOL strict);
 BOOL IsExistFontW(const wchar_t *face, BYTE charset, BOOL strict);
 int GetFontPointFromPixel(HWND hWnd, int pixel);

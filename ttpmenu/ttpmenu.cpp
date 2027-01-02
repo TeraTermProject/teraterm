@@ -2860,9 +2860,10 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE, LPSTR /* nCmdLine unusedParam */, in
 	SetDPIAwareness(SetupFNameW);
 	UILanguageFileW = GetUILanguageFileFullW(SetupFNameW);
 
-	SetDialogFont(//L"Tahoma", 8, 0,
-				  NULL, 0, 0,
-				  UILanguageFileW, "TTMenu", "DLG_TAHOMA_FONT");
+	// TERATERM.INI の DlgFont をダイアログフォントに設定する
+	LOGFONTW logfont;
+	GetI18nLogfontW(L"Tera Term", L"DlgFont", &logfont, 0, SetupFNameW);
+	SetDialogFont(logfont.lfFaceName, logfont.lfHeight, logfont.lfCharSet);
 
 	// 設定ファイル初期化 (INIファイル/レジストリ切替)
 	RegInit();
