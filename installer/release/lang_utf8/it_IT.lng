@@ -732,7 +732,7 @@ DLG_AUTH_REMEMBER_PASSWORD=Salva password in &memoria
 DLG_AUTH_FWDAGENT=Agente inoltro
 DLG_AUTH_METHOD=Metodi autenticazione
 DLG_AUTH_METHOD_PASSWORD=Per accedere usa pass&word in chiaro
-DLG_AUTH_METHOD_RSA=Per accedere usa chiave &RSA/DSA/ECDSA/ED25519
+DLG_AUTH_METHOD_RSA=Per accedere usa chiave &RSA/DSA/ECDSA/ED25519/ECDSA-SK/ED25519-SK
 DLG_AUTH_METHOD_RHOST=Per accedere usa r&hosts (SSH1)
 DLG_AUTH_METHOD_CHALLENGE1=Per accedere usa challenge/response(&TIS)
 DLG_AUTH_METHOD_CHALLENGE2=Per accedere use tastiera &interattiva
@@ -755,7 +755,7 @@ DLG_AUTHSETUP_LOGON_USERNAME=Us&a nome utente accesso
 DLG_AUTHSETUP_LOGON_USERNAME_TEXT=Nome utente attuale = '%s'
 DLG_AUTHSETUP_METHOD=Metodo autenticazione
 DLG_AUTHSETUP_METHOD_PASSWORD=Per l'accesso usa password in c&hiaro
-DLG_AUTHSETUP_METHOD_RSA=Per l'accesso usa chiave &RSA/DSA/ECDSA/ED25519
+DLG_AUTHSETUP_METHOD_RSA=Per l'accesso usa chiave &RSA/DSA/ECDSA/ED25519/ECDSA-SK/ED25519-SK
 DLG_AUTHSETUP_METHOD_RHOST=Per l'accesso usa r&hosts (SSH1)
 DLG_AUTHSETUP_METHOD_CHALLENGE=Per l'accesso usa SSH1:challenge/response(&TIS) / SSH2:tastiera interattiva
 DLG_AUTHSETUP_METHOD_PAGEANT=Usa P&ageant
@@ -765,9 +765,10 @@ DLG_AUTHSETUP_HOST_PRIVATEKEY=&File chiave privata host:
 DLG_AUTHSETUP_CHECKAUTH=&Verifica metodi autenticazione abilitati prima dell'accesso (SSH2)
 
 FILEDLG_OPEN_PRIVATEKEY_TITLE=Scegli il file con la chiave privata RSA/DSA/ECDSA/ED25519
-FILEDLG_OPEN_PRIVATEKEY_FILTER=File identità\0identity*;id_rsa*;id_dsa*;id_ecdsa*;id_ed25519*;*.ppk;*.pem\0identity(RSA1)\0identity*\0id_rsa(SSH2)\0id_rsa*\0id_dsa(SSH2)\0id_dsa*\0id_ecdsa(SSH2)\0id_ecdsa*\0id_ed25519(SSH2)\0id_ed25519*\0PuTTY(*.ppk)\0*.ppk\0File PEM (*.pem)\0*.pem\0Tutti i file (*.*)\0*.*\0\0
+FILEDLG_OPEN_PRIVATEKEY_FILTER=File identità\0identity*;id_rsa*;id_dsa*;id_ecdsa*;id_ed25519*;*.ppk;*.pem\0identity(RSA1)\0identity*\0id_rsa(SSH2)\0id_rsa*\0id_dsa(SSH2)\0id_dsa*\0id_ecdsa(SSH2)\0id_ecdsa*\0id_ed25519(SSH2)\0id_ed25519*\0id_ecdsa_sk(SSH2)\0id_ecdsa_sk*\0id_ed25519_sk(SSH2)\0id_ed25519_sk*\0PuTTY(*.ppk)\0*.ppk\0File PEM (*.pem)\0*.pem\0Tutti i file (*.*)\0*.*\0\0
 MSG_KEYSPECIFY_ERROR=Devi specificare il file che contiene la chiave privata RSA/DSA/ECDSA/ED25519.
 MSG_READKEY_ERROR=errore lettura file chiave privata SSH2\n%s
+MSG_SK_WEBAUTHN_UNAVAILABLE=Windows 10 version 1903 or later is required to use OpenSSH sk keys (FIDO authenticator).\nwebauthn.dll could not be loaded.
 MSG_RHOSTS_NOTDEFAULT_ERROR=L'autenticazione rhosts probabilmente fallirà perché non è il metodo di autenticazione predefinito.\nPer usare l'autenticazione Rhosts in TTSSH, è necessario impostarla come predefinita riavviando\nTTSSH e selezionando 'Autenticazione SSH...' dal menu 'Configurazione' prima della connessione.
 MSG_NOAUTHMETHOD_ERROR=Il server non supporta nessuna delle opzioni di autenticazione\nfornite da TTSSH. Questa connessione verrà ora chiusa.
 

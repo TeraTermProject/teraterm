@@ -4591,15 +4591,40 @@
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1601" target="_blank">issue #1601</a>)<br>
         変更前は、例えば host.example.com のホスト鍵が known_hosts に記録されていても Host.example.com へ接続すると未知のホストとして扱われ、ホスト鍵が重複して追加されていた。
       </li>
+      <li>
+        FIDO 認証器の鍵 (OpenSSH の sk 鍵: sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com) による公開鍵認証に対応した。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
+        <ul>
+          <li>
+            OpenSSH の sk 鍵のキーハンドルファイルを指定して、公開鍵認証（<a href="../usage/ssh.html#auth_publickey">/auth=publickey</a>）に使用できる。
+          </li>
+          <li>
+            Pageant に登録した OpenSSH の sk 鍵を、Pageant 認証（<a href="../usage/ssh.html#auth_pageant">/auth=pageant</a>）に使用できる。
+          </li>
+          <li>
+            FIDO 認証器選択ダイアログを省いてセキュリティキー操作ダイアログに直接進むかどうかを指定する
+            <a href="../setup/teraterm-ssh.html#SecurityKeyHint">SecurityKeyHint</a> 設定と
+            <a href="../commandline/ttssh.html#ssh-skhint">/ssh-skhint=</a> コマンドラインオプションを追加した。
+          </li>
+        </ul>
+      </li>
     </ul>
   </li>
 
-  <!--
   <li>バグ修正
     <ul>
+      <li>
+        Pageant を使う認証で、Pageant が署名を返さないとき (ダイアログでキャンセルしたときなど) に、サーバーに何も送らずに止まり、サーバーの時間切れ (OpenSSH の LoginGraceTime など) で切断される不具合を修正した。
+        次の鍵を試し、なければ認証の失敗として SSH 認証ダイアログを再表示する。
+        TTSSH2 2.46 (TeraTerm Pro 4.58) からの不具合。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
+      </li>
+      <li>
+        Pageant が署名の途中でダイアログ (パスフレーズの入力など) を表示すると、ダイアログが他のウィンドウの裏に隠れることがあり、ダイアログを閉じるまで Tera Term が応答なしになっていた不具合を修正した。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
+      </li>
     </ul>
   </li>
-  -->
 
   <li>その他
     <ul>

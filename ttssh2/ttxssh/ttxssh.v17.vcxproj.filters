@@ -94,6 +94,9 @@
     <ClCompile Include="sftp.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="sk-webauthn.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="smult_curve25519_ref.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -225,6 +228,9 @@
     <ClInclude Include="sftp.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="sk-webauthn.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="ssh.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -232,6 +238,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="util.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="webauthn.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="x11util.h">

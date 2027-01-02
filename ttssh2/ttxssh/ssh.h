@@ -359,6 +359,12 @@ typedef struct Key {
 	unsigned char *ed25519_sk;
 	unsigned char *ed25519_pk;
 	int bcrypt_kdf;
+	// SSH2 ECDSA-SK / ED25519-SK (FIDO security key)
+	// 公開鍵は ECDSA-SK なら ecdsa、ED25519-SK なら ed25519_pk に入る
+	char *sk_application;
+	unsigned char *sk_key_handle;
+	size_t sk_key_handle_len;
+	unsigned char sk_flags;
 } Key;
 
 

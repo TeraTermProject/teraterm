@@ -83,6 +83,8 @@ target_sources(
   resource.h
   sftp.c
   sftp.h
+  sk-webauthn.c
+  sk-webauthn.h
   smult_curve25519_ref.c
   sntrup761.c
   ssh.c
@@ -97,6 +99,7 @@ target_sources(
   ttxssh.rc
   util.c
   util.h
+  webauthn.h
   win32helper_u8.cpp
   win32helper_u8.h
   x11util.c

@@ -52,6 +52,7 @@
 #include "auth.h"
 #include "helpid.h"
 #include "codeconv.h"
+#include "sk-webauthn.h"
 #include "asprintf.h"
 #include "win32helper.h"
 #include "compat_win.h"
@@ -517,6 +518,8 @@ static wchar_t *get_key_file_name(HWND parent, const wchar_t *UILanguageFileW)
 		L"id_dsa(SSH2)\\0id_dsa*\\0"
 		L"id_ecdsa(SSH2)\\0id_ecdsa*\\0"
 		L"id_ed25519(SSH2)\\0id_ed25519*\\0"
+		L"id_ecdsa_sk(SSH2)\\0id_ecdsa_sk*\\0"
+		L"id_ed25519_sk(SSH2)\\0id_ed25519_sk*\\0"
 		L"PuTTY(*.ppk)\\0*.ppk\\0"
 		L"PEM files(*.pem)\\0*.pem\\0"
 		L"all(*.*)\\0*.*\\0"
@@ -714,6 +717,20 @@ static BOOL end_auth_dlg(PTInstVar pvar, HWND dlg)
 				} else {
 					SetFocus(GetDlgItem(dlg, file_ctl_ID));
 				}
+				destroy_malloced_string(&password);
+				return FALSE;
+			}
+
+			// OpenSSH の sk 鍵は webauthn.dll (Windows 10 1903 以降) で署名する。
+			// 使えない環境では、署名の段階で失敗する前にここで知らせる。
+			if ((key_pair->type == KEY_ECDSA256_SK || key_pair->type == KEY_ED25519_SK) &&
+			    !sk_webauthn_available()) {
+				UTIL_get_lang_msg("MSG_SK_WEBAUTHN_UNAVAILABLE", pvar,
+				                  "Windows 10 version 1903 or later is required to use OpenSSH sk keys (FIDO authenticator).\n"
+				                  "webauthn.dll could not be loaded.");
+				notify_nonfatal_error(pvar, pvar->UIMsg);
+				key_free(key_pair);
+				SetFocus(GetDlgItem(dlg, file_ctl_ID));
 				destroy_malloced_string(&password);
 				return FALSE;
 			}

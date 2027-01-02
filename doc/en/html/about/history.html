@@ -4583,15 +4583,41 @@ SYNOPSIS:
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1601" target="_blank">issue #1601</a>)<br>
         Previously, even if the host key of host.example.com was recorded in known_hosts, connecting to Host.example.com treated it as an unknown host and added a duplicate host key.
       </li>
+      <li>
+        Added support for public key authentication with keys on a FIDO authenticator
+        (OpenSSH sk keys: sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
+        <ul>
+          <li>
+            The key handle file of an OpenSSH sk key can be specified and used for public key authentication (<a href="../usage/ssh.html#auth_publickey">/auth=publickey</a>).
+          </li>
+          <li>
+            OpenSSH sk keys registered in Pageant can be used for Pageant authentication (<a href="../usage/ssh.html#auth_pageant">/auth=pageant</a>).
+          </li>
+          <li>
+            Added the <a href="../setup/teraterm-ssh.html#SecurityKeyHint">SecurityKeyHint</a> setting and
+            the <a href="../commandline/ttssh.html#ssh-skhint">/ssh-skhint=</a> command line option
+            to choose whether to skip the FIDO authenticator selection dialog and go directly to the security key dialog.
+          </li>
+        </ul>
+      </li>
     </ul>
   </li>
 
-  <!--
   <li>Bug fixes
     <ul>
+      <li>
+        Fixed an issue where, in authentication with Pageant, if Pageant returned no signature (such as when its dialog was canceled), TTSSH sent nothing to the server and stalled until the server timed out (such as LoginGraceTime of OpenSSH).
+        TTSSH now tries the next key, and if there is none, treats it as an authentication failure and shows the SSH authentication dialog again.
+        This bug was introduced in TTSSH2 2.46 (TeraTerm Pro 4.58).
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
+      </li>
+      <li>
+        Fixed an issue where, when Pageant showed a dialog during signing (such as to enter a passphrase), the dialog could be hidden behind other windows and Tera Term did not respond until the dialog was closed.
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/900" target="_blank">issue #900</a>)
+      </li>
     </ul>
   </li>
-  -->
 
   <li>Misc
     <ul>
