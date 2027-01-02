@@ -38,6 +38,8 @@
 #include "tttypes.h"
 #include "ttlib.h"
 #include "compat_win.h"
+#include "win32helper.h"
+#include "asprintf.h"
 
 #include "ttcmn_shared_memory.h"
 #include "ttcommon.h"
@@ -124,28 +126,28 @@ void WINAPI UnregWin(HWND HWin)
 	}
 }
 
-static char GetWindowTypeChar(HWND Hw, HWND HWin)
+static wchar_t GetWindowTypeChar(HWND Hw, HWND HWin)
 {
 #if 0
 	if (HWin == Hw)
-		return '*';
+		return L'*';
 	else if (!IsWindowVisible(Hw))
 #else
 	if (!IsWindowVisible(Hw))
 #endif
-		return '#';
+		return L'#';
 	else if (IsIconic(Hw))
-		return '-';
+		return L'-';
 	else if (IsZoomed(Hw))
-		return '@';
+		return L'@';
 	else
-		return '+';
+		return L'+';
 }
 
 void WINAPI SetWinMenuW(HMENU menu, const wchar_t *langFile, int VTFlag)
 {
 	int i;
-	char Temp[MAXPATHLEN];
+	char ClassName[64];
 	HWND Hw;
 
 	// delete all items in Window menu
@@ -159,16 +161,19 @@ void WINAPI SetWinMenuW(HMENU menu, const wchar_t *langFile, int VTFlag)
 	i = 0;
 	while (i<pm->NWin) {
 		Hw = pm->WinList[i]; // get window handle
-		if ((GetClassNameA(Hw,Temp,sizeof(Temp))>0) &&
-		    ((strcmp(Temp,VTCLASSNAME)==0) ||
-		     (strcmp(Temp,TEKCLASSNAME)==0))) {
-			Temp[0] = '&';
-			Temp[1] = (char)(0x31 + i);
-			Temp[2] = ' ';
-			Temp[3] = GetWindowTypeChar(Hw, NULL);
-			Temp[4] = ' ';
-			GetWindowTextA(Hw,&Temp[5],sizeof(Temp)-6);
-			AppendMenuA(menu,MF_ENABLED | MF_STRING,ID_WINDOW_1+i,Temp);
+		if ((GetClassNameA(Hw,ClassName,sizeof(ClassName))>0) &&
+		    ((strcmp(ClassName,VTCLASSNAME)==0) ||
+		     (strcmp(ClassName,TEKCLASSNAME)==0))) {
+			wchar_t *title;
+			wchar_t *item;
+			hGetWindowTextW(Hw, &title);
+			aswprintf(&item, L"&%d %c %s", i + 1, GetWindowTypeChar(Hw, NULL),
+			          title != NULL ? title : L"");
+			free(title);
+			if (item != NULL) {
+				AppendMenuW(menu, MF_ENABLED | MF_STRING, ID_WINDOW_1 + i, item);
+				free(item);
+			}
 			i++;
 			if (i>8) {
 				i = pm->NWin;
@@ -222,19 +227,24 @@ void WINAPI SetWinMenuW(HMENU menu, const wchar_t *langFile, int VTFlag)
 void WINAPI SetWinList(HWND HWin, HWND HDlg, int IList)
 {
 	int i;
-	char Temp[MAXPATHLEN];
+	char ClassName[64];
 	HWND Hw;
 
 	for (i=0; i<pm->NWin; i++) {
 		Hw = pm->WinList[i]; // get window handle
-		if ((GetClassName(Hw,Temp,sizeof(Temp))>0) &&
-		    ((strcmp(Temp,VTCLASSNAME)==0) ||
-		     (strcmp(Temp,TEKCLASSNAME)==0))) {
-			Temp[0] = GetWindowTypeChar(Hw, HWin);
-			Temp[1] = ' ';
-			GetWindowText(Hw,&Temp[2],sizeof(Temp)-3);
-			SendDlgItemMessage(HDlg, IList, LB_ADDSTRING,
-			                   0, (LPARAM)Temp);
+		if ((GetClassNameA(Hw,ClassName,sizeof(ClassName))>0) &&
+		    ((strcmp(ClassName,VTCLASSNAME)==0) ||
+		     (strcmp(ClassName,TEKCLASSNAME)==0))) {
+			wchar_t *title;
+			wchar_t *item;
+			hGetWindowTextW(Hw, &title);
+			aswprintf(&item, L"%c %s", GetWindowTypeChar(Hw, HWin),
+			          title != NULL ? title : L"");
+			free(title);
+			if (item != NULL) {
+				SendDlgItemMessageW(HDlg, IList, LB_ADDSTRING, 0, (LPARAM)item);
+				free(item);
+			}
 			if (Hw==HWin) {
 				SendDlgItemMessage(HDlg, IList, LB_SETCURSEL, i,0);
 			}
