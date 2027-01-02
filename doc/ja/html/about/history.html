@@ -125,6 +125,15 @@
         インストーラに使用している Inno Setup のバージョンを <a href="https://jrsoftware.org/files/is7-whatsnew.htm#7.1.1" target="_blank">7.1.1</a> へ差し替えた。
         (<a href="https://github.com/TeraTermProject/teraterm/issues/1599" target="_blank">issue #1599</a>)
       </li>
+      <li>
+        Visual Studio 2019 用のプロジェクトファイルを削除した。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1613" target="_blank">issue #1613</a>)
+      </li>
+      <li>
+        exe, dll の Control Flow Guard (CFG) を有効にした。
+        (<a href="https://github.com/TeraTermProject/teraterm/issues/1613" target="_blank">issue #1613</a>)<br>
+        メモリ破壊の脆弱性を悪用した攻撃を受けにくくするため、関数の間接呼び出しの飛び先を実行時に検査する。
+      </li>
     </ul>
   </li>
 </ul>
