@@ -31,7 +31,7 @@
 
 #include "ttxssh.h"
 
-// FIDO セキュリティキー(sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com)の署名を
+// FIDO セキュリティキー(sk-ecdsa-sha2-nistp256@openssh.com, sk-ssh-ed25519@openssh.com)の署名を
 // Windows WebAuthn API (webauthn.dll) で作成し、SSH の署名形式で返す。
 // hint: "security-key" ならセキュリティキーの案内に直接進む。
 //       NULL や "" なら Windows 標準の選択画面から。

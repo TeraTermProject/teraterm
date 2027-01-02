@@ -812,13 +812,13 @@ BOOL key_copy(Key *dest, Key *src)
 		dest->type = src->type;
 		dest->ed25519_pk = duplicate_ED25519_PK(src->ed25519_pk);
 		break;
-	case KEY_ED25519_SK:
-		dest->type = src->type;
-		dest->ed25519_pk = duplicate_ED25519_PK(src->ed25519_pk);
-		return key_copy_sk(dest, src);
 	case KEY_ECDSA256_SK:
 		dest->type = src->type;
 		dest->ecdsa = EC_KEY_dup(src->ecdsa);
+		return key_copy_sk(dest, src);
+	case KEY_ED25519_SK:
+		dest->type = src->type;
+		dest->ed25519_pk = duplicate_ED25519_PK(src->ed25519_pk);
 		return key_copy_sk(dest, src);
 	default:
 		return FALSE;
@@ -859,8 +859,8 @@ char* key_fingerprint_raw(Key *k, digest_algorithm hash_alg, int *dgst_raw_lengt
 	case KEY_ECDSA384:
 	case KEY_ECDSA521:
 	case KEY_ED25519:
-	case KEY_ED25519_SK:
 	case KEY_ECDSA256_SK:
+	case KEY_ED25519_SK:
 		if (key_to_blob(k, &blob, &len) != 0) {
 			return retval;
 		}
@@ -911,10 +911,10 @@ ssh_key_type(ssh_keytype type)
 		return "ECDSA";
 	case KEY_ED25519:
 		return "ED25519";
-	case KEY_ED25519_SK:
-		return "ED25519-SK";
 	case KEY_ECDSA256_SK:
 		return "ECDSA-SK";
+	case KEY_ED25519_SK:
+		return "ED25519-SK";
 	}
 	return "unknown";
 }
@@ -936,6 +936,7 @@ key_size(const Key *k)
 		DSA_get0_pqg(k->dsa, &p, NULL, NULL);
 		return BN_num_bits(p);
 	case KEY_ECDSA256:
+	case KEY_ECDSA256_SK:
 		return 256;
 	case KEY_ECDSA384:
 		return 384;
@@ -944,8 +945,6 @@ key_size(const Key *k)
 	case KEY_ED25519:
 	case KEY_ED25519_SK:
 		return 256;	/* XXX */
-	case KEY_ECDSA256_SK:
-		return 256;
 	}
 	return 0;
 }
@@ -1193,8 +1192,8 @@ static void key_add_private(Key *k)
 			break;
 
 		case KEY_ED25519:
-		case KEY_ED25519_SK:
 		case KEY_ECDSA256_SK:
+		case KEY_ED25519_SK:
 			/* no need to prealloc */
 			break;
 
@@ -1294,6 +1293,7 @@ Key *key_new(int type)
 			break;
 
 		case KEY_ECDSA256:
+		case KEY_ECDSA256_SK:
 		case KEY_ECDSA384:
 		case KEY_ECDSA521:
 			/* Cannot do anything until we know the group */
@@ -1301,7 +1301,6 @@ Key *key_new(int type)
 
 		case KEY_ED25519:
 		case KEY_ED25519_SK:
-		case KEY_ECDSA256_SK:
 			/* no need to prealloc */
 			break;
 
@@ -1475,19 +1474,19 @@ int key_to_blob(Key *key, char **blobp, int *lenp)
 			goto error;
 		}
 		break;
-	case KEY_ED25519_SK:
-		if ((ret = buffer_put_cstring(b, sshname)) != 0 ||
-		    (ret = buffer_put_string(b, key->ed25519_pk, ED25519_PK_SZ)) != 0 ||
-		    (ret = buffer_put_cstring(b, key->sk_application)) != 0) {
-			goto error;
-		}
-		break;
 	case KEY_ECDSA256_SK:
 		tmp = curve_keytype_to_name(KEY_ECDSA256);
 		if ((ret = buffer_put_cstring(b, sshname)) != 0 ||
 		    (ret = buffer_put_cstring(b, tmp)) != 0 ||
 		    (ret = buffer_put_ec(b, EC_KEY_get0_public_key(key->ecdsa),
 		                            EC_KEY_get0_group(key->ecdsa))) != 0 ||
+		    (ret = buffer_put_cstring(b, key->sk_application)) != 0) {
+			goto error;
+		}
+		break;
+	case KEY_ED25519_SK:
+		if ((ret = buffer_put_cstring(b, sshname)) != 0 ||
+		    (ret = buffer_put_string(b, key->ed25519_pk, ED25519_PK_SZ)) != 0 ||
 		    (ret = buffer_put_cstring(b, key->sk_application)) != 0) {
 			goto error;
 		}
@@ -1652,25 +1651,6 @@ Key *key_from_blob(char *data, int blen)
 		pk = NULL;
 		break;
 
-	case KEY_ED25519_SK:
-		if (buffer_get_string(b, &pk, &len) != 0)
-			goto error;
-		if (pk == NULL)
-			goto error;
-		if (len != ED25519_PK_SZ) {
-			free(pk);
-			goto error;
-		}
-		if (buffer_get_cstring(b, &hostkey->sk_application, NULL) != 0) {
-			free(pk);
-			goto error;
-		}
-
-		hostkey->type = type;
-		hostkey->ed25519_pk = pk;
-		pk = NULL;
-		break;
-
 	case KEY_ECDSA256_SK:
 		if (buffer_get_string(b, &curve, NULL) != 0)
 			goto error;
@@ -1701,6 +1681,25 @@ Key *key_from_blob(char *data, int blen)
 
 		hostkey->type = type;
 		hostkey->ecdsa = ecdsa;
+		break;
+
+	case KEY_ED25519_SK:
+		if (buffer_get_string(b, &pk, &len) != 0)
+			goto error;
+		if (pk == NULL)
+			goto error;
+		if (len != ED25519_PK_SZ) {
+			free(pk);
+			goto error;
+		}
+		if (buffer_get_cstring(b, &hostkey->sk_application, NULL) != 0) {
+			free(pk);
+			goto error;
+		}
+
+		hostkey->type = type;
+		hostkey->ed25519_pk = pk;
+		pk = NULL;
 		break;
 
 	default: // unknown key
@@ -1967,8 +1966,8 @@ BOOL generate_SSH2_keysign(Key *keypair, char **sigptr, int *siglen, char *data,
 			goto error;
 		break;
 
-	case KEY_ED25519_SK:
 	case KEY_ECDSA256_SK:
+	case KEY_ED25519_SK:
 		// 署名はセキュリティキーが行う
 		ret = sk_webauthn_sign(keypair, hwnd, sk_hint, data, datalen, sigptr, siglen);
 		if (ret != 0)
@@ -2049,14 +2048,6 @@ int get_SSH2_publickey_blob(PTInstVar pvar, buffer_t **blobptr, int *bloblen)
 			goto out;
 		}
 		break;
-	case KEY_ED25519_SK:
-		s = get_ssh2_hostkey_type_name_from_key(keypair);
-		if ((ret = buffer_put_cstring(msg, s)) != 0 ||
-			(ret = buffer_put_string(msg, keypair->ed25519_pk, ED25519_PK_SZ)) != 0 ||
-			(ret = buffer_put_cstring(msg, keypair->sk_application)) != 0) {
-			goto out;
-		}
-		break;
 	case KEY_ECDSA256_SK:
 		s = get_ssh2_hostkey_type_name_from_key(keypair);
 		tmp = curve_keytype_to_name(KEY_ECDSA256);
@@ -2065,6 +2056,14 @@ int get_SSH2_publickey_blob(PTInstVar pvar, buffer_t **blobptr, int *bloblen)
 		    (ret = buffer_put_ec(msg, EC_KEY_get0_public_key(keypair->ecdsa),
 		                              EC_KEY_get0_group(keypair->ecdsa))) != 0 ||
 		    (ret = buffer_put_cstring(msg, keypair->sk_application)) != 0) {
+			goto out;
+		}
+		break;
+	case KEY_ED25519_SK:
+		s = get_ssh2_hostkey_type_name_from_key(keypair);
+		if ((ret = buffer_put_cstring(msg, s)) != 0 ||
+			(ret = buffer_put_string(msg, keypair->ed25519_pk, ED25519_PK_SZ)) != 0 ||
+			(ret = buffer_put_cstring(msg, keypair->sk_application)) != 0) {
 			goto out;
 		}
 		break;
@@ -2382,25 +2381,6 @@ ecdsa_error:
 				goto error;
 			break;
 
-		case KEY_ED25519_SK:
-			{
-			u_char *reserved = NULL;
-
-			// 秘密鍵はセキュリティキーの中にあり、ファイルには key handle だけがある
-			if (buffer_get_string(blob, &k->ed25519_pk, &pklen) != 0 ||
-			    buffer_get_cstring(blob, &k->sk_application, NULL) != 0 ||
-			    buffer_get_char(blob, &k->sk_flags) != 0 ||
-			    buffer_get_string(blob, &k->sk_key_handle, &k->sk_key_handle_len) != 0 ||
-			    buffer_get_string(blob, &reserved, NULL) != 0)
-				goto error;
-			free(reserved);
-			if (pklen != ED25519_PK_SZ)
-				goto error;
-			if (k->sk_key_handle_len == 0)
-				goto error;
-			}
-			break;
-
 		case KEY_ECDSA256_SK:
 			{
 			int success = 0;
@@ -2439,6 +2419,25 @@ ecdsa_sk_error:
 			if (q)
 				EC_POINT_free(q);
 			if (success == 0)
+				goto error;
+			}
+			break;
+
+		case KEY_ED25519_SK:
+			{
+			u_char *reserved = NULL;
+
+			// 秘密鍵はセキュリティキーの中にあり、ファイルには key handle だけがある
+			if (buffer_get_string(blob, &k->ed25519_pk, &pklen) != 0 ||
+			    buffer_get_cstring(blob, &k->sk_application, NULL) != 0 ||
+			    buffer_get_char(blob, &k->sk_flags) != 0 ||
+			    buffer_get_string(blob, &k->sk_key_handle, &k->sk_key_handle_len) != 0 ||
+			    buffer_get_string(blob, &reserved, NULL) != 0)
+				goto error;
+			free(reserved);
+			if (pklen != ED25519_PK_SZ)
+				goto error;
+			if (k->sk_key_handle_len == 0)
 				goto error;
 			}
 			break;

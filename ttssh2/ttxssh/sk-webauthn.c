@@ -28,7 +28,7 @@
 
 /*
  * FIDO セキュリティキーによる署名
- * (sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com)
+ * (sk-ecdsa-sha2-nistp256@openssh.com, sk-ssh-ed25519@openssh.com)
  *
  * 管理者権限のないプロセスは FIDO デバイスに直接アクセスできないため、
  * Windows WebAuthn API (webauthn.dll, Windows 10 1903 以降) を使う。
@@ -148,20 +148,12 @@ static void get_assertion(HWND owner, void *arg)
 
 /*
  * セキュリティキーが返した署名を SSH の形式で b に追加する
- *   Ed25519: string signature (64 バイト)
  *   ECDSA:   string (mpint r, mpint s)  ※WebAuthn は DER (ECDSA-Sig-Value) で返す
+ *   Ed25519: string signature (64 バイト)
  */
 static int put_signature(buffer_t *b, ssh_keytype type, const u_char *sig, DWORD siglen)
 {
 	switch (type) {
-	case KEY_ED25519_SK:
-		if (siglen != crypto_sign_ed25519_BYTES) {
-			logprintf(LOG_LEVEL_ERROR, "%s: unexpected Ed25519 signature length (%lu bytes)",
-			          __FUNCTION__, siglen);
-			return SSH_ERR_INVALID_FORMAT;
-		}
-		return buffer_put_string(b, sig, siglen) == 0 ? 0 : SSH_ERR_ALLOC_FAIL;
-
 	case KEY_ECDSA256_SK:
 	{
 		const u_char *p = sig;
@@ -188,6 +180,14 @@ static int put_signature(buffer_t *b, ssh_keytype type, const u_char *sig, DWORD
 		ECDSA_SIG_free(esig);
 		return r;
 	}
+
+	case KEY_ED25519_SK:
+		if (siglen != crypto_sign_ed25519_BYTES) {
+			logprintf(LOG_LEVEL_ERROR, "%s: unexpected Ed25519 signature length (%lu bytes)",
+			          __FUNCTION__, siglen);
+			return SSH_ERR_INVALID_FORMAT;
+		}
+		return buffer_put_string(b, sig, siglen) == 0 ? 0 : SSH_ERR_ALLOC_FAIL;
 
 	default:
 		return SSH_ERR_KEY_TYPE_UNKNOWN;
@@ -231,15 +231,16 @@ int sk_webauthn_sign(Key *key, HWND hwnd, const char *hint, const char *data, in
 	BOOL direct_security_key;
 	int len, r = SSH_ERR_INTERNAL_ERROR;
 
-	if (key == NULL || (key->type != KEY_ED25519_SK && key->type != KEY_ECDSA256_SK) ||
+	if (key == NULL || (key->type != KEY_ECDSA256_SK && key->type != KEY_ED25519_SK) ||
 	    key->sk_application == NULL || key->sk_key_handle == NULL) {
 		return SSH_ERR_INVALID_ARGUMENT;
 	}
 
-	// sk 鍵は作成した認証器でしか使えない。現状は内蔵 TPM (Windows Hello) が
-	// OpenSSH の sk 鍵の作成を拒否するが (Win32-OpenSSH#2408)、使えるように
-	// なったときに困らないよう、既定では認証器を絞らず Windows に任せる。
-	// "security-key" ならセキュリティキー (USB/NFC) の案内に直接進む
+	// sk 鍵は作成した認証器でしか使えないが、本コード実装時点では内蔵 TPM (Windows Hello) は
+	// OpenSSH の sk 鍵作成を拒否する挙動 (Win32-OpenSSH#2408) となっている。
+	// 一方 sk 鍵署名時の Windows 既定の手順では「認証器選択」→「署名の案内」と進む。
+	// ただし上述の理由から、現状では内蔵 TPM が選択されるケースが無いため、 hint=="security-key" で
+	// セキュリティキー (USB/NFC) の案内に直接進むことが出来るようにしておく。
 	direct_security_key = hint != NULL && _stricmp(hint, "security-key") == 0;
 	if (hint != NULL && hint[0] != '\0' && !direct_security_key) {
 		logprintf(LOG_LEVEL_WARNING, "%s: unknown SecurityKeyHint \"%s\", using the Windows default selection",
